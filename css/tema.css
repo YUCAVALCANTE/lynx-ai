@@ -1,0 +1,49 @@
+/* Lynx.ai · o Instituto Prisma à noite, documentos, fontes e olhar afiado
+   Azul-noite #11132e, lilás #b9a4ff, âmbar dos olhos #ffc861, tinta #f1eefc (GDD: azul-noite e lilás). */
+:root {
+  --fundo: #11132e;
+  --painel: #181b3d;
+  --painel-2: #20244d;
+  --destaque: #b9a4ff;
+  --destaque-txt: #c7b7ff;
+  --sobre-destaque: #11132e;
+  --segunda: #ffc861;
+  --segunda-txt: #ffd389;
+  --tinta: #f1eefc;
+  --suave: #c4c0dc;
+  --linha: rgba(241, 238, 252, .13);
+  --alerta: #ff9f8f;
+  --titulo: "Instrument Serif", Georgia, serif;
+  --fonte: "Inter Tight", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+h1 { font-weight: 400; letter-spacing: -.01em; }
+h2 { font-weight: 400; }
+
+/* Lynx respira, pisca, mexe os tufos das orelhas e passa a lupa no texto, que marca as afirmações sem fonte */
+.lx-corpo { animation: lx-respira 3.8s ease-in-out infinite; }
+@keyframes lx-respira { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.lx-olho { transform-box: fill-box; transform-origin: center; animation: lx-pisca 5s infinite; }
+@keyframes lx-pisca { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+.lx-tufo { transform-box: fill-box; transform-origin: bottom center; animation: lx-tufo 3s ease-in-out infinite; }
+.lx-tufo + .lx-tufo { animation-delay: -1.4s; }
+@keyframes lx-tufo { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(8deg); } }
+.lx-lupa { animation: lx-lupa 6s ease-in-out infinite; }
+@keyframes lx-lupa { 0%, 100% { transform: translate(0, 0); } 45%, 55% { transform: translate(-34px, 40px); } }
+.lx-marca { animation: lx-marca 6s ease-in-out infinite; }
+@keyframes lx-marca { 0%, 40% { opacity: 0; } 50%, 100% { opacity: 1; } }
+.lx-estrelas circle { animation: lx-brilha 3.4s ease-in-out infinite; }
+.lx-estrelas circle:nth-child(2n) { animation-delay: -1.2s; } .lx-estrelas circle:nth-child(3n) { animation-delay: -2.3s; }
+@keyframes lx-brilha { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+.lx-gira { transform-box: fill-box; transform-origin: center; animation: lx-gira 100s linear infinite; }
+@keyframes lx-gira { to { transform: rotate(360deg); } }
+
+/* missão de exemplo: o 40% é riscado e vira 14% com a fonte */
+.demo .lx-risco { transform-box: fill-box; transform-origin: left center; animation: lx-risca 5s ease-in-out infinite; }
+@keyframes lx-risca { 0%, 30% { transform: scaleX(0); } 45%, 100% { transform: scaleX(1); } }
+.demo .lx-novo { animation: lx-novo 5s ease-in-out infinite; }
+@keyframes lx-novo { 0%, 50% { opacity: 0; } 65%, 100% { opacity: 1; } }
+
+.mundo details { border-radius: 6px; }
+.atos .num { border-radius: 50%; font-family: var(--titulo); font-weight: 400; }

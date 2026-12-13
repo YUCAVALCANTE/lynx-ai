@@ -1,0 +1,16 @@
+{
+  "name": "Lynx.ai · Code Fauna",
+  "short_name": "Lynx.ai",
+  "start_url": "/lynx-ai/",
+  "scope": "/lynx-ai/",
+  "display": "standalone",
+  "background_color": "#11132e",
+  "theme_color": "#11132e",
+  "icons": [
+    {
+      "src": "img/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
