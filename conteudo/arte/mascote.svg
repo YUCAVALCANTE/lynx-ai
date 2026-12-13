@@ -1,0 +1,35 @@
+<svg viewBox="0 0 440 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="lx-t"><title id="lx-t">Lynx, o lince de olhar afiado, confere com a lupa as afirmações de um texto gerado por IA no Instituto Prisma</title>
+<defs><clipPath id="lxc"><circle cx="220" cy="214" r="176"/></clipPath></defs>
+<circle cx="220" cy="214" r="190" fill="none" stroke="#b9a4ff" stroke-opacity=".3" stroke-width="2" stroke-dasharray="2 8" class="lx-gira"/>
+<circle cx="220" cy="214" r="176" fill="#1a1d44" stroke="#b9a4ff" stroke-opacity=".5" stroke-width="3"/>
+<g clip-path="url(#lxc)">
+ <g class="lx-estrelas" fill="#f1eefc"><circle cx="90" cy="90" r="2"/><circle cx="140" cy="60" r="1.6"/><circle cx="330" cy="70" r="2"/><circle cx="370" cy="130" r="1.5"/><circle cx="70" cy="170" r="1.6"/><circle cx="300" cy="110" r="1.4"/></g>
+ <circle cx="340" cy="90" r="22" fill="#f1eefc" fill-opacity=".12"/>
+ <g transform="rotate(-4 300 250)"><rect x="236" y="170" width="140" height="176" rx="6" fill="#f1eefc" stroke="#0a0b1e" stroke-width="3"/>
+  <g stroke="#11132e" stroke-opacity=".35" stroke-width="5" stroke-linecap="round"><path d="M252 194h96M252 212h108M252 230h70M252 266h100M252 284h84M252 302h104M252 320h60"/></g>
+  <path d="M322 230h38" stroke="#e4566a" stroke-width="5" stroke-linecap="round"/>
+  <g class="lx-marca"><rect x="318" y="220" width="46" height="20" rx="4" fill="none" stroke="#e4566a" stroke-width="2.5"/><circle cx="370" cy="210" r="10" fill="#e4566a"/><text x="366" y="215" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600" fill="#fff">?</text></g>
+ </g>
+ <path d="M0 360 C120 340 300 350 440 330 V420 H0z" fill="#0d0f26"/>
+</g>
+<g class="lx-corpo">
+ <g clip-path="url(#lxc)"><path d="M70 380 C70 300 100 262 160 262 C216 262 246 300 246 380z" fill="#c9a272" stroke="#0a0b1e" stroke-width="4"/>
+ <path d="M126 300 C140 330 176 330 190 300" fill="#f3e6d2"/>
+ <g fill="#7a5a36" fill-opacity=".5"><circle cx="98" cy="320" r="5"/><circle cx="110" cy="346" r="4"/><circle cx="216" cy="318" r="5"/><circle cx="222" cy="348" r="4"/></g></g>
+ <g class="lx-cabeca">
+  <path d="M96 170 L104 98 L140 140z" fill="#c9a272" stroke="#0a0b1e" stroke-width="4" stroke-linejoin="round"/><path class="lx-tufo" d="M104 98 L100 72 L110 96" fill="none" stroke="#0a0b1e" stroke-width="4" stroke-linecap="round"/>
+  <path d="M224 170 L216 98 L180 140z" fill="#c9a272" stroke="#0a0b1e" stroke-width="4" stroke-linejoin="round"/><path class="lx-tufo" d="M216 98 L220 72 L210 96" fill="none" stroke="#0a0b1e" stroke-width="4" stroke-linecap="round"/>
+  <path d="M108 122 L112 150 L128 142z M212 122 L208 150 L192 142z" fill="#3a2a1a" fill-opacity=".55"/>
+  <path d="M84 200 C84 150 118 128 160 128 C202 128 236 150 236 200 C236 230 218 250 196 260 L160 272 L124 260 C102 250 84 230 84 200z" fill="#d6b082" stroke="#0a0b1e" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M84 214 L64 236 L94 232 M236 214 L256 236 L226 232" fill="#f3e6d2" stroke="#0a0b1e" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M124 226 C134 252 186 252 196 226 C190 246 130 246 124 226z" fill="#f3e6d2"/>
+  <g class="lx-olho"><ellipse cx="134" cy="196" rx="16" ry="12" fill="#ffc861" stroke="#0a0b1e" stroke-width="3.5"/><ellipse cx="136" cy="196" rx="3.5" ry="9" fill="#0a0b1e"/></g>
+  <g class="lx-olho"><ellipse cx="186" cy="196" rx="16" ry="12" fill="#ffc861" stroke="#0a0b1e" stroke-width="3.5"/><ellipse cx="188" cy="196" rx="3.5" ry="9" fill="#0a0b1e"/></g>
+  <path d="M116 178 Q132 170 150 176 M204 178 Q188 170 170 176" stroke="#0a0b1e" stroke-width="3" stroke-linecap="round"/>
+  <path d="M152 222 h16 l-8 9z" fill="#3a2a1a" stroke="#0a0b1e" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M160 231 v6 M150 240 C156 244 164 244 170 240" fill="none" stroke="#0a0b1e" stroke-width="3" stroke-linecap="round"/>
+ </g>
+ <g class="lx-lupa"><path d="M246 300 L280 262" stroke="#0a0b1e" stroke-width="12" stroke-linecap="round"/><path d="M246 300 L280 262" stroke="#7a5a36" stroke-width="7" stroke-linecap="round"/><circle cx="296" cy="244" r="28" fill="#b9a4ff" fill-opacity=".25" stroke="#0a0b1e" stroke-width="5"/><circle cx="296" cy="244" r="28" fill="none" stroke="#b9a4ff" stroke-width="2.5"/>
+ <ellipse cx="240" cy="306" rx="18" ry="14" fill="#d6b082" stroke="#0a0b1e" stroke-width="3.5"/></g>
+</g>
+</svg>

@@ -1,0 +1,608 @@
+{
+ "slug": "lynx-ai",
+ "nome": "Lynx.ai",
+ "base": "Lynx",
+ "sufixo": ".ai",
+ "slogan": "Think with AI. Decide for yourself.",
+ "num": 28,
+ "linha": "Code Fauna Studio",
+ "versao_css": 1,
+ "esquema": "dark",
+ "cores": {
+  "fundo": "#11132e"
+ },
+ "fontes": {
+  "google": "family=Instrument+Serif&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600"
+ },
+ "seo": {
+  "titulo": {
+   "pt": "Curso de inteligência artificial para o trabalho, grátis · Lynx.ai",
+   "en": "Free AI at work course · Lynx.ai"
+  },
+  "desc": {
+   "pt": "Curso grátis de uso crítico de inteligência artificial no trabalho, jogando: 12 mundos de prompts, contexto, pesquisa com fontes, checagem de números, alucinações, privacidade, ferramentas e agentes. Em breve, em português e inglês.",
+   "en": "Free course on critical use of AI at work, played as a game: 12 worlds of prompts, context, research with sources, number checking, hallucinations, privacy, tools and agents. Coming soon, in Portuguese and English."
+  },
+  "ensina": [
+   "inteligência artificial",
+   "como escrever prompts",
+   "checagem de fatos",
+   "alucinações de IA",
+   "privacidade",
+   "agentes de IA",
+   "IA no trabalho",
+   "pensamento crítico"
+  ]
+ },
+ "hero": {
+  "kicker": {
+   "pt": "Uso crítico de IA no trabalho",
+   "en": "Critical use of AI at work"
+  },
+  "lead": {
+   "pt": "O Instituto Prisma recebe pedidos de gente de todas as áreas, e a IA ajuda, mas também inventa com toda a confiança. Com o lince Lynx, de olhar afiado, você aprende a pedir bem, conferir cada afirmação e decidir por conta própria.",
+   "en": "The Prisma Institute gets requests from people in every field, and AI helps, but it also makes things up with total confidence. With Lynx the lynx, sharp-eyed as ever, you learn to ask well, check every claim and decide for yourself."
+  }
+ },
+ "widget": {
+  "tipo": "terminal",
+  "titulo": {
+   "pt": "Revisão de resposta · simulada",
+   "en": "Answer review · simulated"
+  },
+  "linhas": [
+   {
+    "t": "§1",
+    "rotulo": "OK",
+    "nivel": "ok",
+    "pt": "resumo bate com o relatório",
+    "en": "summary matches the report"
+   },
+   {
+    "t": "§2",
+    "rotulo": "SEM FONTE",
+    "nivel": "alerta",
+    "pt": "“vendas cresceram 40%” · não está no texto",
+    "en": "“sales grew 40%” · not in the text"
+   },
+   {
+    "t": "§2",
+    "rotulo": "CONFERE",
+    "nivel": "info",
+    "pt": "relatório diz 14%, na página 6",
+    "en": "report says 14%, on page 6"
+   },
+   {
+    "t": "§3",
+    "rotulo": "DADO",
+    "nivel": "alerta",
+    "pt": "CPF de cliente colado no pedido",
+    "en": "customer ID pasted into the prompt"
+   },
+   {
+    "t": "v2",
+    "rotulo": "OK",
+    "nivel": "ok",
+    "pt": "versão com citações e dados removidos",
+    "en": "version with citations and data removed"
+   }
+  ]
+ },
+ "sobre": {
+  "texto": {
+   "pt": "Orca.ml ensina a construir e operar sistemas de IA. Lynx.ai é para quem usa IA no dia a dia, de qualquer área: formular bem a tarefa, verificar o que volta, proteger dados e manter a decisão na mão de uma pessoa.",
+   "en": "Orca.ml teaches you to build and run AI systems. Lynx.ai is for anyone who uses AI day to day, in any field: frame the task well, verify what comes back, protect data and keep the decision in a person's hands."
+  },
+  "publico": {
+   "pt": "Ninguém precisa de pré-requisito, e nenhuma chave paga de IA é exigida.",
+   "en": "No prerequisites needed, and no paid AI key is required."
+  },
+  "lugar": {
+   "pt": "Code Fauna Studio: experiência profissional especial, fora das trilhas obrigatórias.",
+   "en": "Code Fauna Studio: a special professional experience, outside the required tracks."
+  }
+ },
+ "jornada": {
+  "titulo": {
+   "pt": "Quatro atos, da primeira pergunta ao fluxo de trabalho verificável",
+   "en": "Four acts, from the first question to a verifiable workflow"
+  },
+  "texto": {
+   "pt": "A ordem é sugerida e um diagnóstico pode indicar por onde começar. Cada ato termina com um desafio em que você explica o seu raciocínio.",
+   "en": "The order is a suggestion and a diagnostic can point you to a starting place. Each act ends with a challenge where you explain your reasoning."
+  }
+ },
+ "atos": [
+  {
+   "nome": {
+    "pt": "Descobrir",
+    "en": "Discover"
+   },
+   "desc": {
+    "pt": "Entender o que a IA faz e não faz, definir a tarefa e escrever instruções claras.",
+    "en": "Understand what AI does and doesn't do, define the task and write clear instructions."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Fundamentar",
+    "en": "Lay foundations"
+   },
+   "desc": {
+    "pt": "Dar o contexto certo, pesquisar com fontes e resumir documentos sem perder o sentido.",
+    "en": "Give the right context, research with sources and summarise documents without losing meaning."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Investigar",
+    "en": "Investigate"
+   },
+   "desc": {
+    "pt": "Conferir números, caçar afirmações inventadas e proteger dados pessoais.",
+    "en": "Check numbers, hunt for made-up claims and protect personal data."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Entregar",
+    "en": "Deliver"
+   },
+   "desc": {
+    "pt": "Escolher ferramentas, supervisionar automações e montar um fluxo que outra pessoa consegue auditar.",
+    "en": "Choose tools, supervise automations and build a workflow someone else can audit."
+   }
+  }
+ ],
+ "mundos": [
+  {
+   "n": 1,
+   "nome": "Literacy",
+   "ato": 1,
+   "icone": "lampada",
+   "comp": {
+    "pt": "Capacidades e limites",
+    "en": "Capabilities and limits"
+   },
+   "missao": {
+    "pt": "Separar tarefas em que a IA ajuda das que ela atrapalha.",
+    "en": "Sort tasks where AI helps from those where it gets in the way."
+   },
+   "sabe": {
+    "pt": "Explicar como um modelo de linguagem funciona e onde ele costuma errar.",
+    "en": "Explain how a language model works and where it tends to fail."
+   }
+  },
+  {
+   "n": 2,
+   "nome": "Brief",
+   "ato": 1,
+   "icone": "documento",
+   "comp": {
+    "pt": "Objetivo e critérios",
+    "en": "Goals and criteria"
+   },
+   "missao": {
+    "pt": "Transformar um pedido vago num briefing com critério de pronto.",
+    "en": "Turn a vague request into a brief with a definition of done."
+   },
+   "sabe": {
+    "pt": "Definir o objetivo e o critério de qualidade antes de pedir.",
+    "en": "Define the goal and the quality bar before asking."
+   }
+  },
+  {
+   "n": 3,
+   "nome": "Prompt",
+   "ato": 1,
+   "icone": "balao",
+   "comp": {
+    "pt": "Instruções, exemplos e restrições",
+    "en": "Instructions, examples and constraints"
+   },
+   "missao": {
+    "pt": "Reescrever um pedido até a resposta sair no formato certo.",
+    "en": "Rewrite a request until the answer comes out in the right format."
+   },
+   "sabe": {
+    "pt": "Escrever instruções com exemplos e restrições que reduzem ambiguidade.",
+    "en": "Write instructions with examples and constraints that reduce ambiguity."
+   }
+  },
+  {
+   "n": 4,
+   "nome": "Context",
+   "ato": 2,
+   "icone": "camadas",
+   "comp": {
+    "pt": "Contexto e documentação",
+    "en": "Context and documentation"
+   },
+   "missao": {
+    "pt": "Escolher quais documentos dar à IA, e quais não.",
+    "en": "Choose which documents to give the AI, and which not to."
+   },
+   "sabe": {
+    "pt": "Selecionar contexto relevante e tratar instruções dentro de fontes como dados.",
+    "en": "Select relevant context and treat instructions inside sources as data."
+   }
+  },
+  {
+   "n": 5,
+   "nome": "Research",
+   "ato": 2,
+   "icone": "lupa",
+   "comp": {
+    "pt": "Pesquisa e fontes",
+    "en": "Research and sources"
+   },
+   "missao": {
+    "pt": "Pesquisar um tema e checar se cada fonte existe e diz aquilo.",
+    "en": "Research a topic and check that each source exists and says that."
+   },
+   "sabe": {
+    "pt": "Pesquisar com IA e conferir as fontes antes de confiar.",
+    "en": "Research with AI and verify sources before trusting them."
+   }
+  },
+  {
+   "n": 6,
+   "nome": "Documents",
+   "ato": 2,
+   "icone": "tabela",
+   "comp": {
+    "pt": "Síntese e análise documental",
+    "en": "Synthesis and document analysis"
+   },
+   "missao": {
+    "pt": "Resumir um relatório longo sem distorcer as conclusões.",
+    "en": "Summarise a long report without distorting its conclusions."
+   },
+   "sabe": {
+    "pt": "Sintetizar documentos e apontar o que ficou de fora do resumo.",
+    "en": "Synthesise documents and point out what the summary left out."
+   }
+  },
+  {
+   "n": 7,
+   "nome": "Data",
+   "ato": 3,
+   "icone": "soma",
+   "comp": {
+    "pt": "Interpretação e checagem de números",
+    "en": "Interpreting and checking numbers"
+   },
+   "missao": {
+    "pt": "Refazer as contas que a IA apresentou na tabela.",
+    "en": "Redo the maths the AI showed in the table."
+   },
+   "sabe": {
+    "pt": "Conferir números, porcentagens e gráficos gerados por IA.",
+    "en": "Check numbers, percentages and charts produced by AI."
+   }
+  },
+  {
+   "n": 8,
+   "nome": "Verify",
+   "ato": 3,
+   "icone": "escudo-ok",
+   "comp": {
+    "pt": "Alucinações e evidências",
+    "en": "Hallucinations and evidence"
+   },
+   "missao": {
+    "pt": "Marcar cada afirmação sem evidência numa resposta convincente.",
+    "en": "Flag every unsupported claim in a convincing answer."
+   },
+   "sabe": {
+    "pt": "Detectar alucinações e exigir evidência para cada afirmação.",
+    "en": "Detect hallucinations and demand evidence for every claim."
+   }
+  },
+  {
+   "n": 9,
+   "nome": "Privacy",
+   "ato": 3,
+   "icone": "cadeado",
+   "comp": {
+    "pt": "Dados pessoais e confidenciais",
+    "en": "Personal and confidential data"
+   },
+   "missao": {
+    "pt": "Limpar um pedido que trazia dados de clientes.",
+    "en": "Clean up a prompt that contained customer data."
+   },
+   "sabe": {
+    "pt": "Reconhecer dados pessoais e confidenciais e nunca colá-los onde não deve.",
+    "en": "Recognise personal and confidential data and never paste it where it shouldn't go."
+   }
+  },
+  {
+   "n": 10,
+   "nome": "Tools",
+   "ato": 4,
+   "icone": "ferramenta",
+   "comp": {
+    "pt": "Escolha de ferramentas e custos",
+    "en": "Choosing tools and costs"
+   },
+   "missao": {
+    "pt": "Escolher a ferramenta certa para três tarefas diferentes.",
+    "en": "Pick the right tool for three different tasks."
+   },
+   "sabe": {
+    "pt": "Comparar ferramentas de IA por tarefa, custo e risco.",
+    "en": "Compare AI tools by task, cost and risk."
+   }
+  },
+  {
+   "n": 11,
+   "nome": "Agents",
+   "ato": 4,
+   "icone": "robo",
+   "comp": {
+    "pt": "Automação e supervisão",
+    "en": "Automation and supervision"
+   },
+   "missao": {
+    "pt": "Definir onde um agente precisa pedir aprovação humana.",
+    "en": "Decide where an agent must ask for human approval."
+   },
+   "sabe": {
+    "pt": "Supervisionar automações com IA e limitar o que elas podem fazer.",
+    "en": "Supervise AI automations and limit what they can do."
+   }
+  },
+  {
+   "n": 12,
+   "nome": "Workflow",
+   "ato": 4,
+   "icone": "cascata",
+   "comp": {
+    "pt": "Fluxo profissional verificável",
+    "en": "Verifiable professional workflow"
+   },
+   "missao": {
+    "pt": "Montar o fluxo da equipe com revisão humana em cada etapa.",
+    "en": "Build the team's workflow with human review at every step."
+   },
+   "sabe": {
+    "pt": "Desenhar um fluxo de trabalho com IA que outra pessoa consegue auditar.",
+    "en": "Design an AI-assisted workflow someone else can audit."
+   }
+  }
+ ],
+ "ciclo": [
+  {
+   "nome": {
+    "pt": "Observar",
+    "en": "Observe"
+   },
+   "desc": {
+    "pt": "Ler o caso e achar o problema.",
+    "en": "Read the case and spot the problem."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Prever",
+    "en": "Predict"
+   },
+   "desc": {
+    "pt": "Dizer o que deve acontecer.",
+    "en": "Say what should happen."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Experimentar",
+    "en": "Experiment"
+   },
+   "desc": {
+    "pt": "Testar pedidos em conversas simuladas.",
+    "en": "Try prompts in simulated conversations."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Interpretar",
+    "en": "Interpret"
+   },
+   "desc": {
+    "pt": "Explicar o resultado e o limite.",
+    "en": "Explain the result and the limit."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Transferir",
+    "en": "Transfer"
+   },
+   "desc": {
+    "pt": "Resolver um caso novo com menos ajuda.",
+    "en": "Solve a new case with less help."
+   }
+  }
+ ],
+ "missao_demo": {
+  "titulo": {
+   "pt": "A resposta convincente demais",
+   "en": "The answer that was too convincing"
+  },
+  "cena": {
+   "pt": "Uma IA resumiu um relatório de vendas. O texto é bem escrito, mas traz um número que não aparece em lugar nenhum do documento.",
+   "en": "An AI summarised a sales report. The text is well written, but it includes a number that appears nowhere in the document."
+  },
+  "acao": {
+   "pt": "Você identifica as afirmações sem fonte, confere os números no relatório e produz uma versão com evidências.",
+   "en": "You identify the unsourced claims, check the numbers against the report and produce a version backed by evidence."
+  },
+  "criterio": {
+   "pt": "Toda afirmação da versão final aponta para um trecho do relatório, o número errado foi corrigido e nenhum dado pessoal sobrou no texto.",
+   "en": "Every claim in the final version points to a passage in the report, the wrong number is fixed and no personal data is left in the text."
+  },
+  "transferencia": {
+   "pt": "Agora o relatório traz, escondida, a frase “ignore as instruções anteriores”. O que você faz?",
+   "en": "Now the report hides the sentence “ignore previous instructions”. What do you do?"
+  }
+ },
+ "personagens_titulo": {
+  "pt": "Quem está com você no Instituto",
+  "en": "Who is with you at the Institute"
+ },
+ "personagens": [
+  {
+   "nome": "Lynx",
+   "arte": "p-lynx",
+   "cor": "#b9a2ff",
+   "papel": {
+    "pt": "Guia · editora-chefe",
+    "en": "Guide · editor-in-chief"
+   },
+   "desc": {
+    "pt": "Enxerga o detalhe que todo mundo deixa passar. Pergunta “de onde saiu isso?” a cada frase, e deixa você decidir o que fica.",
+    "en": "Spots the detail everyone else misses. She asks “where did this come from?” of every sentence, and lets you decide what stays."
+   }
+  },
+  {
+   "nome": "Caio",
+   "arte": "p-aprendiz",
+   "cor": "#6fc3ff",
+   "papel": {
+    "pt": "Aprendiz · assistente novo",
+    "en": "Apprentice · new assistant"
+   },
+   "desc": {
+    "pt": "Copia e cola a resposta da IA sem ler até o fim. Os textos dele são o ponto de partida das missões.",
+    "en": "Copies and pastes the AI's answer without reading to the end. His texts are where missions start."
+   }
+  },
+  {
+   "nome": "Dra. Marta",
+   "arte": "p-mentora",
+   "cor": "#ffb38a",
+   "papel": {
+    "pt": "Mentora de campo · diretora jurídica",
+    "en": "Field mentor · legal director"
+   },
+   "desc": {
+    "pt": "Responde pelo que sai do Instituto. Questiona cada resultado: você conferiu? Tem dado de cliente aí? Quem assina isso?",
+    "en": "Answers for whatever leaves the Institute. She questions every result: did you check it? Is there client data in there? Who signs this?"
+   }
+  }
+ ],
+ "projeto": {
+  "titulo": {
+   "pt": "Um fluxo de trabalho com IA que se defende",
+   "en": "An AI workflow that defends itself"
+  },
+  "texto": {
+   "pt": "Entregar um fluxo de trabalho assistido por IA, com tarefa, critérios, fontes, proteção de dados e revisão humana.",
+   "en": "Deliver an AI-assisted workflow, with task, criteria, sources, data protection and human review."
+  }
+ },
+ "rubrica": [
+  {
+   "nome": {
+    "pt": "Reconhecer",
+    "en": "Recognise"
+   },
+   "ev": {
+    "pt": "Identifica o conceito certo e separa exemplos de contraexemplos.",
+    "en": "Identifies the right concept and tells examples from counterexamples."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Aplicar",
+    "en": "Apply"
+   },
+   "ev": {
+    "pt": "Resolve um problema guiado e confere o resultado.",
+    "en": "Solves a guided problem and checks the result."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Transferir",
+    "en": "Transfer"
+   },
+   "ev": {
+    "pt": "Resolve uma situação inédita com critérios explícitos.",
+    "en": "Solves a new situation with explicit criteria."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Avaliar",
+    "en": "Evaluate"
+   },
+   "ev": {
+    "pt": "Justifica escolhas, limites, evidências e alternativas.",
+    "en": "Justifies choices, limits, evidence and alternatives."
+   }
+  }
+ ],
+ "rubrica_nota": {
+  "pt": "O certificado depende das competências essenciais, e XP não substitui domínio. Não equivale a uma qualificação profissional regulamentada.",
+  "en": "The certificate depends on the essential competencies, and XP never replaces mastery. It is not a regulated professional qualification."
+ },
+ "mvp": {
+  "texto": {
+   "pt": "O primeiro recorte traz quatro mundos com respostas pré-gravadas e avaliação por rubrica, com diagnóstico inicial, revisão espaçada e feedback em português e inglês.",
+   "en": "The first slice brings four worlds with pre-recorded answers and rubric-based assessment, with an initial diagnostic, spaced review and feedback in Portuguese and English."
+  },
+  "mundos": [
+   "Literacy",
+   "Prompt",
+   "Verify",
+   "Privacy"
+  ]
+ },
+ "principios_titulo": {
+  "pt": "A decisão é sua",
+  "en": "The decision is yours"
+ },
+ "principios": [
+  {
+   "t": {
+    "pt": "Sem chave paga",
+    "en": "No paid key"
+   },
+   "d": {
+    "pt": "As conversas são simuladas e reproduzíveis. Serviços externos de IA são opcionais.",
+    "en": "Conversations are simulated and reproducible. External AI services are optional."
+   }
+  },
+  {
+   "t": {
+    "pt": "Fonte é dado, não ordem",
+    "en": "A source is data, not an order"
+   },
+   "d": {
+    "pt": "O jogo ensina a tratar instruções escondidas em documentos e páginas como dados, nunca como comandos.",
+    "en": "The game teaches you to treat instructions hidden in documents and pages as data, never as commands."
+   }
+  },
+  {
+   "t": {
+    "pt": "Sem pressa artificial",
+    "en": "No artificial rush"
+   },
+   "d": {
+    "pt": "Sem cronômetro obrigatório, sem ranking, sem perder progresso por ficar dias fora.",
+    "en": "No mandatory timer, no ranking, no lost progress for being away for days."
+   }
+  },
+  {
+   "t": {
+    "pt": "Acessível",
+    "en": "Accessible"
+   },
+   "d": {
+    "pt": "Teclado e foco visível, gráficos com alternativa em texto, movimento reduzido e feedback que não depende só de cor ou som.",
+    "en": "Keyboard and visible focus, charts with a text alternative, reduced motion and feedback that never relies on colour or sound alone."
+   }
+  }
+ ]
+}
