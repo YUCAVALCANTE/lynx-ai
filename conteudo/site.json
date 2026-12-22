@@ -469,8 +469,8 @@
    "arte": "p-aprendiz",
    "cor": "#6fc3ff",
    "papel": {
-    "pt": "Aprendiz · assistente novo",
-    "en": "Apprentice · new assistant"
+    "pt": "Aprendiz · pica-pau, assistente novo",
+    "en": "Apprentice · woodpecker, new assistant"
    },
    "desc": {
     "pt": "Copia e cola a resposta da IA sem ler até o fim. Os textos dele são o ponto de partida das missões.",
@@ -482,8 +482,8 @@
    "arte": "p-mentora",
    "cor": "#ffb38a",
    "papel": {
-    "pt": "Mentora de campo · diretora jurídica",
-    "en": "Field mentor · legal director"
+    "pt": "Mentora de campo · alce, diretora jurídica",
+    "en": "Field mentor · moose, legal director"
    },
    "desc": {
     "pt": "Responde pelo que sai do Instituto. Questiona cada resultado: você conferiu? Tem dado de cliente aí? Quem assina isso?",
