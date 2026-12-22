@@ -45,5 +45,11 @@ h2 { font-weight: 400; }
 .demo .lx-novo { animation: lx-novo 5s ease-in-out infinite; }
 @keyframes lx-novo { 0%, 50% { opacity: 0; } 65%, 100% { opacity: 1; } }
 
-.mundo details { border-radius: 6px; }
-.atos .num { border-radius: 50%; font-family: var(--titulo); font-weight: 400; }
+/* ---------- Cenário (v2) ---------- */
+:root { --mapa-fundo: #11132e; --trilha-base: rgba(185,164,255,.18); --trilha-luz: #b9a4ff; --trilha-larg: 6; --trilha-dash: .012 .014;
+  --pulso: #ffc861; --no-fundo: #181b3d; --no-borda: #b9a4ff; --no-raio: 22px; --no-icone: #f1eefc; --rodape: #181b3d; --vidro: 88%; --raio-mapa: 32px; }
+.st-pisca { animation: st-pisca 3.2s ease-in-out infinite; }
+@keyframes st-pisca { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+.st-flutua { animation: st-flutua 7s ease-in-out infinite; }
+@keyframes st-flutua { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+@media (prefers-reduced-motion: reduce) { .st-pisca, .st-flutua { animation: none; } }
