@@ -76,10 +76,11 @@ h2 { font-weight: 400; }
 .pg-achar .pg-fonte { grid-area: fonte; margin: 0; align-self: start; background: #e3daf8; color: #17193b; padding: 22px 24px; border-left: 14px solid var(--destaque); }
 .pg-fonte h4 { font: 400 1.6rem var(--titulo); margin: 0 0 10px; } .pg-fonte ul { list-style: none; margin: 0; padding: 0; } .pg-fonte li { padding: 12px 0; border-top: 1px solid #8d83bd; font-size: 1.1rem; }
 .pg-lado { max-width: 820px; } .pg-fala { grid-template-columns: 150px 1fr; } .pg-balao { min-height: 5.4em; border-radius: 0; border-left: 5px solid var(--segunda); } .pg-op { border-radius: 4px; }
+.pg-amigo { width: 140px; box-sizing: border-box; border: 7px solid #f4effc; background: #2f5f97; overflow: hidden; }
 /* colaboradores da edição: retrato impresso, com crédito embaixo */
 .palco-arte { display: none; } .pers li { background: #f4effc; color: #17193b; padding: 14px 14px 22px; text-align: left; }
 .pers li .p-rosto { width: 100%; height: 250px; box-sizing: border-box; padding: 18px 18px 0; margin: 0 0 16px; background: radial-gradient(#fff6 2.4px, transparent 2.6px) 0 0/11px 11px, #6a5cb8; filter: none; animation: none; overflow: hidden; }
 .pers li:nth-child(2) .p-rosto { background-color: #2f5f97; padding-top: 0; } .pers li:nth-child(3) .p-rosto { background-color: #a8553c; }
 .pers h3 { font: 400 2rem/1 var(--titulo); color: #17193b; } .pers li .p-papel { color: #4a3b94; border: 0; box-shadow: none; padding: 0; background: none; } .pers .p-desc { background: none; color: #2b2d55; padding: 0; margin: 0; max-width: none; }
 @media (max-width: 880px) { .placa.placa .guia { width: 84px; height: 84px; } .com-lugares .no { width: 154px; } .com-lugares .no .lugar { width: 96px; } .mapa-celular .no-nome { font: 400 1.55rem/1.05 var(--titulo); } .mapa-celular .ato-rot { background: none; } .mapa-celular .ato-rot b { font-size: 1.45rem; }
- .pg-celular { grid-template: "aviso" auto "partes" auto "fonte" auto / minmax(0, 1fr); gap: 0; } .pg-achar .pg-fonte { margin-top: 18px; } .pg-fala { grid-template-columns: 96px 1fr; } }
+ .pg-celular { grid-template: "fonte" auto "aviso" auto "partes" auto / minmax(0, 1fr); gap: 0; } .pg-achar .pg-fonte { margin-bottom: 18px; } .cena-arte.com-recorte::after { height: 6%; } .pg-fala { grid-template-columns: 96px 1fr; } }
