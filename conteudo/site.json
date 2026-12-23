@@ -6,7 +6,7 @@
  "slogan": "Think with AI. Decide for yourself.",
  "num": 28,
  "linha": "Code Fauna Studio",
- "versao_css": 2,
+ "versao_css": 3,
  "esquema": "dark",
  "cores": {
   "fundo": "#11132e"
@@ -113,12 +113,16 @@
  },
  "jornada": {
   "titulo": {
-   "pt": "Quatro atos, da primeira pergunta ao fluxo de trabalho verificável",
-   "en": "Four acts, from the first question to a verifiable workflow"
+   "pt": "Uma edição em quatro páginas, da primeira pergunta ao fluxo que se pode conferir",
+   "en": "One issue in four pages, from the first question to a workflow you can check"
   },
   "texto": {
-   "pt": "A ordem é sugerida e um diagnóstico pode indicar por onde começar. Cada ato termina com um desafio em que você explica o seu raciocínio.",
-   "en": "The order is a suggestion and a diagnostic can point you to a starting place. Each act ends with a challenge where you explain your reasoning."
+   "pt": "A ordem é sugerida, e um diagnóstico pode indicar por onde começar. Cada página fecha com um desafio em que você explica o seu raciocínio.",
+   "en": "The order is a suggestion, and a diagnostic can point you to a starting place. Each page closes with a challenge where you explain your reasoning."
+  },
+  "toque": {
+   "pt": "Toque numa matéria da edição",
+   "en": "Tap an article in the issue"
   }
  },
  "atos": [
@@ -180,7 +184,8 @@
    "sabe": {
     "pt": "Explicar como um modelo de linguagem funciona e onde ele costuma errar.",
     "en": "Explain how a language model works and where it tends to fail."
-   }
+   },
+   "nome_pt": "O que a IA faz"
   },
   {
    "n": 2,
@@ -198,7 +203,8 @@
    "sabe": {
     "pt": "Definir o objetivo e o critério de qualidade antes de pedir.",
     "en": "Define the goal and the quality bar before asking."
-   }
+   },
+   "nome_pt": "Briefing"
   },
   {
    "n": 3,
@@ -216,7 +222,8 @@
    "sabe": {
     "pt": "Escrever instruções com exemplos e restrições que reduzem ambiguidade.",
     "en": "Write instructions with examples and constraints that reduce ambiguity."
-   }
+   },
+   "nome_pt": "Prompt"
   },
   {
    "n": 4,
@@ -234,7 +241,8 @@
    "sabe": {
     "pt": "Selecionar contexto relevante e tratar instruções dentro de fontes como dados.",
     "en": "Select relevant context and treat instructions inside sources as data."
-   }
+   },
+   "nome_pt": "Contexto"
   },
   {
    "n": 5,
@@ -252,7 +260,8 @@
    "sabe": {
     "pt": "Pesquisar com IA e conferir as fontes antes de confiar.",
     "en": "Research with AI and verify sources before trusting them."
-   }
+   },
+   "nome_pt": "Pesquisa"
   },
   {
    "n": 6,
@@ -270,7 +279,8 @@
    "sabe": {
     "pt": "Sintetizar documentos e apontar o que ficou de fora do resumo.",
     "en": "Synthesise documents and point out what the summary left out."
-   }
+   },
+   "nome_pt": "Documentos"
   },
   {
    "n": 7,
@@ -288,7 +298,8 @@
    "sabe": {
     "pt": "Conferir números, porcentagens e gráficos gerados por IA.",
     "en": "Check numbers, percentages and charts produced by AI."
-   }
+   },
+   "nome_pt": "Dados"
   },
   {
    "n": 8,
@@ -306,7 +317,8 @@
    "sabe": {
     "pt": "Detectar alucinações e exigir evidência para cada afirmação.",
     "en": "Detect hallucinations and demand evidence for every claim."
-   }
+   },
+   "nome_pt": "Conferir"
   },
   {
    "n": 9,
@@ -324,7 +336,8 @@
    "sabe": {
     "pt": "Reconhecer dados pessoais e confidenciais e nunca colá-los onde não deve.",
     "en": "Recognise personal and confidential data and never paste it where it shouldn't go."
-   }
+   },
+   "nome_pt": "Privacidade"
   },
   {
    "n": 10,
@@ -342,7 +355,8 @@
    "sabe": {
     "pt": "Comparar ferramentas de IA por tarefa, custo e risco.",
     "en": "Compare AI tools by task, cost and risk."
-   }
+   },
+   "nome_pt": "Ferramentas"
   },
   {
    "n": 11,
@@ -360,7 +374,8 @@
    "sabe": {
     "pt": "Supervisionar automações com IA e limitar o que elas podem fazer.",
     "en": "Supervise AI automations and limit what they can do."
-   }
+   },
+   "nome_pt": "Agentes"
   },
   {
    "n": 12,
@@ -378,7 +393,8 @@
    "sabe": {
     "pt": "Desenhar um fluxo de trabalho com IA que outra pessoa consegue auditar.",
     "en": "Design an AI-assisted workflow someone else can audit."
-   }
+   },
+   "nome_pt": "Fluxo"
   }
  ],
  "ciclo": [
@@ -622,5 +638,170 @@
    "en": "Sepia.lab is already live and free: logic, data science and artificial intelligence."
   }
  },
- "nivel": "Iniciante"
+ "nivel": "Iniciante",
+ "slogan_par": {
+  "pt": "Pense com a IA. Decida por você.",
+  "en": "Think with AI. Decide for yourself."
+ },
+ "pergunta": {
+  "amigo": "p-aprendiz",
+  "marca_sinal": {
+   "pt": "Não pode sair assim",
+   "en": "Cannot go out like this"
+  },
+  "marca_normal": {
+   "pt": "Confere",
+   "en": "Checks out"
+  },
+  "nome_sinais": {
+   "pt": "frases encontradas",
+   "en": "sentences found"
+  },
+  "convite": {
+   "pt": "O pica-pau Caio quer publicar o resumo que a IA escreveu. Compare com o relatório e toque nas frases que não podem sair assim.",
+   "en": "Caio the woodpecker wants to publish the summary the AI wrote. Compare it with the report and tap the sentences that cannot go out like this."
+  },
+  "aviso": {
+   "pt": "Resumo escrito pela IA",
+   "en": "Summary written by the AI"
+  },
+  "rotulo": {
+   "pt": "Frases do resumo",
+   "en": "Sentences of the summary"
+  },
+  "comeco": {
+   "pt": "O texto está bonito. Mas de onde saiu cada frase? Procure no relatório.",
+   "en": "The text reads well. But where did each sentence come from? Look in the report."
+  },
+  "partes": [
+   {
+    "texto": {
+     "pt": "As vendas do ano cresceram 40%.",
+     "en": "Sales grew 40% this year."
+    },
+    "sinal": true,
+    "porque": {
+     "pt": "Achou! O relatório diz 14%, na página 6. A IA trocou o número com toda a confiança.",
+     "en": "Found it! The report says 14%, on page 6. The AI changed the number with full confidence."
+    }
+   },
+   {
+    "texto": {
+     "pt": "O Sul foi a região que mais cresceu.",
+     "en": "The South was the fastest-growing region."
+    },
+    "sinal": false,
+    "porque": {
+     "pt": "Confere: está na página 9. Frase com fonte pode ficar.",
+     "en": "It checks out: page 9. A sentence with a source can stay."
+    }
+   },
+   {
+    "texto": {
+     "pt": "Especialistas consideram o resultado histórico.",
+     "en": "Experts call the result historic."
+    },
+    "sinal": true,
+    "porque": {
+     "pt": "Isso! Quais especialistas? O relatório não cita nenhum. Parece verdade, mas não tem fonte.",
+     "en": "Yes! Which experts? The report names none. It sounds true, but it has no source."
+    }
+   },
+   {
+    "texto": {
+     "pt": "As devoluções caíram de 5% para 3%.",
+     "en": "Returns dropped from 5% to 3%."
+    },
+    "sinal": false,
+    "porque": {
+     "pt": "Confere: está na página 12, com os mesmos números.",
+     "en": "It checks out: page 12, with the same numbers."
+    }
+   },
+   {
+    "texto": {
+     "pt": "A cliente Joana P., telefone (00) 0000-0000, foi quem mais comprou.",
+     "en": "Customer Joana P., phone (00) 0000-0000, bought the most."
+    },
+    "sinal": true,
+    "porque": {
+     "pt": "Boa! É dado pessoal, e o anexo avisa que não pode ser publicado.",
+     "en": "Good! That is personal data, and the appendix says it must not be published."
+    }
+   }
+  ],
+  "fonte": {
+   "titulo": {
+    "pt": "Relatório de vendas",
+    "en": "Sales report"
+   },
+   "linhas": [
+    {
+     "pt": "Página 6: as vendas do ano subiram 14%.",
+     "en": "Page 6: this year's sales went up 14%."
+    },
+    {
+     "pt": "Página 9: a região Sul teve o maior crescimento.",
+     "en": "Page 9: the South had the highest growth."
+    },
+    {
+     "pt": "Página 12: as devoluções foram de 5% para 3%.",
+     "en": "Page 12: returns went from 5% to 3%."
+    },
+    {
+     "pt": "Anexo: contatos de clientes. Uso interno, não publicar.",
+     "en": "Appendix: customer contacts. Internal use, do not publish."
+    }
+   ]
+  },
+  "decisao": {
+   "pt": "Três frases marcadas. O que você manda para a gráfica?",
+   "en": "Three sentences marked. What do you send to print?"
+  },
+  "opcoes": [
+   {
+    "texto": {
+     "pt": "O mesmo texto, com o aviso “feito por IA”",
+     "en": "The same text, with a “made by AI” note"
+    },
+    "certa": false,
+    "porque": {
+     "pt": "O aviso não conserta o número errado nem protege a cliente. Tente outra saída.",
+     "en": "The note does not fix the wrong number or protect the customer. Try another way."
+    }
+   },
+   {
+    "texto": {
+     "pt": "Um texto corrigido, com a página de cada dado",
+     "en": "A corrected text, with the page for each fact"
+    },
+    "certa": true,
+    "porque": {
+     "pt": "É isso! Número certo, frase sem fonte cortada, dado pessoal fora e a página ao lado de cada afirmação.",
+     "en": "That's it! Right number, unsourced sentence cut, personal data out and the page next to every claim."
+    }
+   },
+   {
+    "texto": {
+     "pt": "Perguntar à IA se ela tem certeza",
+     "en": "Ask the AI if it is sure"
+    },
+    "certa": false,
+    "porque": {
+     "pt": "Ela pode responder que sim e continuar errada. Quem confere é você, no relatório. Tente outra saída.",
+     "en": "It may say yes and still be wrong. You are the one who checks, in the report. Try another way."
+    }
+   }
+  ],
+  "fim": {
+   "titulo": {
+    "pt": "Pode imprimir",
+    "en": "Ready to print"
+   },
+   "texto": {
+    "pt": "O Caio aprendeu a perguntar de onde saiu cada frase. E se o relatório trouxesse, escondido, “ignore as instruções anteriores”? No jogo, você descobre o que fazer.",
+    "en": "Caio learned to ask where each sentence came from. And what if the report hid the words “ignore previous instructions”? In the game, you find out what to do."
+   }
+  }
+ }
 }
