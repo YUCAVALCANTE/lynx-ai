@@ -6,7 +6,7 @@
  "slogan": "Think with AI. Decide for yourself.",
  "num": 28,
  "linha": "Code Fauna Studio",
- "versao_css": 1,
+ "versao_css": 2,
  "esquema": "dark",
  "cores": {
   "fundo": "#11132e"
@@ -60,21 +60,30 @@
    },
    {
     "t": "§2",
-    "rotulo": "SEM FONTE",
+    "rotulo": {
+     "pt": "SEM FONTE",
+     "en": "NO SOURCE"
+    },
     "nivel": "alerta",
     "pt": "“vendas cresceram 40%” · não está no texto",
     "en": "“sales grew 40%” · not in the text"
    },
    {
     "t": "§2",
-    "rotulo": "CONFERE",
+    "rotulo": {
+     "pt": "CONFERE",
+     "en": "CHECK"
+    },
     "nivel": "info",
     "pt": "relatório diz 14%, na página 6",
     "en": "report says 14%, on page 6"
    },
    {
     "t": "§3",
-    "rotulo": "DADO",
+    "rotulo": {
+     "pt": "DADO",
+     "en": "DATA"
+    },
     "nivel": "alerta",
     "pt": "CPF de cliente colado no pedido",
     "en": "customer ID pasted into the prompt"
@@ -98,8 +107,8 @@
    "en": "No prerequisites needed, and no paid AI key is required."
   },
   "lugar": {
-   "pt": "Code Fauna Studio: experiência profissional especial, fora das trilhas obrigatórias.",
-   "en": "Code Fauna Studio: a special professional experience, outside the required tracks."
+   "pt": "Code Fauna Studio: experiência profissional especial, fora das trilhas obrigatórias. Combina com a trilha de Inteligência artificial.",
+   "en": "Code Fauna Studio: a special professional experience, outside the required tracks. Pairs with the Artificial intelligence track."
   }
  },
  "jornada": {
@@ -604,5 +613,14 @@
     "en": "Keyboard and visible focus, charts with a text alternative, reduced motion and feedback that never relies on colour or sound alone."
    }
   }
- ]
+ ],
+ "enquanto": {
+  "slug": "sepia-lab",
+  "nome": "Sepia.lab",
+  "texto": {
+   "pt": "O Sepia.lab já está no ar e é gratuito: lógica, ciência de dados e inteligência artificial.",
+   "en": "Sepia.lab is already live and free: logic, data science and artificial intelligence."
+  }
+ },
+ "nivel": "Iniciante"
 }

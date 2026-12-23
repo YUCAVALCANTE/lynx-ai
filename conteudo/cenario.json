@@ -1,7 +1,14 @@
 {
  "hero": {
   "lado": "esquerda",
-  "widget": true
+  "widget": true,
+  "celular": {
+   "x": 649,
+   "y": 53,
+   "w": 791,
+   "h": 608
+  },
+  "painel_desce": 80
  },
  "divisor": "M0 50 C120 10 240 10 360 44 C480 78 600 70 720 40 C840 10 960 12 1080 46 C1200 78 1320 64 1440 34 V80 H0Z",
  "guia": "p-lynx",
