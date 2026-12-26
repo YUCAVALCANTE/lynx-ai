@@ -42,6 +42,22 @@ dados = {"versao": 1, "atos": ATOS, "mundos": mundos, "ordem": [x for mu in mund
          "missoes": {m["id"]: m for m in missoes}, "total_previsto": len(MUNDOS) * MISSOES_POR_MUNDO}
 if PROJETO:
     dados["projeto"] = PROJETO
+
+# Composição: a moeda, o "art.", o "§", o "nº" e a página ficam presos ao número que vem depois, e o número à sua
+# unidade ("R$ 1.200,00", "art. 2º", "30 mil", "15 min"): nenhum dos dois termina ou começa uma linha sozinho.
+# Vale para PT e EN, em todo texto do conteúdo; o espaço comum vira inseparável (U+00A0) só aqui, no JSON gerado.
+import re
+_ANTES = re.compile(r"(?<![\w$])([A-Z]{0,3}\$|€|£|art\.|arts\.|Art\.|Arts\.|§|nº|n\.º|No\.|p\.|pp\.|item|cláusula|clause|seção|section|Lei|Law) (?=\d)")
+_DEPOIS = re.compile(r"(\d) (mil|milhão|milhões|bilhão|bilhões|thousand|million|billion|min|h|%)(?![\w])")
+def compor(x):
+    if isinstance(x, str):
+        return _DEPOIS.sub("\\1\u00a0\\2", _ANTES.sub("\\1\u00a0", x))
+    if isinstance(x, list):
+        return [compor(v) for v in x]
+    if isinstance(x, dict):
+        return {k: compor(v) for k, v in x.items()}
+    return x
+dados = compor(dados)
 texto = json.dumps(dados, ensure_ascii=False, separators=(",", ":"))
 arq = RAIZ / "conteudo" / "jogo.json"
 if "--conferir" in sys.argv:

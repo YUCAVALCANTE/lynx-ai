@@ -3,7 +3,9 @@
 // o botão da luz UV, o carimbo do incidente e a folha da fonte no celular. Em PT e EN, no computador e no iPhone 13.
 // Texto: as caixas das linhas de texto (Range), não a caixa do elemento. Figura (img): só conta o pixel opaco da arte
 // dentro da interseção, não o retângulo transparente em volta. Rodada 7: em cada tela visitada, nenhum texto ou botão sai
-// do contêiner pelos lados (estouro horizontal), e o leitor de fonte do computador é medido em 800, 1280 e 1600 px. Uso: node testes/sobreposicao.mjs http://localhost:8765/
+// do contêiner pelos lados (estouro horizontal), e o leitor de fonte do computador é medido em 800, 1280 e 1600 px.
+// Rodada 8: em cada tela, a composição (nenhuma linha começa com "·", nenhuma palavra de uma letra pendurada, moeda presa
+// ao número) e o ícone de cada caneta com pelo menos 16 px. Uso: node testes/sobreposicao.mjs http://localhost:8765/
 import { createRequire } from 'module';
 import { C, responder, responderLab, usarIdioma, LAB } from './ajudante.mjs';
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
@@ -63,6 +65,50 @@ const MEDIR = () => {
     }
     return ruins;
   };
+  // composição (rodada 8): nenhuma linha começa com o separador "·"; nenhuma palavra de uma letra (com ou sem aspas
+  // antes, como "“O") fica no fim da linha longe da seguinte; moeda, "art.", "§" e "nº" não se separam do número por
+  // espaço comum; o ícone de cada caneta (.mk-s) tem pelo menos 16 px de largura (não é espremido pelo rótulo).
+  window.__tipografia = () => {
+    const ruins = [];
+    const bloco = e => { for (let a = e; a; a = a.parentElement) if (!/^inline/.test(getComputedStyle(a).display)) return a; return document.body; };
+    const caixa = (n, i) => { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); return [...r.getClientRects()].find(c => c.width > 0) || null; };
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let ant = null; // último caractere visível: { n, i, blk }
+    for (let n; (n = w.nextNode());) {
+      const pai = n.parentElement;
+      if (!n.data.trim() || pai.closest('.visualmente-oculto, [hidden], code, pre, textarea, script, style')) continue;
+      const cs = getComputedStyle(pai); if (cs.visibility === 'hidden' || (!pai.offsetParent && cs.position !== 'fixed')) continue;
+      const blk = bloco(pai), d = n.data;
+      const trecho = () => `"${(d.slice(0, 40)).trim()}"`;
+      if (/(?:[A-Z]{0,3}\$|€|£|\bart\.|\bArt\.|§|\bnº) \d/.test(d)) ruins.push(`espaço comum entre o símbolo e o número em ${trecho()}`);
+      for (let i = 0; i < d.length; i++) {
+        if (/\s/.test(d[i])) continue;
+        if (d[i] === '·') {
+          const c = caixa(n, i), pc = ant && ant.blk === blk ? caixa(ant.n, ant.i) : null;
+          if (c && pc && c.top >= pc.bottom - 2) ruins.push(`linha começa com "·" em ${trecho()}`);
+        }
+        // palavra de uma letra: início do texto, ou depois de espaço/aspas/parêntese, e seguida de espaço
+        const antes = i > 0 ? d[i - 1] : (ant && ant.blk === blk ? 'x' : ' ');
+        if (/[\p{L}\d]/u.test(d[i]) && /[\s“"‘«(\[—–]/.test(antes) && /[ \u00a0]/.test(d[i + 1] || '') && /\S/.test(d[i + 2] || '')) {
+          const c = caixa(n, i), prox = caixa(n, i + 2);
+          if (c && prox && prox.top >= c.bottom - 2) ruins.push(`"${d.slice(Math.max(0, i - 6), i + 1).trim()}" pendurado no fim da linha em ${trecho()}`);
+        }
+        ant = { n, i, blk };
+      }
+    }
+    for (const m of document.querySelectorAll('.mk-s')) {
+      if (!m.offsetParent || m.closest('[hidden]')) continue;
+      const larg = m.getBoundingClientRect().width;
+      if (larg < 16) ruins.push(`ícone da caneta "${m.parentElement.textContent.trim().slice(0, 24)}" com ${Math.round(larg)} px (mínimo 16)`);
+    }
+    // e o rótulo da caneta termina antes da ponta (os 12 px do bico cortado por clip-path)
+    for (const c of document.querySelectorAll('.caneta')) {
+      const t = c.querySelector('.mk-t'); if (!c.offsetParent || !t) continue;
+      const sobra = c.getBoundingClientRect().right - 12 - t.getBoundingClientRect().right;
+      if (sobra < -1 || t.scrollWidth > t.clientWidth + 1) ruins.push(`rótulo da caneta "${t.textContent.trim().slice(0, 24)}" entra na ponta (${Math.round(sobra)} px)`);
+    }
+    return [...new Set(ruins)];
+  };
   window.__opaco = (img, q) => {
     // fração de pixels opacos da arte dentro do retângulo q (coordenadas da tela)
     const R = img.getBoundingClientRect(); const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(R.width)); cv.height = Math.max(1, Math.round(R.height));
@@ -95,6 +141,8 @@ async function semCruzar(p, txt, obs, rot, { caixa = false } = {}) {
 async function semEstouro(p, rot) {
   const r = await p.evaluate(() => window.__estouros());
   ok(!r.length, `${rot}: estouro horizontal: ${r.slice(0, 3).join(' | ')}`);
+  const tp = await p.evaluate(() => window.__tipografia());
+  ok(!tp.length, `${rot}: composição: ${tp.slice(0, 4).join(' | ')}`);
 }
 async function umaLinha(p, sel, rot) {
   const r = await p.evaluate(sel => [...document.querySelectorAll(sel)].filter(e => e.getBoundingClientRect().width).map(e => [e.textContent.trim(), window.__linhas(e)]), sel);

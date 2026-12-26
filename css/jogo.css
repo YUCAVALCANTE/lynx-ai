@@ -674,7 +674,7 @@ h1[tabindex='-1']:focus, h2[tabindex='-1']:focus { outline: none; }
 .marcas-lista { display: flex; flex-wrap: wrap; gap: 8px; }
 /* as canetas do revisor: corpo da caneta com a ponta na tinta da marca */
 .caneta { position: relative; display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: 0 1rem 0 .7rem; cursor: pointer; font: 600 .95rem var(--leitura); color: var(--noite); background: linear-gradient(180deg, #e8ebf1, #c3c9d7); border: 1.5px solid #5d6178; border-radius: 3px 14px 14px 3px; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%); }
-.caneta .mk-s { display: inline-grid; place-items: center; width: 1.5em; font: 700 1.1rem/1 var(--titulo); color: var(--rubi-escuro); }
+.caneta .mk-s { display: inline-grid; place-items: center; flex: none; width: 1.5em; min-width: 1.5em; font: 700 1.1rem/1 var(--titulo); color: var(--rubi-escuro); }
 .caneta.m-confere .mk-s { color: var(--revisor); }
 .caneta:has(input:checked) { color: var(--creme); background: var(--noite); border-color: var(--noite); }
 .caneta:has(input:checked) .mk-s { color: var(--lilas-2); }
@@ -2186,3 +2186,12 @@ p, li, legend, label, figcaption, blockquote { text-wrap: pretty; }
   .cert-selos .cs-rot { white-space: nowrap; }
 }
 @media (max-width: 760px) { .cert-selos .cs-rot { text-wrap: balance; } }
+/* rodada 8: o ícone da caneta nunca encolhe (flex: none, acima) e o rótulo cabe antes da ponta da caneta.
+   Celular: ícone de 1.25em e folgas menores; abaixo de 360 px, uma caneta por linha (duas colunas de 95 px não cabem o rótulo). */
+@media (max-width: 760px) {
+  .caneta { gap: .3rem; padding: 4px 14px 4px 6px; }
+  .caneta .mk-s { width: 1.25em; min-width: 1.25em; }
+}
+@media (max-width: 359px) {
+  .canetas .marcas-lista { grid-template-columns: minmax(0, 1fr); }
+}

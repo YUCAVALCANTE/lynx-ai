@@ -1,4 +1,79 @@
-# Auditoria de UI/UX · Lynx.ai (rodada 7)
+# Auditoria de UI/UX · Lynx.ai (rodada 8)
+
+Resposta à crítica `capturas/critica-jogo-r6.md` (feita sobre as capturas r7; veredito REPROVADO pela data do certificado EN e pelo ícone espremido da caneta "Fonte desatualizada"). As capturas novas estão em `capturas/r8/`, com os mesmos nomes da r7 (110 PNG).
+
+## Altura das telas internas no celular (px CSS, meta ≤1.266 = 1,5 × 844)
+
+Todas as telas internas cabem na meta, nos dois idiomas (altura do PNG ÷ 3). A maior tem 1.258 px (EN 22). As 15b e 15c são capturas da tela visível, com a folha aberta.
+
+| Tela | PT | EN |
+|---|---:|---:|
+| 04 lição | 1.162 | 1.139 |
+| 05 retorno erro | 1.160 | 1.160 |
+| 06 retorno acerto | 1.201 | 1.225 |
+| 07 pedido | 1.224 | 1.212 |
+| 08 pedido aprovado | 1.206 | 1.203 |
+| 09 contrafactual | 1.203 | 1.225 |
+| 10 contrafactual aprovado | 983 | 983 |
+| 11 incidente | 1.085 | 1.047 |
+| 12 incidente aprovado | 1.015 | 993 |
+| 13 rubrica | 1.220 | 1.253 |
+| 14 rubrica aprovada | 1.006 | 1.006 |
+| 15 revisar | 1.211 | 1.214 |
+| 16 revisar aprovado | 1.136 | 1.145 |
+| 17 fim de mundo | 823 | 779 |
+| 18 projeto abertura | 1.030 | 1.007 |
+| 19 mesa de pedido | 1.223 | 1.249 |
+| 20 reviravolta | 1.246 | 1.207 |
+| 21 reviravolta UV | 1.246 | 1.226 |
+| 22 assinatura | 1.206 | 1.258 |
+| 23 parecer | 1.175 | 1.119 |
+| 24 certificado | 1.257 | 1.257 |
+
+## Os 5 itens de "O que falta" (crítica r6)
+
+1. **Data do certificado EN (N1).** O dia fica preso ao mês: "26&nbsp;December 2026". No celular a data quebra como "26 December / 2026", nunca com o "26" sozinho. No PT, o dia fica preso ao "de" e o ano ao "de" anterior ("26&nbsp;de dezembro de&nbsp;2026"). Captura: `celular-en-24`.
+2. **Caneta "Fonte desatualizada" (N2).** `.caneta .mk-s` ganhou `flex: none` e `min-width`: o ícone não encolhe mais.
+   - Com o ícone inteiro, "desatualizada" passou a sair pela ponta da caneta. O rótulo ganhou um hífen opcional ("desatua-lizada", U+00AD), e no celular o ícone tem 1,25em (22 px) com folgas menores.
+   - Abaixo de 360 px, as canetas ficam numa coluna: duas colunas de 95 px não cabiam nenhum rótulo.
+   - Na varredura apareceu o mesmo defeito no "≈ Confere em parte / Partly matches" (ícone de 12 a 14 px), também resolvido.
+   - Captura: `celular-pt-15c`.
+3. **Moeda junto do valor (N3).** O `gerar_conteudo.py` compõe o `conteudo/jogo.json`: o espaço comum vira inseparável entre a moeda (`R$`, `US$`, `AU$`, `€`, `£`) e o número, entre `art.`, `arts.`, `§`, `nº`, `No.`, `p.`, `cláusula`/`clause`, `seção`/`section`, `Lei`/`Law` e o número, e entre o número e a unidade (`mil`, `milhões`, `million`, `min`, `h`, `%`). São 300 "R$" e 855 espaços no total, em PT e EN; as páginas de aula, geradas do mesmo JSON, levam a mesma composição. A regra está no `LEIAME-CONTEUDO.md`: ninguém precisa escrever `&nbsp;` à mão.
+4. **Separador "·" na ficha de revisão (N4).** O `h()` de `ui.js` passou a compor todo texto da interface: " · " vira "&nbsp;· ", e o ponto fica com a palavra anterior. A linha nunca começa com "·". Também foram corrigidos os dois `textContent` com separador (contador de peças e de fontes). A varredura do teste achou o mesmo defeito no rótulo de progresso do projeto ("decisão 3/9 · Contexto e fontes"), resolvido pela mesma regra.
+5. **"“O" pendurado (N5).** A regra vale no `rico` e no `h()`: a palavra de uma letra (artigo, "e", "a", "é", um algarismo), com ou sem aspas, parêntese ou travessão antes, fica presa à seguinte. Código, `pre` e campos de texto ficam de fora. Captura: `celular-pt-17` ("“O pedido do Caio”" inteiro na última linha).
+
+### Teste: `sobreposicao.mjs`
+
+Toda tela visitada (a mesma lista do estouro horizontal: mapa, lição, retorno, os 5 laboratórios antes e depois, cada fonte aberta, com e sem trecho tocado, fim de mundo, reviravolta, parecer e certificado, em 800, 1.280 e 1.600 px e no iPhone 13) passa também pela composição. O teste falha quando:
+- uma linha começa com "·";
+- uma palavra de uma letra fica no fim da linha, longe da seguinte;
+- moeda, `art.`, `§` ou `nº` estão separados do número por espaço comum;
+- o ícone de uma caneta (`.mk-s`) tem menos de 16 px de largura;
+- o rótulo de uma caneta entra na ponta cortada.
+
+Conferido contra o código da r7: o teste acusa "· peso 30", "· weight 20", "decisão 3/9 · …", o "R$ 1.200,00", o "Art. 2", o "≈" com 12 a 14 px e dezenas de palavras de uma letra penduradas. No código novo, 0 falhas.
+
+## Testes
+
+- Os geradores com `--conferir` estão em dia, e `conferir_respostas.py` dá ok.
+- Resultados:
+  - `testes/laboratorio.mjs`: 47 exercícios, 0 falhas;
+  - `jogo.mjs`: 137 ok;
+  - `conta.mjs`: 13 ok;
+  - `acessibilidade.mjs`: axe sem nenhum problema em computador, iPhone 13 e 320 px, PT e EN;
+  - `ementa.mjs`: ok;
+  - `sobreposicao.mjs`: 518 ok, 0 falhas.
+
+## Pendências
+
+- Computador: o retorno (cerca de 1.320 px), a mesa do projeto e o certificado (1.411 px) passam de 1,4 tela. Não era meta.
+- No computador de 1.600 px, o leitor de fonte é uma coluna de ~240 px. Nada fica cortado; a pasta pode ganhar largura acima de 1.440 px.
+- O hífen opcional depende do navegador: no rótulo "Fonte desatualizada" ele é explícito (U+00AD), sem dicionário de hifenização.
+- Falta conferir com leitor de tela real (NVDA e VoiceOver).
+
+---
+
+## Histórico: rodada 7
 
 Resposta à crítica `capturas/critica-jogo-r5.md` (feita sobre as capturas r6; veredito REPROVADO por uma regressão no leitor de fonte do computador). As capturas novas estão em `capturas/r7/`, com os mesmos nomes da r6, mais 10 capturas:
 - `celular-*-15c-laboratorio-revisar-fonte-trecho`: a folha aberta **depois** de tocar no trecho 1;
@@ -6,7 +81,7 @@ Resposta à crítica `capturas/critica-jogo-r5.md` (feita sobre as capturas r6; 
 
 São 110 PNG no total.
 
-## Altura das telas internas no celular (px CSS, meta ≤1.266 = 1,5 × 844)
+### Altura das telas internas no celular (px CSS, meta ≤1.266 = 1,5 × 844)
 
 Todas as telas internas cabem na meta, nos dois idiomas. A maior tem 1.258 px. A folha da fonte é fixa e não aumenta a rolagem. A capa (2.850 / 2.828) é a vitrine e fica fora da meta.
 
@@ -35,7 +110,7 @@ Todas as telas internas cabem na meta, nos dois idiomas. A maior tem 1.258 px. A
 | 23 parecer | 1.175 | 1.119 |
 | 24 certificado | 1.257 | 1.237 |
 
-## Os 7 itens de "O que falta" (crítica r5)
+### Os 7 itens de "O que falta" (crítica r5)
 
 1. **Leitor de fonte no computador (N1).** O cabeçalho do leitor deixou de ser flex lado a lado. No computador ele vira coluna:
    - o título ocupa a largura toda do leitor (82–86%; o resto é o recuo do papel);
@@ -78,7 +153,7 @@ Todas as telas internas cabem na meta, nos dois idiomas. A maior tem 1.258 px. A
      - uma URL entre parênteses;
      - a legenda da certeza recolhida, que fica visualmente oculta.
 
-## Testes
+### Testes
 
 - Os geradores com `--conferir` estão em dia, e `conferir_respostas.py` dá ok.
 - Resultados:
@@ -89,7 +164,7 @@ Todas as telas internas cabem na meta, nos dois idiomas. A maior tem 1.258 px. A
   - `ementa.mjs`: ok;
   - `sobreposicao.mjs`: 416 ok.
 
-## Pendências
+### Pendências
 
 - Computador: o retorno (cerca de 1.320 px), a mesa do projeto e o certificado (1.411 px) passam de 1,4 tela. Não era meta.
 - No computador, a F1 é longa e rola dentro da pasta, que é fixa na tela. O botão de fechar fica no alto e o Esc também fecha.

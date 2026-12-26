@@ -11,6 +11,8 @@ import { provaEl } from './provas.js';
 // O curso fecha com todas as missões e, se o conteúdo tiver projeto final, com ele aprovado (missoes['projeto-final'])
 export const cursoCompleto = C => C.ordem.length >= (C.total_previsto || 0) && C.ordem.every(id => E.estado().missoes[id]?.concluida) && (!C.projeto || !!E.estado().missoes[C.projeto.id]?.concluida);
 const CARGA_HORAS = 16;
+// a data nunca deixa o dia sozinho: "26 December 2026" prende o dia ao mês; "26 de dezembro de 2026" prende o dia ao "de" e o ano ao "de"
+const dataCert = ms => dataLonga(ms).replace(/^(\d+) /, '$1\u00a0').replace(/ (\S+)$/, getLang() === 'en' ? ' $1' : '\u00a0$1');
 const dataLonga = ms => new Intl.DateTimeFormat(getLang() === 'en' ? 'en-GB' : 'pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(ms));
 
 const MOTIVOS = {
@@ -123,7 +125,7 @@ export function telaCertificado(C, raiz) {
     notaProjeto ? h('p', { class: 'cert-projeto' }, L(`Projeto final aprovado com ${notaProjeto}\u00a0de\u00a0100 pela banca da Redação Boreal.`, `Final project passed with ${notaProjeto}\u00a0out\u00a0of\u00a0100 by the Boreal Newsroom panel.`)) : null,
     conquistas.length ? h('ul', { class: 'cert-selos', 'aria-label': L('Selos', 'Badges') }, conquistas.map(c => h('li', { class: 'cert-selo' }, h('span', { class: 'cs-disco' }, selo(c, true)), h('span', { class: 'cs-rot' }, L(c.nome.pt, c.nome.en))))) : null,
     h('div', { class: 'cert-pe' },
-      h('div', { class: 'cert-pe-esq' }, carga, h('p', { class: 'cert-data' }, dataLonga(quando).replace(/ (\S+)$/, '\u00a0$1'))),
+      h('div', { class: 'cert-pe-esq' }, carga, h('p', { class: 'cert-data' }, dataCert(quando))),
       h('p', { class: 'assinatura-marta' }, h('span', { class: 'am-nome' }, 'Marta'), h('span', { class: 'am-cargo' }, L('Dra. Marta · diretora jurídica, Redação Boreal', 'Dr. Marta · head of legal, Boreal Newsroom')))),
     validacao,
     h('p', { class: 'cert-nota' }, L('Lynx.ai é um jogo gratuito e de código aberto da Code Fauna. Este certificado registra a conclusão das atividades; não é um diploma nem acreditação profissional.', 'Lynx.ai is a free, open-source Code Fauna game. This certificate records completion of the activities; it is not a diploma or professional accreditation.')));

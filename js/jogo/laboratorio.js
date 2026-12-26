@@ -223,7 +223,7 @@ function pedido(ex) {
   function arrumar(focado) {
     const naGaveta = pecas.filter(x => !x.c.checked);
     gaveta.replaceChildren(...naGaveta.map(x => x.el));
-    gvConta.textContent = ` · ${plural(naGaveta.length, L('peça', 'piece'), L('peças', 'pieces'))}`;
+    gvConta.textContent = `\u00a0· ${plural(naGaveta.length, L('peça', 'piece'), L('peças', 'pieces'))}`;
     comp.replaceChildren(...ordem.map(id => pecas.find(x => x.p.id === id).el),
       ...Array.from({ length: Math.max(0, (orc.pecas || 0) - ordem.length) }, () => h('span', { class: 'comp-vazio', 'aria-hidden': 'true' }, L('linha vazia', 'empty line'))));
     // as linhas que sobram viram uma tira só ("3 linhas livres"): o componedor não cresce à toa
@@ -387,7 +387,7 @@ function revisar(ex) {
     }
   };
   const pintarConta = () => {
-    contador.textContent = L(`Fontes abertas: ${resp.abertas.length}\u00a0de\u00a0${K}${resp.abertas.length >= K && K < ex.fontes.length ? ' · orçamento de verificação usado' : ''}`, `Sources opened: ${resp.abertas.length}\u00a0of\u00a0${K}${resp.abertas.length >= K && K < ex.fontes.length ? ' · checking budget used up' : ''}`);
+    contador.textContent = L(`Fontes abertas: ${resp.abertas.length}\u00a0de\u00a0${K}${resp.abertas.length >= K && K < ex.fontes.length ? '\u00a0· orçamento de verificação usado' : ''}`, `Sources opened: ${resp.abertas.length}\u00a0of\u00a0${K}${resp.abertas.length >= K && K < ex.fontes.length ? '\u00a0· checking budget used up' : ''}`);
     abas.forEach(({ f, b }) => { const aberta = resp.abertas.includes(f.id); b.disabled = !aberta && (travado || resp.abertas.length >= K); b.classList.toggle('aberta', aberta); });
   };
   ex.fontes.forEach((f, i) => {

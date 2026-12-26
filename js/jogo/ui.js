@@ -1,6 +1,17 @@
 // Lynx.ai: peças de tela (HTML e SVG sem innerHTML; o texto do conteúdo nunca vira HTML).
 import { t, tx, L } from './i18n.js';
 
+// Composição do texto corrido (só espaço comum vira inseparável; código e campos ficam como estão):
+// - o separador " · " fica preso à palavra anterior: nenhuma linha começa com "·";
+// - a palavra de uma letra (artigo, "e", "a", um algarismo), com ou sem aspas ou parêntese antes, fica presa à seguinte:
+//   nada de "“O" ou "a" pendurado no fim da linha.
+const SEM_TIPO = new Set(['CODE', 'PRE', 'TEXTAREA', 'KBD', 'SAMP', 'SCRIPT', 'STYLE']);
+export function tipografar(txt, inicio = true) {
+  return String(txt).replace(/ · /g, '\u00a0· ').replace(/ ·$/, '\u00a0·')
+    .replace(inicio ? /(^|[ (\[“"‘«—–\u00a0])([\p{L}\d]) (?=\S)/gu : /([ (\[“"‘«—–\u00a0])([\p{L}\d]) (?=\S)/gu, '$1$2\u00a0')
+    .replace(/([ (\[“"‘«—–\u00a0])([\p{L}\d]) (?=\S)/gu, '$1$2\u00a0');
+}
+
 export function h(tag, attrs = {}, ...filhos) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) {
@@ -9,7 +20,8 @@ export function h(tag, attrs = {}, ...filhos) {
     else if (k === 'class') el.className = v;
     else el.setAttribute(k, v === true ? '' : v);
   }
-  for (const f of filhos.flat(Infinity)) if (f != null && f !== false) el.append(f instanceof Node ? f : document.createTextNode(String(f)));
+  const comp = !SEM_TIPO.has(el.tagName);
+  for (const f of filhos.flat(Infinity)) if (f != null && f !== false) el.append(f instanceof Node ? f : document.createTextNode(comp ? tipografar(f) : String(f)));
   return el;
 }
 const NS = 'http://www.w3.org/2000/svg';
@@ -41,7 +53,7 @@ export function rico(o, tag = 'p', attrs = {}) {
   // a última palavra curta (até 6 letras) fica presa à anterior: nada de "nada." ou "you?" sozinho na linha de baixo
   let texto = String(tx(o));
   if ((texto.match(/\s+/g) || []).length >= 3) texto = texto.replace(/ ([^\s*`=]{1,6}|\*\*[^*\s]{1,6}\*\*[.,;:!?)]?)$/, '\u00a0$1');
-  texto.split(/(\*\*[^*]+\*\*|`[^`]+`|==[^=]+==)/).forEach(p => {
+  texto.split(/(\*\*[^*]+\*\*|`[^`]+`|==[^=]+==)/).forEach((p, i) => {
     if (colar && p) {
       const m = p.match(/^[,.;:!?)\]]+/);
       if (m) { colar.append(m[0]); colar.classList.add('com-pont'); p = p.slice(m[0].length); }
@@ -50,7 +62,7 @@ export function rico(o, tag = 'p', attrs = {}) {
     if (/^\*\*[^*]+\*\*$/.test(p)) el.append(h('strong', {}, p.slice(2, -2)));
     else if (/^==[^=]+==$/.test(p)) el.append(h('mark', { class: 'circulo' }, h('span', { class: 'visualmente-oculto' }, L('afirmação a conferir: ', 'claim to check: ')), p.slice(2, -2)));
     else if (/^`[^`]+`$/.test(p)) { colar = h('span', { class: 'sem-quebra' }, h('code', {}, p.slice(1, -1))); el.append(colar); }
-    else if (p) el.append(p);
+    else if (p) el.append(tipografar(p, i === 0));
   });
   return el;
 }
