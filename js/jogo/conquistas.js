@@ -14,7 +14,7 @@ export const CONQUISTAS = [
   { id: 'primeira', icone: 'lupa', nome: { pt: 'Primeira prova', en: 'First proof' }, desc: { pt: 'Concluir a primeira missão.', en: 'Complete the first mission.' },
     medir: (C, st) => [Math.min(1, feitas(st, C.ordem)), 1] },
   doAto(1, { pt: 'Descobrir', en: 'Discover' }, 'olho'),
-  doAto(2, { pt: 'Fundamentar', en: 'Lay foundations' }, 'blocos'),
+  doAto(2, { pt: 'Fundamentar', en: 'Foundations' }, 'blocos'),
   doAto(3, { pt: 'Investigar', en: 'Investigate' }, 'alvo'),
   doAto(4, { pt: 'Entregar', en: 'Deliver' }, 'escudo'),
   { id: 'transferir', icone: 'pena', nome: { pt: 'Caso novo, sem ajuda', en: 'New case, no help' }, desc: { pt: 'Resolver 6 casos novos sem pedir dica.', en: 'Solve 6 new cases without a hint.' },

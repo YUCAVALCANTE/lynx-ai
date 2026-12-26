@@ -2152,3 +2152,37 @@ html:has(body.em-foco) { scroll-padding-bottom: calc(var(--piso-real, var(--piso
 /* N8: incidente, o carimbo PASSOU/BARRADO numa linha própria, acima do título (o título usa a largura toda) */
 .inc-carimbo { position: relative; top: auto; right: auto; display: table; margin: 0 0 .35rem auto; }
 .inc-cab { margin-right: 0; }
+/* ---- rodada 7 (crítica r5) ---- */
+/* N1: leitor de fonte no computador. A coluna da pasta tem ~220 px: título com a largura toda e
+   "Fechar a fonte" logo abaixo dele, sem flex lado a lado que espremia o título e cortava o botão */
+@media (min-width: 761px) {
+  .fonte-leitor .fonte-cab { flex-direction: column; align-items: flex-start; gap: 0; }
+  .fonte-leitor .fonte-cab .fonte-tit { width: 100%; }
+  .fonte-leitor .fonte-cab .lab-voltar { flex: none; max-width: 100%; min-height: 40px; margin: 0 0 .2rem -.2rem; text-align: left; }
+}
+/* o espaço de " a fonte" não some dentro do botão flex ("Closethe source") */
+.fonte-cab .fv-resto { white-space: pre; }
+@media (max-width: 760px) {
+  /* N2/N3: a folha com a altura do conteúdo (teto de 55%): fonte curta não deixa meia folha vazia */
+  .fonte-leitor:not([hidden]) { height: auto; max-height: 55vh; max-height: 55dvh; }
+  /* N2: com um trecho aberto, a folha baixa para ~38% e a página rola até as canetas ficarem logo acima dela */
+  .fonte-leitor.com-trecho:not([hidden]) { max-height: 38vh; max-height: 38dvh; }
+  /* N4: a fita adesiva em absoluto (o float empurrava o "Fechar ×" para o meio); o botão sempre à direita */
+  .fonte-leitor.fl-fita:not([hidden])::before { position: absolute; float: none; top: 2px; left: 46%; z-index: 2; margin: 0; }
+  .fonte-cab .lab-voltar { margin-left: auto; }
+  /* a folha curta não deixa o piso (balão e botões) aparecer atrás do topo dela: o piso volta ao fechar a fonte */
+  body:has(.fonte-leitor:not([hidden])) .piso { visibility: hidden; }
+  /* N5: no timbrado, o filete lilás fica embaixo do cabeçalho (não passa pelo selo "F1") */
+  .fonte-leitor.fl-timbrado .fonte-cab { top: -20px; margin-top: -20px; padding-top: 16px; padding-bottom: 10px; margin-bottom: 8px;
+    background: linear-gradient(var(--revisor), var(--revisor)) 0 0 / 100% 6px no-repeat, linear-gradient(rgba(90, 63, 184, .35), rgba(90, 63, 184, .35)) 16px 100% / 60px 2px no-repeat, #f8f3e6; }
+}
+/* N6: nada de palavra ou número sozinho na linha de baixo */
+p, li, legend, label, figcaption, blockquote { text-wrap: pretty; }
+.nota-num, .fim-nivel, .lab-resumo, .cert-projeto { text-wrap: balance; }
+.sem-quebra { white-space: nowrap; }
+@media (min-width: 761px) {
+  .cert-selos { column-gap: 18px; }
+  .cert-selos > .cert-selo { flex: 0 0 auto; min-width: 104px; }
+  .cert-selos .cs-rot { white-space: nowrap; }
+}
+@media (max-width: 760px) { .cert-selos .cs-rot { text-wrap: balance; } }

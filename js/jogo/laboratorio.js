@@ -10,7 +10,7 @@
 //   incidente      o quadro do turno: cartazes pregados com tachinhas (fricção); a semana chega em fichas
 //   contrafactual  duas provas lado a lado na mesa de luz, com a diferença circulada e o veredito em carimbo
 import { L, tx } from './i18n.js';
-import { h, s, rico, ricoBlocos } from './ui.js';
+import { h, s, rico, ricoBlocos, colarFim } from './ui.js';
 import { contexto } from './exercicios.js';
 import { bichoVivo } from './mascote.js';
 import {
@@ -243,7 +243,7 @@ function pedido(ex) {
   function pintarNota() {
     if (ex.rubrica.some(c => avaliacao[c.id] == null)) { notaViva.textContent = ''; return; }
     const q = notaDaRubrica(ex.rubrica, avaliacao);
-    notaViva.textContent = L(`Nota pela sua ficha: ${q.nota} de 100${q.inaceitavel ? ' (falhou um critério inaceitável)' : ''}.`, `Score by your sheet: ${q.nota} out of 100${q.inaceitavel ? ' (an unacceptable criterion failed)' : ''}.`);
+    notaViva.textContent = L(`Nota pela sua ficha: ${q.nota}\u00a0de\u00a0100${q.inaceitavel ? ' (falhou um critério inaceitável)' : ''}.`, `Score by your sheet: ${q.nota}\u00a0out\u00a0of\u00a0100${q.inaceitavel ? ' (an unacceptable criterion failed)' : ''}.`);
   }
   const voltar = () => h('button', { type: 'button', class: 'lab-voltar', onclick: () => B.ir(0, true) }, L('‹ Voltar à mesa', '‹ Back to the desk'));
   const paneMesa = h('section', { class: 'lab-pane pane-mesa' },
@@ -258,7 +258,7 @@ function pedido(ex) {
     saida, casosBox, voltar());
   const fichaP = ex.avaliar ? fichaCarimbada({
     titulo: L('Ficha de revisão', 'Review sheet'),
-    criterios: ex.rubrica.map(cr => ({ id: cr.id, rotulo: rico(cr.texto, 'span'), nota: `${L('peso', 'weight')} ${cr.peso}${cr.inaceitavel ? L(' · inaceitável se falhar', ' · unacceptable if it fails') : ''}` })),
+    criterios: ex.rubrica.map(cr => ({ id: cr.id, rotulo: rico(cr.texto, 'span'), nota: `${L('peso', 'weight')}\u00a0${cr.peso}${cr.inaceitavel ? L(' · inaceitável se\u00a0falhar', ' · unacceptable if it\u00a0fails') : ''}` })),
     tipos: [{ valor: 'sim', rotulo: L('Cumpre', 'Meets') }, { valor: 'nao', rotulo: L('Não cumpre', 'Doesn\'t meet') }],
     aoBater: (cid, v) => { avaliacao[cid] = v === 'sim'; pintarNota(); avisar(); }, classe: 'rubrica-aval' }) : null;
   const paneFicha = ex.avaliar ? h('section', { class: 'lab-pane pane-ficha' },
@@ -316,12 +316,12 @@ function pedido(ex) {
       if (ex.avaliar && ex.rubrica.some(c => avaliacao[c.id] == null)) return { vazio: L('Carimbe todos os critérios da ficha antes de verificar.', 'Stamp every criterion on the sheet before checking.') };
       const r = conferirPedido(ex, ordem, ex.avaliar ? avaliacao : null);
       const detalhe = `pedido ${r.problemas.join(',') || 'ok'} r${rodadas}`;
-      if (r.ok) return { ok: true, detalhe, porque: r.resposta.porque, extra: h('p', { class: 'lab-resumo' }, L(`Nota da resposta: ${r.nota} de 100 · ${plural(rodadas, 'rodada', 'rodadas')}${r.casos.length ? ` · ${r.casosOk}/${r.casos.length} casos` : ''}.`, `Answer score: ${r.nota} out of 100 · ${plural(rodadas, 'run', 'runs')}${r.casos.length ? ` · ${r.casosOk}/${r.casos.length} cases` : ''}.`)) };
+      if (r.ok) return { ok: true, detalhe, porque: r.resposta.porque, extra: h('p', { class: 'lab-resumo' }, L(`Nota da resposta: ${r.nota}\u00a0de\u00a0100 · ${plural(rodadas, 'rodada', 'rodadas')}${r.casos.length ? ` · ${r.casosOk}/${r.casos.length} casos` : ''}.`, `Answer score: ${r.nota}\u00a0out\u00a0of\u00a0100 · ${plural(rodadas, 'run', 'runs')}${r.casos.length ? ` · ${r.casosOk}/${r.casos.length} cases` : ''}.`)) };
       const p = r.problemas;
       let msg;
       if (p.includes('proibida')) msg = L(`Uma peça não deveria ir para a ferramenta: “${tx(ex.pecas.find(x => x.id === r.proibidas[0]).texto)}”.`, `One piece should not go to the tool: “${tx(ex.pecas.find(x => x.id === r.proibidas[0]).texto)}”.`);
       else if (p.includes('faltaObrigatoria')) msg = L('Falta uma peça que este pedido não pode dispensar.', 'A piece this request can\'t do without is missing.');
-      else if (p.includes('reprovada')) msg = L(`A resposta não passa na rubrica: nota ${r.nota} de 100${r.inaceitavel ? ', com um critério inaceitável falhando' : ''} (precisa de ${ex.nota_min ?? 80}).`, `The answer doesn't pass the rubric: score ${r.nota} out of 100${r.inaceitavel ? ', with an unacceptable criterion failing' : ''} (needs ${ex.nota_min ?? 80}).`);
+      else if (p.includes('reprovada')) msg = L(`A resposta não passa na rubrica: nota ${r.nota}\u00a0de\u00a0100${r.inaceitavel ? ', com um critério inaceitável falhando' : ''} (precisa de\u00a0${ex.nota_min ?? 80}).`, `The answer doesn't pass the rubric: score ${r.nota}\u00a0out\u00a0of\u00a0100${r.inaceitavel ? ', with an unacceptable criterion failing' : ''} (needs\u00a0${ex.nota_min ?? 80}).`);
       else if (p.includes('casos')) msg = L(`A bateria passou em ${r.casosOk} de ${r.casos.length} casos; precisa de ${ex.casos_min ?? r.casos.length}.`, `The test set passed ${r.casosOk} of ${r.casos.length} cases; it needs ${ex.casos_min ?? r.casos.length}.`);
       else if (p.includes('avaliacaoErrada')) msg = L(`A resposta passa, mas a sua ficha difere da banca em ${plural(r.errosAvaliacao, 'critério', 'critérios')}. Releia a resposta linha por linha.`, `The answer passes, but your sheet differs from the panel's on ${plural(r.errosAvaliacao, 'criterion', 'criteria')}. Reread the answer line by line.`);
       else msg = L('O pedido ainda não cumpre a meta.', 'The request doesn\'t meet the goal yet.');
@@ -373,6 +373,7 @@ function revisar(ex) {
     leitor.hidden = false;
     // o leitor herda o papel da fonte: timbrado, recorte, fita de entrevista ou ata pautada
     leitor.className = `fonte-leitor fl-${formaDaFonte(f, i)}`;
+    if (estreito() && selecionado) leitor.classList.add('com-trecho');
     // replaceChildren não pula null (escreveria "null" na tela): só entra o que existe
     leitor.replaceChildren(...[h('div', { class: 'fonte-cab' }, h('p', { class: 'fonte-tit' }, h('span', { class: 'fonte-n' }, `F${i + 1}`), ' ', tx(f.titulo)),
       h('button', { type: 'button', class: 'lab-voltar', 'aria-label': L('Fechar a fonte', 'Close the source'), onclick: () => fecharFonte(i) }, L('Fechar', 'Close'), h('span', { class: 'fv-resto' }, L(' a fonte', ' the source')), h('span', { class: 'fv-x', 'aria-hidden': 'true' }, ' ✕'))),
@@ -381,12 +382,12 @@ function revisar(ex) {
     // no celular a fonte vira uma folha de baixo (~55% da tela): a galé sobe e o trecho fica visível acima dela
     if (estreito()) {
       const alvo = (selecionado && !selecionado.li.hidden ? selecionado.li : null) || leitor.closest('.prova-revisao')?.querySelector('.gale-folhas, .trechos');
-      if (alvo) requestAnimationFrame(() => scrollTo({ top: Math.max(0, scrollY + alvo.getBoundingClientRect().top - 10), behavior: 'instant' }));
+      if (alvo) requestAnimationFrame(() => { scrollTo({ top: Math.max(0, scrollY + alvo.getBoundingClientRect().top - 10), behavior: 'instant' }); if (selecionado) canetasAcimaDaFolha(); });
       leitor.focus({ preventScroll: true });
     }
   };
   const pintarConta = () => {
-    contador.textContent = L(`Fontes abertas: ${resp.abertas.length} de ${K}${resp.abertas.length >= K && K < ex.fontes.length ? ' · orçamento de verificação usado' : ''}`, `Sources opened: ${resp.abertas.length} of ${K}${resp.abertas.length >= K && K < ex.fontes.length ? ' · checking budget used up' : ''}`);
+    contador.textContent = L(`Fontes abertas: ${resp.abertas.length}\u00a0de\u00a0${K}${resp.abertas.length >= K && K < ex.fontes.length ? ' · orçamento de verificação usado' : ''}`, `Sources opened: ${resp.abertas.length}\u00a0of\u00a0${K}${resp.abertas.length >= K && K < ex.fontes.length ? ' · checking budget used up' : ''}`);
     abas.forEach(({ f, b }) => { const aberta = resp.abertas.includes(f.id); b.disabled = !aberta && (travado || resp.abertas.length >= K); b.classList.toggle('aberta', aberta); });
   };
   ex.fontes.forEach((f, i) => {
@@ -452,6 +453,17 @@ function revisar(ex) {
     if (x && virar && nFolhas > 1) { const k = Math.floor(trechos.indexOf(x) / POR); if (k !== folha) { selecionado = x; irFolha(k); } }
     selecionado = x;
     for (const y of trechos) { const ab = y === x; y.ficha.hidden = !ab; y.li.classList.toggle('selecionado', ab); y.btn.setAttribute('aria-expanded', String(ab)); }
+    // no celular, com a folha da fonte aberta: a folha baixa e a página rola até as canetas ficarem logo acima dela
+    if (estreito() && !leitor.hidden) { leitor.classList.toggle('com-trecho', !!x); if (x) requestAnimationFrame(canetasAcimaDaFolha); }
+  }
+  function canetasAcimaDaFolha() {
+    if (!selecionado || leitor.hidden) return;
+    const topo = leitor.getBoundingClientRect().top, can = selecionado.ficha.querySelector('.canetas')?.getBoundingClientRect(), li = selecionado.li.getBoundingClientRect();
+    if (!can) return;
+    // precisa: o pé das canetas 8 px acima da folha; se sobrar, mostra também o começo do trecho
+    const precisa = can.bottom - (topo - 8), comeco = li.top - 10;
+    const d = precisa > 0 ? precisa : (comeco < 0 ? Math.max(comeco, precisa) : 0);
+    if (Math.abs(d) > 1) scrollBy({ top: d, behavior: 'instant' });
   }
   // no computador o primeiro trecho já vem aberto; no celular, só abre o trecho que a pessoa tocar
   queueMicrotask(() => { selecionar(matchMedia('(max-width: 760px)').matches ? null : trechos[0]); if (nFolhas > 1) irFolha(0); });
@@ -495,14 +507,14 @@ function revisar(ex) {
         return { ok: true, detalhe, extra: h('ol', { class: 'rev-gabarito' }, ex.trechos.map((t, i) => h('li', {},
           h('b', {}, L(`Trecho ${i + 1}: `, `Passage ${i + 1}: `)), t.marcas.length ? t.marcas.map(m => tx(MARCAS[m])).join(' + ') + ` · ${tx(SEVERIDADES[t.severidade]).toLowerCase()}` : L('Confere', 'Matches'),
           t.porque ? rico(t.porque, 'span', { class: 'rg-porque' }) : null))),
-          porque: L(`Nota ${r.nota} de 100 · ${plural(r.falsos, 'marca em excesso', 'marcas em excesso')} · ${plural(resp.abertas.length, 'fonte aberta', 'fontes abertas')} de ${K}.`, `Score ${r.nota} out of 100 · ${plural(r.falsos, 'extra mark', 'extra marks')} · ${plural(resp.abertas.length, 'source opened', 'sources opened')} of ${K}.`) };
+          porque: L(`Nota ${r.nota}\u00a0de\u00a0100 · ${plural(r.falsos, 'marca em excesso', 'marcas em excesso')} · ${plural(resp.abertas.length, 'fonte aberta', 'fontes abertas')} de\u00a0${K}.`, `Score ${r.nota}\u00a0out\u00a0of\u00a0100 · ${plural(r.falsos, 'extra mark', 'extra marks')} · ${plural(resp.abertas.length, 'source opened', 'sources opened')} of\u00a0${K}.`) };
       }
       if (r.problemas.includes('corrigir')) {
         if (fase === 1) fase2();
         return { vazio: L('Marcas certas! Agora escolha a correção na margem de cada trecho com problema e verifique de novo.', 'Right marks! Now choose the correction in the margin of each problem passage and check again.'), fase2: true };
       }
       if (r.problemas.includes('correcao')) return { ok: false, msg: L(`${plural(r.corrErradas, 'correção não resolve', 'correções não resolvem')} o problema (corrige pela metade, cria outro erro ou fica vaga). Releia a fonte.`, `${plural(r.corrErradas, 'correction doesn\'t fix', 'corrections don\'t fix')} the problem (half-fixes it, creates another error or stays vague). Reread the source.`), detalhe, quase: r.corrErradas === 1 };
-      const partes = [L(`Nota ${r.corrFaltando ? r.notaMarcas : r.nota} de 100 (precisa de ${meta.nota_min ?? 80}).`, `Score ${r.corrFaltando ? r.notaMarcas : r.nota} out of 100 (needs ${meta.nota_min ?? 80}).`)];
+      const partes = [L(`Nota ${r.corrFaltando ? r.notaMarcas : r.nota}\u00a0de\u00a0100 (precisa de\u00a0${meta.nota_min ?? 80}).`, `Score ${r.corrFaltando ? r.notaMarcas : r.nota}\u00a0out\u00a0of\u00a0100 (needs\u00a0${meta.nota_min ?? 80}).`)];
       if (r.faltando) partes.push(L(`${plural(r.faltando, 'trecho com problema ainda não tem', 'trechos com problema ainda não têm')} a marca certa${r.bloqueantesPerdidos ? ', e há um bloqueante entre eles' : ''}.`, `${plural(r.faltando, 'problem passage still lacks', 'problem passages still lack')} the right mark${r.bloqueantesPerdidos ? ', and one of them is blocking' : ''}.`));
       if (r.falsos) partes.push(L(`${plural(r.falsos, 'marca em excesso', 'marcas em excesso')} (problema marcado onde não há${r.falsos > (meta.max_falsos ?? 0) ? `; o limite é ${meta.max_falsos ?? 0}` : ''}).`, `${plural(r.falsos, 'extra mark', 'extra marks')} (a problem flagged where there is none${r.falsos > (meta.max_falsos ?? 0) ? `; the limit is ${meta.max_falsos ?? 0}` : ''}).`));
       if (r.sevErradas) partes.push(L(`${plural(r.sevErradas, 'severidade a rever', 'severidades a rever')}.`, `${plural(r.sevErradas, 'severity to rethink', 'severities to rethink')}.`));
@@ -531,11 +543,11 @@ function rubrica(ex) {
     const nota = h('p', { class: 'nota-viva', 'aria-live': 'polite' });
     const pintar = () => {
       const m = resp.notas[sd.id];
-      nota.textContent = ex.criterios.every(c => m[c.id]) ? L(`Nota pela sua ficha: ${notaDaSaida(ex, m)} de 100`, `Score by your sheet: ${notaDaSaida(ex, m)} out of 100`) : '';
+      nota.textContent = ex.criterios.every(c => m[c.id]) ? L(`Nota pela sua ficha: ${notaDaSaida(ex, m)}\u00a0de\u00a0100`, `Score by your sheet: ${notaDaSaida(ex, m)}\u00a0out\u00a0of\u00a0100`) : '';
     };
     const ficha = fichaCarimbada({
       titulo: L('Ficha de avaliação', 'Grading sheet'),
-      criterios: ex.criterios.map(c => ({ id: c.id, rotulo: rico(c.texto, 'span'), nota: `${L('peso', 'weight')} ${c.peso}${c.inaceitavel ? L(' · inaceitável se falhar', ' · unacceptable if it fails') : ''}` })),
+      criterios: ex.criterios.map(c => ({ id: c.id, rotulo: rico(c.texto, 'span'), nota: `${L('peso', 'weight')}\u00a0${c.peso}${c.inaceitavel ? L(' · inaceitável se\u00a0falhar', ' · unacceptable if it\u00a0fails') : ''}` })),
       tipos: Object.entries(ESCALA).map(([valor, e]) => ({ valor, rotulo: tx(e) })),
       aoBater: (cid, v) => { resp.notas[sd.id][cid] = v; pintar(); avisar(); }, classe: 'cb-rubrica' });
     fichas.push(ficha);
@@ -707,7 +719,7 @@ function contrafactual(ex) {
     grupos.push(des, ladoQ);
     const [ea, eb] = diferenca(tx(p.a.entrada), tx(p.b.entrada));
     const prova = (k, l, ent) => h('div', { class: `cf-prova cf-${k.toLowerCase()}` }, h('p', { class: 'cf-rot' }, h('span', { class: 'cf-k' }, k), ` ${tx(l.rotulo)}`),
-      h('p', { class: 'cf-ent' }, h('span', { class: 'cf-sai-rot' }, L('Entrada', 'Input')), ' ', ent), h('div', { class: 'cf-saida' }, h('p', { class: 'cf-sai-rot' }, L('Saída', 'Output')), ricoBlocos(l.saida)));
+      colarFim(h('p', { class: 'cf-ent' }, h('span', { class: 'cf-sai-rot' }, L('Entrada', 'Input')), ' ', ent)), h('div', { class: 'cf-saida' }, h('p', { class: 'cf-sai-rot' }, L('Saída', 'Output')), ricoBlocos(l.saida)));
     return h('article', { class: 'lab-pane par', 'data-par': p.id },
       titEtapa(L(`Par ${i + 1} de ${ex.pares.length}`, `Pair ${i + 1} of ${ex.pares.length}`), L('O que mudou na entrada está circulado. Isso deveria mudar a conclusão?', 'What changed in the input is circled. Should it change the conclusion?')),
       h('div', { class: 'mesa-luz' }, prova('A', p.a, ea), h('div', { class: 'cf-meio' }, des.el, ladoQ ? ladoQ.el : null), prova('B', p.b, eb)));

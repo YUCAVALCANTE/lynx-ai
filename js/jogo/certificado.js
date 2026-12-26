@@ -33,7 +33,7 @@ export function telaCertificado(C, raiz) {
   if (feitas === total && projetoFalta) {
     limpar(raiz).append(h('article', { class: 'pagina-cert envelope' }, voltar,
       h('p', { class: 'sobre' }, 'Lynx.ai'), h('h1', { tabindex: '-1' }, titulo),
-      h('p', { class: 'lead' }, L(`Você concluiu as ${total} missões. Falta o projeto final, aprovado com ${C.projeto.minimo} de 100 pontos.`, `You've completed all ${total} missions. The final project is left, passed with ${C.projeto.minimo} out of 100 points.`)),
+      h('p', { class: 'lead' }, L(`Você concluiu as ${total} missões. Falta o projeto final, aprovado com ${C.projeto.minimo}\u00a0de\u00a0100 pontos.`, `You've completed all ${total} missions. The final project is left, passed with ${C.projeto.minimo}\u00a0out\u00a0of\u00a0100 points.`)),
       h('div', { class: 'acoes esq' }, h('a', { class: 'btn ouro', href: '#/projeto' }, L('Fazer o projeto final', 'Do the final project')))));
     return;
   }
@@ -120,10 +120,10 @@ export function telaCertificado(C, raiz) {
       L(`concluiu as ${total} missões dos ${C.mundos.length} mundos de Lynx.ai · Uso crítico de IA no trabalho: entender o que um modelo de linguagem faz e não faz, pedir com objetivo e critérios, dar contexto e fontes, verificar números e afirmações, proteger dados pessoais, escolher ferramentas, supervisionar automações e montar um fluxo que outra pessoa audita${C.projeto ? ', e teve aprovado o projeto final, um fluxo de trabalho com IA que se defende' : ''}.`,
         `completed all ${total} missions across the ${C.mundos.length} worlds of Lynx.ai · Critical use of AI at work: understanding what a language model does and doesn't do, asking with a goal and criteria, giving context and sources, checking numbers and claims, protecting personal data, choosing tools, supervising automations and building a workflow someone else can audit${C.projeto ? ', and passed the final project, an AI workflow that defends itself' : ''}.`)),
     h('ul', { class: 'cert-provas', 'aria-label': L(`As ${C.mundos.length} provas carimbadas`, `All ${C.mundos.length} proofs stamped`) }, C.mundos.map(m => h('li', {}, provaEl(m, 'concluida', C, { classe: 'prova-mini' }), h('span', { class: 'visualmente-oculto' }, `${String(m.numero).padStart(2, '0')} ${nomeMundo(m.numero)}`)))),
-    notaProjeto ? h('p', { class: 'cert-projeto' }, L(`Projeto final aprovado com ${notaProjeto} de 100 pela banca da Redação Boreal.`, `Final project passed with ${notaProjeto} out of 100 by the Boreal Newsroom panel.`)) : null,
+    notaProjeto ? h('p', { class: 'cert-projeto' }, L(`Projeto final aprovado com ${notaProjeto}\u00a0de\u00a0100 pela banca da Redação Boreal.`, `Final project passed with ${notaProjeto}\u00a0out\u00a0of\u00a0100 by the Boreal Newsroom panel.`)) : null,
     conquistas.length ? h('ul', { class: 'cert-selos', 'aria-label': L('Selos', 'Badges') }, conquistas.map(c => h('li', { class: 'cert-selo' }, h('span', { class: 'cs-disco' }, selo(c, true)), h('span', { class: 'cs-rot' }, L(c.nome.pt, c.nome.en))))) : null,
     h('div', { class: 'cert-pe' },
-      h('div', { class: 'cert-pe-esq' }, carga, h('p', { class: 'cert-data' }, dataLonga(quando))),
+      h('div', { class: 'cert-pe-esq' }, carga, h('p', { class: 'cert-data' }, dataLonga(quando).replace(/ (\S+)$/, '\u00a0$1'))),
       h('p', { class: 'assinatura-marta' }, h('span', { class: 'am-nome' }, 'Marta'), h('span', { class: 'am-cargo' }, L('Dra. Marta · diretora jurídica, Redação Boreal', 'Dr. Marta · head of legal, Boreal Newsroom')))),
     validacao,
     h('p', { class: 'cert-nota' }, L('Lynx.ai é um jogo gratuito e de código aberto da Code Fauna. Este certificado registra a conclusão das atividades; não é um diploma nem acreditação profissional.', 'Lynx.ai is a free, open-source Code Fauna game. This certificate records completion of the activities; it is not a diploma or professional accreditation.')));

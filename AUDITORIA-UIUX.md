@@ -1,8 +1,107 @@
-# Auditoria de UI/UX · Lynx.ai (rodada 6)
+# Auditoria de UI/UX · Lynx.ai (rodada 7)
+
+Resposta à crítica `capturas/critica-jogo-r5.md` (feita sobre as capturas r6; veredito REPROVADO por uma regressão no leitor de fonte do computador). As capturas novas estão em `capturas/r7/`, com os mesmos nomes da r6, mais 10 capturas:
+- `celular-*-15c-laboratorio-revisar-fonte-trecho`: a folha aberta **depois** de tocar no trecho 1;
+- `computador800-*` e `computador1600-*`: a 15b em 800 e 1.600 px, com a F1 (timbrado, longa) e a F3 (fita, curta).
+
+São 110 PNG no total.
+
+## Altura das telas internas no celular (px CSS, meta ≤1.266 = 1,5 × 844)
+
+Todas as telas internas cabem na meta, nos dois idiomas. A maior tem 1.258 px. A folha da fonte é fixa e não aumenta a rolagem. A capa (2.850 / 2.828) é a vitrine e fica fora da meta.
+
+| Tela | PT | EN |
+|---|---:|---:|
+| 04 lição | 1.162 | 1.139 |
+| 05 retorno erro | 1.160 | 1.160 |
+| 06 retorno acerto | 1.201 | 1.225 |
+| 07 pedido | 1.224 | 1.212 |
+| 08 pedido aprovado | 1.206 | 1.203 |
+| 09 contrafactual | 1.203 | 1.225 |
+| 10 contrafactual aprovado | 983 | 983 |
+| 11 incidente | 1.085 | 1.047 |
+| 12 incidente aprovado | 1.015 | 993 |
+| 13 rubrica | 1.220 | 1.253 |
+| 14 rubrica aprovada | 1.006 | 1.006 |
+| 15 revisar | 1.211 | 1.193 |
+| 15b revisar, fonte aberta | 1.211 | 1.193 |
+| 16 revisar aprovado | 1.136 | 1.145 |
+| 17 fim de mundo | 823 | 779 |
+| 18 projeto abertura | 1.030 | 1.007 |
+| 19 mesa de pedido | 1.223 | 1.249 |
+| 20 reviravolta | 1.246 | 1.207 |
+| 21 reviravolta UV | 1.246 | 1.226 |
+| 22 assinatura | 1.206 | 1.258 |
+| 23 parecer | 1.175 | 1.119 |
+| 24 certificado | 1.257 | 1.237 |
+
+## Os 7 itens de "O que falta" (crítica r5)
+
+1. **Leitor de fonte no computador (N1).** O cabeçalho do leitor deixou de ser flex lado a lado. No computador ele vira coluna:
+   - o título ocupa a largura toda do leitor (82–86%; o resto é o recuo do papel);
+   - "Fechar a fonte / Close the source" vem logo abaixo do título, inteiro e dentro do leitor.
+
+   O "Closethe source" vinha do espaço inicial de " the source", que some dentro de um botão flex; agora esse espaço é preservado (`white-space: pre`). Medido em 800, 1.280 e 1.600 px, PT e EN, nas fontes F1, F2 e F3. Capturas: `computador-*-15b`, `computador800-*`, `computador1600-*`.
+2. **Teste `sobreposicao.mjs`.** O teste ganhou duas verificações.
+   - **Genérica, de estouro horizontal**, em toda tela que o teste visita: mapa, lição, retorno, os 5 laboratórios antes e depois de aprovar, leitor de fonte, fim de mundo, reviravolta, parecer e certificado. Falha quando:
+     - uma linha de texto sai da tela ou de um ancestral que recorta (`overflow` diferente de `visible`);
+     - um botão tem texto maior que a própria caixa.
+
+     Ficam de fora os trilhos de rolagem lateral feitos de propósito (`scroll-snap`) e o texto visualmente oculto.
+   - **Do leitor de fonte**, em cada fonte aberta: o botão dentro da largura do leitor, o título com pelo menos 60% dessa largura e o rótulo do botão sem palavras grudadas. Roda em 800, 1.280 e 1.600 px, PT e EN.
+
+   Conferido contra o código da r6: o teste novo acusa a regressão ("título espremido 81 de 220 px", "the source sai de rev-fontes", "Close" grudado) e os itens 3 a 5 abaixo.
+3. **Altura da folha no celular (N3).** A folha passou a ter `height: auto; max-height: 55dvh`.
+   - A F2 tem 216 px e a F3 tem 156 px, sem papel vazio.
+   - Só a F1, que é longa, chega ao teto (365 px) e rola por dentro.
+
+   Enquanto a folha está aberta, o piso (balão e botões) fica escondido, para não aparecer atrás do topo de uma folha curta. Ele volta ao fechar a fonte. O teste confere a folha de baixo com no máximo 55% e no máximo 40 px de papel no pé quando ela não rola.
+4. **Canetas com a folha aberta (N2).** Tocar num trecho com a folha aberta faz duas coisas:
+   - a folha baixa para no máximo 38%;
+   - a página rola até o pé das canetas ficar 8 px acima da folha, mostrando também o começo do trecho quando cabe.
+
+   Resultado: **8 de 8 canetas visíveis** nas F1, F2 e F3, PT e EN. Isso vale no teste e nas capturas `celular-*-15c`.
+5. **"Fechar ×" na folha fita (N4).** A fita adesiva passou a ter posição absoluta (antes era `float`), e o botão ganhou `margin-left: auto`. O botão fica em x 298–380 nas três folhas. O teste confere que ele encosta à direita.
+6. **Filete do timbrado (N5).** No celular, o filete lilás desceu para o pé do cabeçalho da folha, abaixo do título, e não passa mais pelo selo "F1". O teste confere que o selo termina acima do filete.
+7. **Palavras e números sozinhos (N6).**
+   - "peso&nbsp;30 / weight&nbsp;30", "90&nbsp;de&nbsp;100 / 90&nbsp;out&nbsp;of&nbsp;100", "a&nbsp;partir&nbsp;de&nbsp;80 / pass&nbsp;from&nbsp;80" e "caso&nbsp;novo / new&nbsp;case" ficam juntos (`&nbsp;` no texto da interface). O mesmo vale para os outros "N de 100", "precisa de N" e "Fontes abertas: N de K", e para o ano da data do certificado.
+   - O selo do ato II no EN virou "Foundations": no computador os seis rótulos ficam numa linha, com mais espaço entre eles. O nome do ato no mapa continua "Lay foundations".
+   - Varredura no resto do jogo:
+     - `text-wrap: pretty` nos parágrafos, itens, legendas e rótulos;
+     - `balance` nas linhas centralizadas (nota do parecer, marca da missão, resumo);
+     - todo texto de conteúdo (`rico`) prende a última palavra curta (até 6 letras) à anterior.
+
+     Isso resolveu também "não prova / nada", "custa / ponto." e "cons of / each.".
+   - O script de capturas agora lista as palavras sozinhas que sobram. As restantes são:
+     - linhas de cartões com estrutura própria (como "Literacy / OK");
+     - o número do decreto na aba da fonte;
+     - uma URL entre parênteses;
+     - a legenda da certeza recolhida, que fica visualmente oculta.
+
+## Testes
+
+- Os geradores com `--conferir` estão em dia, e `conferir_respostas.py` dá ok.
+- Resultados:
+  - `testes/laboratorio.mjs`: 47 exercícios, 0 falhas;
+  - `jogo.mjs`: 137 ok;
+  - `conta.mjs`: 13 ok;
+  - `acessibilidade.mjs`: axe sem nenhum problema em computador, iPhone 13 e 320 px, PT e EN;
+  - `ementa.mjs`: ok;
+  - `sobreposicao.mjs`: 416 ok.
+
+## Pendências
+
+- Computador: o retorno (cerca de 1.320 px), a mesa do projeto e o certificado (1.411 px) passam de 1,4 tela. Não era meta.
+- No computador, a F1 é longa e rola dentro da pasta, que é fixa na tela. O botão de fechar fica no alto e o Esc também fecha.
+- Enunciados cortados em 3 linhas dependem do "Ler tudo". Falta conferir com leitor de tela real (NVDA e VoiceOver).
+
+---
+
+## Histórico: rodada 6
 
 Resposta à crítica `capturas/critica-jogo-r4.md` (feita sobre as capturas r5; veredito REPROVADO, a um passo da aprovação). As capturas novas estão em `capturas/r6/`, com o mesmo padrão e os mesmos nomes da r5: 25 por conjunto, 100 no total. Uma mudança: no celular, a `15b` agora mostra a tela como a pessoa a vê (844 px de altura, com a folha da fonte fixa embaixo), e não mais a página inteira a partir do topo.
 
-## Altura das telas internas no celular (px CSS, meta ≤1.266 = 1,5 × 844)
+### Altura das telas internas no celular (px CSS, meta ≤1.266 = 1,5 × 844)
 
 Todas as telas internas cabem na meta, nos dois idiomas. A maior tem 1.258 px. A 15b não muda a altura da página: a folha da fonte é fixa e não acrescenta rolagem.
 
@@ -31,7 +130,7 @@ Todas as telas internas cabem na meta, nos dois idiomas. A maior tem 1.258 px. A
 | 23 parecer | 1.175 | 1.119 |
 | 24 certificado | 1.257 | 1.252 |
 
-## Os 8 itens de "O que falta" (crítica r4)
+### Os 8 itens de "O que falta" (crítica r4)
 
 1. **Retorno de acerto no celular (N1).** O carimbo de certeza fica numa linha só: corpo menor, `nowrap` e inclinação menor depois de batido. O link encurtou para "Outras opções" / "Other options" e tem 14 px fixos de distância do carimbo. Se faltar largura, o link desce para a linha de baixo e não passa por cima do carimbo.
 2. **Painel de fonte no celular (N2).** A fonte abre como uma folha de baixo, fixa, com 55% da altura da tela, por cima do piso. Ao abrir, a página rola até a galé, e os trechos da folha atual (ou o trecho que está aberto) ficam visíveis acima da folha. Assim dá para comparar o trecho com a fonte sem decorar. A folha não é modal, então os trechos continuam tocáveis. A folha herda o papel da fonte:
@@ -48,7 +147,7 @@ Todas as telas internas cabem na meta, nos dois idiomas. A maior tem 1.258 px. A
 7. **Reviravolta EN (N7).** O botão diz "Shine UV light" e, aceso, "UV on · turn off", numa linha (`nowrap`).
 8. **Incidente no computador EN (N8).** O carimbo PASSOU/BARRADO (THROUGH/STOPPED) virou uma linha própria, no canto de cima do cartão. O título usa a largura toda: "The comma in the headline" ocupa 2 linhas.
 
-## Teste novo: `testes/sobreposicao.mjs`
+### Teste novo: `testes/sobreposicao.mjs`
 
 Detecta texto sobreposto a figuras e carimbos nas telas da crítica, em computador e iPhone 13, PT e EN. São 164 verificações.
 
@@ -69,7 +168,7 @@ Detecta texto sobreposto a figuras e carimbos nas telas da crítica, em computad
 
 Rodado contra o código da rodada 5, o teste falha em 27 verificações e pega os 8 itens. Com a rodada 6, passa sem falhas.
 
-## Testes
+### Testes
 
 - Os geradores com `--conferir` estão em dia, e `conferir_respostas.py` dá ok.
 - Resultados:
@@ -80,7 +179,7 @@ Rodado contra o código da rodada 5, o teste falha em 27 verificações e pega o
   - `ementa.mjs`: ok;
   - `sobreposicao.mjs`: 164 ok.
 
-## Pendências
+### Pendências
 
 - Computador: o retorno (cerca de 1.320 px), a mesa do projeto e o certificado (cerca de 1.430 px) passam de 1,4 tela. Não era meta.
 - A folha da fonte tem altura fixa (55%). Com uma fonte curta, sobra papel embaixo, mas a altura não muda de uma fonte para outra.

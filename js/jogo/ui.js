@@ -38,7 +38,10 @@ export const limpar = el => {
 export function rico(o, tag = 'p', attrs = {}) {
   const el = h(tag, attrs);
   let colar = null; // código seguido de pontuação: os dois ficam juntos, sem a vírgula órfã no começo da linha
-  String(tx(o)).split(/(\*\*[^*]+\*\*|`[^`]+`|==[^=]+==)/).forEach(p => {
+  // a última palavra curta (até 6 letras) fica presa à anterior: nada de "nada." ou "you?" sozinho na linha de baixo
+  let texto = String(tx(o));
+  if ((texto.match(/\s+/g) || []).length >= 3) texto = texto.replace(/ ([^\s*`=]{1,6}|\*\*[^*\s]{1,6}\*\*[.,;:!?)]?)$/, '\u00a0$1');
+  texto.split(/(\*\*[^*]+\*\*|`[^`]+`|==[^=]+==)/).forEach(p => {
     if (colar && p) {
       const m = p.match(/^[,.;:!?)\]]+/);
       if (m) { colar.append(m[0]); colar.classList.add('com-pont'); p = p.slice(m[0].length); }
@@ -49,6 +52,14 @@ export function rico(o, tag = 'p', attrs = {}) {
     else if (/^`[^`]+`$/.test(p)) { colar = h('span', { class: 'sem-quebra' }, h('code', {}, p.slice(1, -1))); el.append(colar); }
     else if (p) el.append(p);
   });
+  return el;
+}
+
+// Prende a última palavra curta de um bloco já montado à anterior (para texto que não passa por rico)
+export function colarFim(el) {
+  const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let ult = null;
+  for (let n; (n = w.nextNode());) if (n.data.trim()) ult = n;
+  if (ult) ult.data = ult.data.replace(/ (\S{1,6})$/, '\u00a0$1');
   return el;
 }
 

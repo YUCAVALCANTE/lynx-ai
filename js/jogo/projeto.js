@@ -223,7 +223,7 @@ export function telaProjeto(C, raiz) {
       h('h1', { tabindex: '-1' }, A.aprovado ? L('A Dra. Marta assinou o fluxo', 'Dr. Marta signed off the workflow') : L('A Dra. Marta pediu ajustes', 'Dr. Marta asked for changes')),
       h('section', { class: `nota-placa ${A.aprovado ? 'ok' : 'nao'}` },
         h('div', { class: 'nota-carimbo' },
-          h('p', { class: 'nota-num' }, h('b', {}, String(A.nota)), h('span', {}, L(` de 100 · aprovação a partir de ${P.minimo}`, ` out of 100 · pass from ${P.minimo}`))),
+          h('p', { class: 'nota-num' }, h('b', {}, String(A.nota)), h('span', {}, L(` de\u00a0100 · aprovação a partir\u00a0de\u00a0${P.minimo}`, ` out\u00a0of\u00a0100 · pass\u00a0from\u00a0${P.minimo}`))),
           h('p', { class: 'nota-est' }, A.aprovado ? L('Aprovado', 'Passed') : L('Ainda não aprovado', 'Not passed yet'))),
         h('ul', { class: 'dims dims-nota' }, A.dims.map(d => {
           const barra = h('i'); barra.style.setProperty('--w', `${Math.round(d.pontos / d.peso * 100)}%`);

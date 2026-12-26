@@ -2,7 +2,8 @@
 // a fita do fim de mundo, os rótulos dos atos no mapa, o cabeçalho e a assinatura do certificado, o placar do parecer,
 // o botão da luz UV, o carimbo do incidente e a folha da fonte no celular. Em PT e EN, no computador e no iPhone 13.
 // Texto: as caixas das linhas de texto (Range), não a caixa do elemento. Figura (img): só conta o pixel opaco da arte
-// dentro da interseção, não o retângulo transparente em volta. Uso: node testes/sobreposicao.mjs http://localhost:8765/
+// dentro da interseção, não o retângulo transparente em volta. Rodada 7: em cada tela visitada, nenhum texto ou botão sai
+// do contêiner pelos lados (estouro horizontal), e o leitor de fonte do computador é medido em 800, 1280 e 1600 px. Uso: node testes/sobreposicao.mjs http://localhost:8765/
 import { createRequire } from 'module';
 import { C, responder, responderLab, usarIdioma, LAB } from './ajudante.mjs';
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
@@ -28,6 +29,40 @@ const MEDIR = () => {
   };
   window.__linhas = el => new Set(window.__caixasTexto(el).map(c => Math.round((c.t + c.b) / 2 / 6))).size;
   window.__cruza = (a, b) => { const l = Math.max(a.l, b.l), t = Math.max(a.t, b.t), r = Math.min(a.r, b.r), bb = Math.min(a.b, b.b); return r - l > 1 && bb - t > 1 ? { l, t, r, b: bb } : null; };
+  // estouro horizontal: linhas de texto fora da tela ou de um ancestral que recorta (overflow ≠ visible),
+  // e botões com o texto maior que a própria caixa (nowrap cortado)
+  window.__estouros = () => {
+    const ruins = [], W = document.documentElement.clientWidth;
+    const oculto = e => e.closest('.visualmente-oculto, [hidden], [aria-hidden="true"] .visualmente-oculto');
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode());) {
+      if (!n.textContent.trim()) continue;
+      const pai = n.parentElement; if (oculto(pai)) continue;
+      const cs = getComputedStyle(pai); if (cs.visibility === 'hidden' || (!pai.offsetParent && cs.position !== 'fixed')) continue;
+      const r = document.createRange(); r.selectNodeContents(n);
+      for (const c of r.getClientRects()) {
+        if (c.width < 2 || c.height < 2) continue;
+        let fora = null;
+        let trilho = false;
+        for (let a = pai; !fora && a && a !== document.body; a = a.parentElement) {
+          const ca = getComputedStyle(a); if (ca.overflowX === 'visible') continue;
+          // escondido para a vista (padrão visualmente-oculto) ou trilho de rolagem lateral de propósito (leque com scroll-snap)
+          if (a.clientWidth <= 2 || a.clientHeight <= 2 || (ca.clip && ca.clip !== 'auto')) { fora = 'oculto'; break; }
+          if (ca.scrollSnapType && ca.scrollSnapType !== 'none') { trilho = true; break; }
+          const A = a.getBoundingClientRect(), esq = A.left + a.clientLeft, dir = esq + a.clientWidth;
+          if (c.right > dir + 1 || c.left < esq - 1) fora = `${a.className || a.tagName} (${Math.round(c.left)}–${Math.round(c.right)} / ${Math.round(esq)}–${Math.round(dir)})`;
+        }
+        if (fora === 'oculto' || trilho) break;
+        if (!fora && (c.right > W + 1 || c.left < -1)) fora = `tela (${Math.round(c.left)}–${Math.round(c.right)} de ${W})`;
+        if (fora) { ruins.push(`"${n.textContent.trim().slice(0, 24)}" sai de ${fora}`); break; }
+      }
+    }
+    for (const b of document.querySelectorAll('button, .btn, a.btn, label.cz, .fonte-aba')) {
+      if (!b.offsetParent || oculto(b) || getComputedStyle(b).visibility === 'hidden') continue;
+      if (b.scrollWidth > b.clientWidth + 2 && getComputedStyle(b).overflowX !== 'visible' || b.getBoundingClientRect().right > W + 1) ruins.push(`botão "${b.textContent.trim().slice(0, 24)}" estoura (${b.scrollWidth} > ${b.clientWidth})`);
+    }
+    return ruins;
+  };
   window.__opaco = (img, q) => {
     // fração de pixels opacos da arte dentro do retângulo q (coordenadas da tela)
     const R = img.getBoundingClientRect(); const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(R.width)); cv.height = Math.max(1, Math.round(R.height));
@@ -57,10 +92,56 @@ async function semCruzar(p, txt, obs, rot, { caixa = false } = {}) {
   if (r.falta) return ok(false, `${rot}: não achei ${r.falta}`);
   ok(!r.ruins.length, `${rot}: ${r.ruins.slice(0, 3).join(' | ')}`);
 }
+async function semEstouro(p, rot) {
+  const r = await p.evaluate(() => window.__estouros());
+  ok(!r.length, `${rot}: estouro horizontal: ${r.slice(0, 3).join(' | ')}`);
+}
 async function umaLinha(p, sel, rot) {
   const r = await p.evaluate(sel => [...document.querySelectorAll(sel)].filter(e => e.getBoundingClientRect().width).map(e => [e.textContent.trim(), window.__linhas(e)]), sel);
   ok(r.length > 0, `${rot}: nada em ${sel}`);
   for (const [t, n] of r) ok(n === 1, `${rot}: "${t}" ocupa ${n} linhas`);
+}
+
+// o leitor de fonte do revisar, aberto em cada fonte do orçamento.
+// Computador: "Fechar a fonte" inteiro dentro do leitor e o título com pelo menos 60% da largura dele.
+// Celular: folha de baixo com a altura do conteúdo (teto de 55%), "Fechar ×" à direita, o filete do timbrado fora do selo
+// e, ao tocar num trecho com a folha aberta, as 8 canetas visíveis acima dela.
+async function leitorFonte(p, pre, celular) {
+  const n = await p.locator('.fonte-aba').count();
+  let abertas = 0;
+  for (let i = 0; i < n; i++) {
+    if (await p.locator('.fonte-aba').nth(i).isDisabled()) continue;
+    await p.locator('.fonte-aba').nth(i).click(); await p.locator('.fonte-leitor:not([hidden])').waitFor(); await p.waitForTimeout(350); abertas++;
+    const F = `${pre} fonte F${i + 1}`;
+    const r = await p.evaluate(() => {
+      const el = document.querySelector('.fonte-leitor'), R = x => { const q = x.getBoundingClientRect(); return { l: q.left, t: q.top, r: q.right, b: q.bottom, w: q.width, h: q.height }; };
+      const L = R(el), B = R(el.querySelector('.lab-voltar')), T = R(el.querySelector('.fonte-tit')), cab = R(el.querySelector('.fonte-cab')), selo = R(el.querySelector('.fonte-tit .fonte-n'));
+      const tr = [...document.querySelectorAll('.trecho-rev:not([hidden]) .trecho-tx')][0].getBoundingClientRect();
+      return { L, B, T, cab, selo, h: innerHeight, cheia: el.scrollHeight > el.clientHeight + 1, botaoCorta: el.querySelector('.lab-voltar').scrollWidth > el.querySelector('.lab-voltar').clientWidth + 1,
+        tr: [tr.top, tr.bottom], fim: [...el.children].pop().getBoundingClientRect().bottom, cls: el.className, txt: el.textContent, botao: el.querySelector('.lab-voltar').innerText.trim() };
+    });
+    ok(r.B.r <= r.L.r + 1 && r.B.l >= r.L.l - 1 && !r.botaoCorta, `${F}: "${r.botao}" sai do leitor (${Math.round(r.B.l)}–${Math.round(r.B.r)} / ${Math.round(r.L.l)}–${Math.round(r.L.r)})`);
+    ok(r.T.w >= r.L.w * .6, `${F}: título espremido (${Math.round(r.T.w)} de ${Math.round(r.L.w)} px)`);
+    ok(!/the\S|a\Sfonte|Fechara|Closethe/.test(r.botao.replace(/\s+/g, ' ')) && /^(Fechar|Close)\b/.test(r.botao), `${F}: texto do botão "${r.botao}"`);
+    ok(/\bfl-(timbrado|recorte|fita|ata)\b/.test(r.cls), `${F}: a folha tem o papel da fonte (${r.cls})`);
+    ok(!/\bnull\b|undefined|NaN/.test(r.txt), `${F}: sem null/undefined no leitor`);
+    await semEstouro(p, `${F} aberta`);
+    if (celular) {
+      ok(Math.abs(r.L.b - r.h) < 2 && r.L.h <= r.h * .55 + 2, `${F}: folha de baixo com teto de 55% (topo ${Math.round(r.L.t)}, altura ${Math.round(r.L.h)} de ${r.h})`);
+      ok(r.cheia ? r.L.h >= r.h * .54 : r.L.b - r.fim <= 40, `${F}: folha pela altura do conteúdo (${Math.round(r.L.b - r.fim)} px de papel vazio no pé)`);
+      ok(r.B.r >= r.L.r - 16, `${F}: "Fechar ×" encostado à direita (${Math.round(r.B.r)} de ${Math.round(r.L.r)})`);
+      ok(r.B.t - r.L.t < 40, `${F}: "Fechar" no cabeçalho da folha (${Math.round(r.B.t - r.L.t)} px do topo)`);
+      if (/fl-timbrado/.test(r.cls)) ok(r.selo.b <= r.cab.b - 3, `${F}: filete do timbrado passa pelo selo (selo até ${Math.round(r.selo.b)}, filete em ${Math.round(r.cab.b - 2)})`);
+      ok(r.tr[0] >= 0 && r.tr[1] <= r.L.t, `${F}: o trecho 1 visível acima da folha (${r.tr.map(Math.round)} / folha em ${Math.round(r.L.t)})`);
+      await p.locator('.trecho-rev:not([hidden]) .trecho-tx').first().click(); await p.waitForTimeout(400);
+      const q = await p.evaluate(() => { const top = document.querySelector('.fonte-leitor').getBoundingClientRect().top; const ps = [...document.querySelectorAll('.trecho-rev.selecionado .caneta')].map(e => e.getBoundingClientRect()); return { top, n: ps.length, vis: ps.filter(x => x.top >= 0 && x.bottom <= top).length }; });
+      ok(q.n === 8 && q.vis === q.n, `${F}: com a folha aberta, ${q.vis} de ${q.n} canetas visíveis acima dela (folha em ${Math.round(q.top)})`);
+      await semEstouro(p, `${F} + trecho 1`);
+      await p.locator('.trecho-rev.selecionado .trecho-tx').click(); await p.waitForTimeout(200);
+    }
+    await p.locator('.fonte-leitor .lab-voltar').click(); await p.waitForTimeout(150);
+  }
+  ok(abertas > 0, `${pre} fonte: nenhuma fonte aberta`);
 }
 
 const b = await chromium.launch();
@@ -83,6 +164,7 @@ for (const [disp, o] of [['computador', { viewport: { width: 1280, height: 900 }
       for (const carimbo of [0, 5]) {
         await ir(est(C.ordem.slice(0, 15)), '#/', carimbo); await p.locator('.mapa').scrollIntoViewIfNeeded(); await p.waitForTimeout(600);
         await semCruzar(p, '.mr-ato', '.bicho-cena.so-pc, .lynx-cena', `${pre} mapa (carimbo ${carimbo}): ato × bichos`);
+        await semEstouro(p, `${pre} mapa (carimbo ${carimbo})`);
       }
     }
 
@@ -91,7 +173,9 @@ for (const [disp, o] of [['computador', { viewport: { width: 1280, height: 900 }
       const m0 = C.ordem[0], ex = C.missoes[m0].etapas[0];
       const s = JSON.parse(est([])); s.missoes[m0] = { etapas: {}, passo: 1, previsoes: {}, erros: [] };
       await ir(JSON.stringify(s), `#/missao/${m0}`);
+      await semEstouro(p, `${pre} lição, primeira etapa`);
       await responder(p, ex, true); await p.locator('.certeza label.cz-2').click(); await p.locator('.b-verificar').click(); await p.locator('.retorno.ok').waitFor(); await p.waitForTimeout(300);
+      await semEstouro(p, `${pre} retorno de acerto`);
       if (disp === 'celular') {
         await umaLinha(p, '.certeza .cz:has(input:checked)', `${pre} retorno: carimbo de certeza`);
         await semCruzar(p, '.ver-outras', '.certeza .cz:has(input:checked)', `${pre} retorno: link × carimbo`);
@@ -99,33 +183,20 @@ for (const [disp, o] of [['computador', { viewport: { width: 1280, height: 900 }
       }
     }
 
-    // incidente aprovado: o título de cada cartão livre do carimbo PASSOU/BARRADO
-    // revisar (celular): a folha da fonte embaixo, ~55% da tela, com trecho da galé visível acima
+    // cada laboratório, antes e depois de rodar: nada sai do contêiner pelos lados.
+    // incidente aprovado: o título de cada cartão livre do carimbo PASSOU/BARRADO.
+    // revisar: o leitor de fonte (computador: botão inteiro e título largo; celular: folha de baixo pelo conteúdo)
     const labs = {};
     for (const id of C.ordem) C.missoes[id].etapas.forEach((e, k) => { if (LAB.includes(e.tipo) && !labs[e.tipo]) labs[e.tipo] = { id, k }; });
-    for (const tipo of ['incidente', 'revisar']) {
+    for (const tipo of Object.keys(labs)) {
       const { id, k } = labs[tipo];
       const s = JSON.parse(est(C.ordem.slice(0, C.ordem.indexOf(id)))); s.missoes[id] = { etapas: {}, passo: k + 1, previsoes: {}, erros: [] };
       await ir(JSON.stringify(s), `#/missao/${id}`);
-      if (tipo === 'revisar') {
-        await p.locator('.fonte-aba').first().click(); await p.locator('.fonte-leitor:not([hidden])').waitFor(); await p.waitForTimeout(400);
-        const r = await p.evaluate(() => {
-          const L = document.querySelector('.fonte-leitor').getBoundingClientRect();
-          const tr = [...document.querySelectorAll('.trecho-rev:not([hidden]) .trecho-tx')][0].getBoundingClientRect();
-          const fecha = document.querySelector('.fonte-leitor .lab-voltar').getBoundingClientRect();
-          return { topo: L.top, alt: L.height, baixo: L.bottom, h: innerHeight, tr: [tr.top, tr.bottom], fecha: fecha.bottom - L.top, cls: document.querySelector('.fonte-leitor').className, txt: document.querySelector('.fonte-leitor').textContent };
-        });
-        if (disp === 'celular') {
-          ok(Math.abs(r.baixo - r.h) < 2 && r.alt > r.h * .5 && r.alt < r.h * .6, `${pre} fonte: folha de baixo com ~55% (topo ${Math.round(r.topo)}, altura ${Math.round(r.alt)} de ${r.h})`);
-          ok(r.tr[0] >= 0 && r.tr[1] <= r.topo, `${pre} fonte: o trecho 1 visível acima da folha (${r.tr.map(Math.round)} / folha em ${Math.round(r.topo)})`);
-        }
-        ok(r.fecha < 70, `${pre} fonte: "Fechar a fonte" no cabeçalho da folha (${Math.round(r.fecha)} px do topo)`);
-        ok(/\bfl-(timbrado|recorte|fita|ata)\b/.test(r.cls), `${pre} fonte: a folha tem o papel da fonte (${r.cls})`);
-        ok(!/\bnull\b|undefined|NaN/.test(r.txt), `${pre} fonte: sem null/undefined no leitor`);
-        await p.locator('.fonte-leitor .lab-voltar').click();
-        continue;
-      }
+      await semEstouro(p, `${pre} ${tipo}`);
+      if (tipo === 'revisar') { await leitorFonte(p, pre, disp === 'celular'); await ir(JSON.stringify(s), `#/missao/${id}`); }
       await responderLab(p, C.missoes[id].etapas[k], true); await p.locator('.b-verificar').click(); await p.locator('.retorno.ok').waitFor({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(500);
+      await semEstouro(p, `${pre} ${tipo} aprovado`);
+      if (tipo !== 'incidente') continue;
       const cards = await p.locator('.inc-carimbo').count();
       ok(cards > 0, `${pre} incidente: cartões com carimbo`);
       for (let i = 0; i < cards; i++) {
@@ -147,6 +218,7 @@ for (const [disp, o] of [['computador', { viewport: { width: 1280, height: 900 }
       await btn().click(); await p.locator('.fim').waitFor(); await p.waitForTimeout(500);
       await semCruzar(p, '.cer-prox-tag', '.cer-caio', `${pre} fim de mundo: fita × pica-pau`, { caixa: true });
       await semCruzar(p, '.cer-prox-tag', '.cer-selo', `${pre} fim de mundo: fita × selo OK`, { caixa: true });
+      await semEstouro(p, `${pre} fim de mundo`);
     }
 
     // projeto: reviravolta (botão UV numa linha) e parecer (placar numa linha)
@@ -155,7 +227,7 @@ for (const [disp, o] of [['computador', { viewport: { width: 1280, height: 900 }
       await btn().click(); await btn().click();
       for (const d of C.projeto.decisoes) {
         if (d.antes) {
-          await p.locator('.foco-corpo h1').waitFor(); await umaLinha(p, '.b-uv', `${pre} reviravolta: botão UV`);
+          await p.locator('.foco-corpo h1').waitFor(); await umaLinha(p, '.b-uv', `${pre} reviravolta: botão UV`); await semEstouro(p, `${pre} reviravolta`);
           await p.locator('.b-uv').click(); await umaLinha(p, '.b-uv', `${pre} reviravolta: botão UV aceso`); await btn().click();
         }
         await p.locator('.foco-corpo h1').waitFor();
@@ -172,6 +244,7 @@ for (const [disp, o] of [['computador', { viewport: { width: 1280, height: 900 }
       await semCruzar(p, '.dims-nota .dim-nome', '.dims-nota .dim-peso', `${pre} parecer: nome × placar`);
       const larg = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       ok(larg <= 0, `${pre} parecer: sem rolagem lateral (${larg})`);
+      await semEstouro(p, `${pre} parecer`);
     }
 
     // certificado: o cabeçalho livre da Lynx e a assinatura livre dos rótulos dos selos
@@ -183,7 +256,24 @@ for (const [disp, o] of [['computador', { viewport: { width: 1280, height: 900 }
       // folga mínima de 8 px entre a assinatura e o rótulo do selo mais baixo
       const folga = await p.evaluate(() => { const a = window.__caixasTexto(document.querySelector('.am-nome')); const rs = [...document.querySelectorAll('.cs-rot')].flatMap(e => window.__caixasTexto(e)); if (!a.length || !rs.length) return 99; return Math.min(...a.map(c => c.t)) - Math.max(...rs.map(c => c.b)); });
       ok(folga >= 8, `${pre} certificado: assinatura a ${Math.round(folga)} px do selo (mínimo 8)`);
+      await semEstouro(p, `${pre} certificado`);
     }
+    await ctx.close();
+  }
+}
+// o leitor de fonte do computador nas outras larguras (800 e 1600 px), PT e EN
+{
+  const { id, k } = (() => { for (const id of C.ordem) { const k = C.missoes[id].etapas.findIndex(e => e.tipo === 'revisar'); if (k >= 0) return { id, k }; } })();
+  for (const largura of [800, 1600]) for (const lang of ['pt', 'en']) {
+    usarIdioma(lang);
+    const ctx = await b.newContext({ viewport: { width: largura, height: 900 }, locale: lang === 'en' ? 'en-US' : 'pt-BR', reducedMotion: 'reduce' });
+    await ctx.addInitScript(MEDIR);
+    const p = await ctx.newPage();
+    const s = JSON.parse(est(C.ordem.slice(0, C.ordem.indexOf(id)))); s.missoes[id] = { etapas: {}, passo: k + 1, previsoes: {}, erros: [] };
+    await p.goto(BASE + '404.html'); await p.evaluate(([s, l]) => { localStorage.setItem('lynx-ai:v1', s); localStorage.setItem('code-fauna-idioma', l); }, [JSON.stringify(s), lang]);
+    await p.goto(`${BASE}?s=${Date.now()}#/missao/${id}`); await p.locator('.foco-corpo h1').waitFor(); await p.waitForTimeout(400);
+    await semEstouro(p, `computador ${largura} ${lang} revisar`);
+    await leitorFonte(p, `computador ${largura} ${lang}`, false);
     await ctx.close();
   }
 }
