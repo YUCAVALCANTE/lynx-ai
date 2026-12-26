@@ -324,3 +324,19 @@ Todas as 22 telas internas (mais a 15b) cabem na meta, nos dois idiomas. A maior
 - No celular, a galé do revisar vem antes da pasta de fontes, e a fonte abre por cima; vale um teste com quem usa o jogo de fato.
 - Enunciados e casos cortados em 3 linhas no celular dependem do "Ler tudo"; conferir com leitor de tela real (NVDA e VoiceOver).
 - Arrastar peças e cartazes (hoje é tocar, que é acessível).
+
+## Pendências de acabamento (crítica r7, para depois do lançamento)
+
+O jogo foi publicado com aprovação do dono antes desta rodada. Ficam anotados, para telas de 320 a 360 px:
+
+1. Pasta das fontes em 320 px: títulos das abas quebram letra a letra ("Entrevist/a", "Newsroo/m"). Coluna única abaixo de 360 px ou `hyphens: auto`.
+2. Mapa em 320 px PT: "ESPELHO DA EDIÇÃO · Nº 12" invade "FECHAMENTO 04:12". Deixar o cabeçalho quebrar em duas linhas.
+3. Rótulo de progresso do projeto cortado sem reticências em 320/360 ("ABERTURA · DECI"); "Code Fauna" não some no cabeçalho de foco abaixo de 359 px.
+4. A regra que prende a última palavra juntou "Newsroom” column" e parte "colum/n" em 320 EN. Não aplicar em cartões, abas e canetas.
+5. Com a folha de fonte aberta em 320×568, só 6 ou 7 das 8 canetas ficam visíveis.
+6. "Fonte desatua-/lizada" hifeniza sem necessidade em 1280 px.
+7. Selo de custo "≈ 1,500 / tokens" em duas linhas em 320: `nowrap`.
+8. URL partida no meio ("feriad/o-8-dezembro") na tela 13: `<wbr>` depois de "/".
+9. `sobreposicao.mjs` passar a rodar também em 320×568 e 360.
+
+Crítica completa: `/mnt/project-files/lynx-ai/capturas/critica-jogo-r7.md` (arquivos do projeto).
