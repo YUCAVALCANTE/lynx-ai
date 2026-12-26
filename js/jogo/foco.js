@@ -46,6 +46,9 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
       x),
     h('div', { class: 'palco' }, h('div', { class: 'prova-pagina' }, h('span', { class: 'corte ce', 'aria-hidden': 'true' }), h('span', { class: 'corte cd', 'aria-hidden': 'true' }), corpo, h('p', { class: 'prova-pe', 'aria-hidden': 'true' }, L('Prova · Redação Boreal', 'Proof · Boreal Newsroom'))), lado),
     h('div', { class: 'piso' }, piso), dialogo));
+  // a altura real do piso (botões + balão) vira --piso-real: o fim do conteúdo nunca fica embaixo dele
+  const pisoEl = raiz.querySelector('.piso');
+  if (window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty('--piso-real', `${Math.ceil(pisoEl.offsetHeight)}px`)).observe(pisoEl);
   // a mascote: grande na coluna do lado (computador), em pé sobre uma pilha de provas, acima dos botões; no celular,
   // pequena no piso, ao lado do botão principal, com um balão que fala o tempo de ler e recolhe (tocar mostra de novo).
   // As duas reagem juntas. com: um segundo bicho ao lado (no projeto, a Lynx junto da Dra. Marta).
@@ -57,7 +60,9 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
     const balaoCel = h('div', { class: 'balao balao-piso', role: 'status' });
     const base = h('div', { class: `lado-base${com ? ' em-dupla' : ''}` }, balao, h('div', { class: 'lado-bichos' }, grandes.map(b => b.el)), h('span', { class: 'pilha-provas', 'aria-hidden': 'true' }));
     lado.append(base);
-    limpar(pisoMascote).append(balaoCel, h('button', { type: 'button', class: `piso-bichos${com ? ' em-dupla' : ''}`, 'aria-label': L('Ouvir a Lynx de novo', 'Hear Lynx again'), onclick: () => mostrar() }, minis.map(b => b.el)));
+    // o balão do celular entra no próprio piso, acima dos botões: o piso cresce com ele e a página reserva essa altura
+    piso.parentElement.prepend(balaoCel);
+    limpar(pisoMascote).append(h('button', { type: 'button', class: `piso-bichos${com ? ' em-dupla' : ''}`, 'aria-label': L('Ouvir a Lynx de novo', 'Hear Lynx again'), onclick: () => mostrar() }, minis.map(b => b.el)));
     piso.classList.add('com-mascote');
     let tempo = null;
     const celular = matchMedia('(max-width: 1020px)');
@@ -93,14 +98,17 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
       caixa.setAttribute('aria-valuenow', String(Math.round(p * 100)));
       if (passos && passos.total) {
         // régua dividida em passos: os feitos e o atual em tijolo, o atual sublinhado
-        const { atual, total, fim } = passos;
+        const { atual, total, fim, feitos = null } = passos;
         caixa.classList.add('por-passos');
         caixa.classList.toggle('concluida', !!fim);
         const palavra = passos.palavra || (fim ? L('Missão concluída', 'Mission complete') : L('Passo', 'Step'));
         if (passos.rotulo) rotulo.replaceChildren(passos.rotulo);
         else rotulo.replaceChildren(h('span', { class: 'fb-palavra' }, `${palavra}${fim ? ' · ' : ' '}`), `${fim ? '✓\u00a0' : ''}${atual}/${total}`);
         caixa.setAttribute('aria-valuetext', fim ? `${palavra}, ${total}/${total}` : `${palavra} ${atual} ${L('de', 'of')} ${total}`);
-        trilho.replaceChildren(...Array.from({ length: total }, (_, k) => h('span', { class: `fb-passo${fim || k + 1 < atual ? ' feito' : k + 1 === atual ? ' atual' : ''}` }, String(k + 1))));
+        // feitos: passos de fora da conta (abertura, reviravolta, revista, assinatura) mostram só as casas já feitas
+        const feito = k => fim || (feitos != null ? k < feitos : k + 1 < atual);
+        const atualK = k => !fim && feitos == null && k + 1 === atual;
+        trilho.replaceChildren(...Array.from({ length: total }, (_, k) => h('span', { class: `fb-passo${feito(k) ? ' feito' : atualK(k) ? ' atual' : ''}` }, h('span', { class: 'fb-num' }, String(k + 1)))));
         return;
       }
       caixa.classList.remove('por-passos', 'concluida');

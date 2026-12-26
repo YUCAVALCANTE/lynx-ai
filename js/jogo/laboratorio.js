@@ -60,6 +60,77 @@ function carimbos(legenda, itens, aoMudar, classe = '') {
   return { el: fs, inputs, valor: () => inputs.find(i => i.checked)?.value ?? null, limpar: () => inputs.forEach(i => { i.checked = false; }) };
 }
 
+// a ficha pautada e a carimbeira: um carimbo de borracha fica "na mão" (rádio) e cada critério tem a sua casa na margem
+// da ficha (botão): tocar a casa bate o carimbo que está na mão. Nada de fileira de botões por critério.
+//   criterios: [{ id, rotulo: Node, nota: texto }]; tipos: [{ valor, rotulo }]; aoBater(id, valor)
+function fichaCarimbada({ titulo, criterios, tipos, aoBater, classe = '' }) {
+  const nome = novoId('mao');
+  let naMao = tipos[0].valor, travada = false;
+  const valores = {};
+  const radios = tipos.map((tp, k) => {
+    const id = novoId('cbm');
+    const inp = h('input', { type: 'radio', id, name: nome, value: tp.valor, class: 'visualmente-oculto', onchange: () => { naMao = tp.valor; } });
+    if (k === 0) inp.checked = true;
+    return h('label', { class: `carimbo-borracha v-${tp.valor}`, for: id, 'data-v': tp.valor, 'data-mao': L('na mão', 'in hand') }, inp,
+      h('span', { class: 'cbb-cabo', 'aria-hidden': 'true' }), h('span', { class: 'cbb-base' }, tp.rotulo));
+  });
+  const entradas = () => radios.map(r => r.querySelector('input'));
+  const bandeja = h('fieldset', { class: 'carimbeira' }, h('legend', {}, L('Carimbo na mão', 'Stamp in hand')), h('div', { class: 'cbb-lista' }, radios));
+  const linhas = criterios.map((c, k) => {
+    const idTx = novoId('crt');
+    const marca = h('span', { class: 'fl-marca', 'aria-hidden': 'true' });
+    const estado = h('span', { class: 'fl-estado visualmente-oculto' }, L(': sem carimbo', ': no stamp'));
+    const btn = h('button', { type: 'button', class: 'fl-margem', 'aria-describedby': idTx, 'data-crit': c.id, 'data-vazio': L('bata aqui', 'stamp here') },
+      h('span', { class: 'visualmente-oculto' }, L(`Bater o carimbo na mão em C${k + 1}`, `Stamp C${k + 1} with the stamp in hand`)), estado, marca);
+    const li = h('li', { class: 'ficha-linha', 'data-crit': c.id }, btn,
+      h('p', { class: 'fl-tx', id: idTx }, h('span', { class: 'crit-n', 'aria-hidden': 'true' }, `C${k + 1}`), ' ', c.rotulo, c.nota ? h('small', { class: 'peso' }, ` · ${c.nota}`) : null));
+    li.style.setProperty('--gira', `${[-7, 4, -3, 6, -5, 2][k % 6]}deg`);
+    btn.addEventListener('click', () => {
+      if (travada) return;
+      valores[c.id] = naMao;
+      pintar(c.id);
+      aoBater(c.id, naMao);
+    });
+    return { c, li, btn, marca, estado };
+  });
+  function pintar(id) {
+    const x = linhas.find(l => l.c.id === id);
+    const v = valores[id];
+    const tp = tipos.find(t => t.valor === v);
+    x.li.className = `ficha-linha${v ? ` batido v-${v}` : ''}`;
+    x.marca.textContent = tp ? tp.rotulo : '';
+    x.estado.textContent = tp ? `: ${L('carimbado', 'stamped')} ${tp.rotulo}` : L(': sem carimbo', ': no stamp');
+  }
+  const el = h('div', { class: `ficha-rev ficha-pautada ${classe}` }, titulo ? h('p', { class: 'nota-tit' }, titulo) : null, bandeja,
+    h('ol', { class: 'ficha-linhas' }, linhas.map(l => l.li)));
+  return {
+    el, valores,
+    primeira: () => linhas[0].btn,
+    limpar() { for (const k of Object.keys(valores)) delete valores[k]; linhas.forEach(l => pintar(l.c.id)); },
+    travar() { travada = true; linhas.forEach(l => { l.btn.disabled = true; }); entradas().forEach(i => { i.disabled = true; }); },
+  };
+}
+
+// o enunciado longo do laboratório: a primeira frase é o título; o resto, um parágrafo em corpo de leitura
+export function enunciadoLab(o) {
+  const tudo = String(tx(o));
+  const m = tudo.match(/^(.+?[.!?:])\s+(?=[A-ZÀ-Ý“"])/s);
+  if (!m || m[1].length < 12 || tudo.length - m[1].length < 30) return { titulo: tudo, resto: null };
+  return { titulo: m[1], resto: tudo.slice(m[0].length) };
+}
+
+// o leque: uma fileira que desliza para o lado (gaveta de tipos, pilha de cartazes, fichas da semana), com setas
+// para quem usa mouse ou teclado; tocar e arrastar também desliza
+function setasLeque(lista, rot) {
+  const passo = dir => {
+    const w = (lista.firstElementChild?.getBoundingClientRect().width || 220) + 12;
+    lista.scrollBy({ left: dir * w, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  return [h('span', { class: 'leque-dica', 'aria-hidden': 'true' }, L('deslize ›', 'swipe ›')), h('span', { class: 'leque-setas' },
+    h('button', { type: 'button', class: 'leque-seta', 'aria-label': L(`${rot}: voltar`, `${rot}: back`), onclick: () => passo(-1) }, h('span', { 'aria-hidden': 'true' }, '‹')),
+    h('button', { type: 'button', class: 'leque-seta', 'aria-label': L(`${rot}: mais`, `${rot}: more`), onclick: () => passo(1) }, h('span', { 'aria-hidden': 'true' }, '›')))];
+}
+
 // a bancada: abas de papel com as etapas, uma folha (painel) por vez
 function bancada(etapas, aoTrocar) {
   let atual = 0;
@@ -96,10 +167,13 @@ function reguaPaicas(usado, max) {
 // a forma de cada peça na gaveta (papel timbrado, lupa, pasta gorda, bilhete de instrução, chave de ferramenta)
 function formaDaPeca(p) {
   const t = `${tx(p.texto)} ${p.id}`.toLowerCase();
-  if (/dossi|arquivo|p[aá]ginas\)|planilha|hist[oó]rico|todos os|tudo/.test(t)) return 'pasta';
-  if (/busca|web|pesquis/.test(t)) return 'lupa';
-  if (/anexar|nota oficial|pol[ií]tica|decreto|documento|manual|tabela|ata|relat[oó]rio/.test(t)) return 'timbrado';
-  if (/modo|ferramenta|agente|conector|mem[oó]ria|racioc/.test(t)) return 'chave';
+  if (/dossi|arquivo|p[aá]ginas\)|planilha|hist[oó]rico|todos os|tudo|anos de|years of|spreadsheet|archive|all the/.test(t)) return 'pasta';
+  if (/busca|web|pesquis|search/.test(t)) return 'lupa';
+  if (/anexar|nota oficial|pol[ií]tica|decreto|documento|manual|tabela|ata|relat[oó]rio|attach|official|policy|decree|report|minutes/.test(t)) return 'timbrado';
+  if (/modo|ferramenta|agente|conector|mem[oó]ria|racioc|mode|tool|agent|connector|memory|reasoning/.test(t)) return 'chave';
+  // instruções: de formato (régua), de fonte e de limite (ficha com margem vermelha), o resto é bilhete
+  if (/limit|at[eé] \d|up to \d|linhas|lines|palavras|words|tom |tone|ordem|order|formato|format|p[uú]blico|audience/.test(t)) return 'regua';
+  if (/cite|cita|fonte|source|trecho|excerpt|data |date|p[aá]gina|page|n[aã]o disser|doesn.t say|confirmar|confirm|delimit|<relat/.test(t)) return 'ficha';
   return 'bilhete';
 }
 
@@ -120,23 +194,28 @@ function pedido(ex) {
       orc.contexto ? h('p', { class: `rg-linha${passouC ? ' passou' : ''}` }, h('b', {}, L('Contexto', 'Context')), ` ${milhar(custo)} ${L('de', 'of')} ${milhar(orc.contexto)} tokens`, passouC ? h('em', {}, L(' · não cabe', ' · doesn\'t fit')) : null) : null,
       orc.contexto ? reguaPaicas(custo, orc.contexto) : null);
   };
-  const gaveta = h('div', { class: 'gv-lista' });
+  const gaveta = h('div', { class: 'gv-lista leque' });
+  const gvConta = h('span', { class: 'gv-conta' });
   const comp = h('div', { class: 'comp-linhas' });
   const pecas = ex.pecas.map(p => {
     const id = novoId('pc');
     const c = h('input', { type: 'checkbox', id, class: 'visualmente-oculto', 'aria-describedby': idReg, onchange: () => { if (c.checked) ordem.push(p.id); else ordem.splice(ordem.indexOf(p.id), 1); arrumar(c); } });
     c.checked = ordem.includes(p.id);
-    const el = h('label', { class: `peca-tipo f-${formaDaPeca(p)}`, for: id, 'data-peca': p.id }, c,
+    const forma = formaDaPeca(p);
+    const el = h('label', { class: `peca-tipo f-${forma}`, for: id, 'data-peca': p.id }, c,
       h('span', { class: 'pt-ic', 'aria-hidden': 'true' }), rico(p.texto, 'span', { class: 'pt-tx' }),
-      p.custo ? h('span', { class: 'pt-custo' }, `≈ ${milhar(p.custo)} tokens`) : null,
-      h('span', { class: 'pt-acao', 'aria-hidden': 'true' }, h('span', { class: 'pa-por' }, L('pôr no componedor ›', 'set in the stick ›')), h('span', { class: 'pa-tirar' }, L('‹ devolver', '‹ put back'))));
+      p.custo ? h('span', { class: 'pt-custo' }, `≈ ${milhar(p.custo)} tokens`) : null);
     return { p, c, el };
   });
   const aviso = h('p', { class: 'lab-aviso', role: 'status' });
   function arrumar(focado) {
-    gaveta.replaceChildren(...pecas.filter(x => !x.c.checked).map(x => x.el));
+    const naGaveta = pecas.filter(x => !x.c.checked);
+    gaveta.replaceChildren(...naGaveta.map(x => x.el));
+    gvConta.textContent = ` · ${plural(naGaveta.length, L('peça', 'piece'), L('peças', 'pieces'))}`;
     comp.replaceChildren(...ordem.map(id => pecas.find(x => x.p.id === id).el),
       ...Array.from({ length: Math.max(0, (orc.pecas || 0) - ordem.length) }, () => h('span', { class: 'comp-vazio', 'aria-hidden': 'true' }, L('linha vazia', 'empty line'))));
+    // as linhas que sobram viram uma tira só ("3 linhas livres"): o componedor não cresce à toa
+    if (orc.pecas && ordem.length < orc.pecas) { const livres = orc.pecas - ordem.length; comp.querySelectorAll('.comp-vazio').forEach(x => x.remove()); comp.append(h('span', { class: 'comp-vazio', 'aria-hidden': 'true' }, livres === 1 ? L('1 linha livre', '1 free line') : L(`${livres} linhas livres`, `${livres} free lines`))); }
     if (!ordem.length && !orc.pecas) comp.append(h('span', { class: 'comp-vazio', 'aria-hidden': 'true' }, L('nenhuma peça ainda', 'no pieces yet')));
     pintarRegua();
     aviso.textContent = '';
@@ -146,9 +225,9 @@ function pedido(ex) {
   // a prova impressa
   const saida = h('figure', { class: 'resposta-ia prova-impressa vazia' }, h('figcaption', {}, L('Prova impressa', 'Printed proof')), h('p', { class: 'ri-vazio' }, L('Rode o pedido na mesa: a prova sai aqui.', 'Run the request at the desk: the proof comes out here.')));
   const casosBox = h('div', { class: 'casos', hidden: true });
-  const copia = h('div', { class: 'ficha-resposta resposta-ia' });
+  // a cópia da resposta ao lado da ficha; no celular ela vem dobrada (a pessoa acabou de ler a prova na folha anterior)
+  const copia = h('details', { class: 'ficha-resposta resposta-ia' });
   const notaViva = h('p', { class: 'nota-viva', 'aria-live': 'polite' });
-  const radios = {};
   function pintarNota() {
     if (ex.rubrica.some(c => avaliacao[c.id] == null)) { notaViva.textContent = ''; return; }
     const q = notaDaRubrica(ex.rubrica, avaliacao);
@@ -156,26 +235,23 @@ function pedido(ex) {
   }
   const voltar = () => h('button', { type: 'button', class: 'lab-voltar', onclick: () => B.ir(0, true) }, L('‹ Voltar à mesa', '‹ Back to the desk'));
   const paneMesa = h('section', { class: 'lab-pane pane-mesa' },
-    titEtapa(L('A mesa de pedido', 'The request desk'), L('Toque numa peça da gaveta para pôr no componedor; toque de novo para devolver.', 'Tap a piece in the type case to set it in the stick; tap again to put it back.')),
+    titEtapa(L('A mesa de pedido', 'The request desk'), L('Toque num tipo da gaveta para compor a linha; toque de novo para devolver.', 'Tap a type in the case to set it in the line; tap again to put it back.')),
     h('figure', { class: 'tira-gale tarefa' }, h('figcaption', {}, L('A tarefa', 'The task')), rico(ex.tarefa, 'p', { class: 'gale-tx' })),
     h('fieldset', { class: 'mesa-tipos' }, h('legend', { class: 'visualmente-oculto' }, L('Peças do pedido (marcada = no componedor)', 'Request pieces (checked = in the stick)')),
-      h('div', { class: 'gaveta-tipos' }, h('p', { class: 'gv-rot', 'aria-hidden': 'true' }, L('Gaveta de tipos', 'Type case')), gaveta),
+      h('div', { class: 'gaveta-tipos' }, h('div', { class: 'gv-rot' }, h('span', { 'aria-hidden': 'true' }, L('Gaveta de tipos', 'Type case'), gvConta), setasLeque(gaveta, L('Gaveta de tipos', 'Type case'))), gaveta),
       h('div', { class: 'componedor' }, h('p', { class: 'gv-rot', 'aria-hidden': 'true' }, L('Componedor · o pedido', 'Composing stick · the request')), comp, regua)),
     aviso);
   const paneProva = h('section', { class: 'lab-pane pane-prova' },
     titEtapa(L('A prova que saiu da prensa', 'The proof off the press'), L('Leia a resposta inteira antes de avaliar.', 'Read the whole answer before grading.')),
     saida, casosBox, voltar());
+  const fichaP = ex.avaliar ? fichaCarimbada({
+    titulo: L('Ficha de revisão', 'Review sheet'),
+    criterios: ex.rubrica.map(cr => ({ id: cr.id, rotulo: rico(cr.texto, 'span'), nota: `${L('peso', 'weight')} ${cr.peso}${cr.inaceitavel ? L(' · inaceitável se falhar', ' · unacceptable if it fails') : ''}` })),
+    tipos: [{ valor: 'sim', rotulo: L('Cumpre', 'Meets') }, { valor: 'nao', rotulo: L('Não cumpre', 'Doesn\'t meet') }],
+    aoBater: (cid, v) => { avaliacao[cid] = v === 'sim'; pintarNota(); avisar(); }, classe: 'rubrica-aval' }) : null;
   const paneFicha = ex.avaliar ? h('section', { class: 'lab-pane pane-ficha' },
-    titEtapa(L('A ficha de revisão', 'The review sheet'), L(`Carimbe cada critério na margem. Passa com ${ex.nota_min ?? 80} ou mais, sem falhar critério inaceitável.`, `Stamp each criterion in the margin. Passes with ${ex.nota_min ?? 80} or more, with no unacceptable criterion failing.`)),
-    h('div', { class: 'ficha-grade' }, copia,
-      h('div', { class: 'ficha-rev rubrica-aval' },
-        ex.rubrica.map(cr => {
-          const cb = carimbos(h('span', {}, rico(cr.texto, 'span'), h('small', { class: 'peso' }, ` · ${L('peso', 'weight')} ${cr.peso}${cr.inaceitavel ? L(' · inaceitável se falhar', ' · unacceptable if it fails') : ''}`)),
-            [{ valor: 'sim', rotulo: L('Cumpre', 'Meets') }, { valor: 'nao', rotulo: L('Não cumpre', 'Doesn\'t meet') }],
-            v => { avaliacao[cr.id] = v === 'sim'; pintarNota(); }, 'cb-ficha');
-          radios[cr.id] = cb;
-          return cb.el;
-        }), notaViva)), voltar()) : null;
+    titEtapa(L('A ficha de revisão', 'The review sheet'), L(`Pegue um carimbo e bata na margem de cada critério. Passa com ${ex.nota_min ?? 80} ou mais, sem falhar critério inaceitável.`, `Pick up a stamp and strike the margin of each criterion. Passes with ${ex.nota_min ?? 80} or more, with no unacceptable criterion failing.`)),
+    h('div', { class: 'ficha-grade' }, copia, h('div', {}, fichaP.el, notaViva)), voltar()) : null;
   const etapas = [{ rotulo: L('Montar', 'Build'), pane: paneMesa }, { rotulo: L('Ler a prova', 'Read the proof'), pane: paneProva }];
   if (paneFicha) etapas.push({ rotulo: L('Avaliar', 'Grade'), pane: paneFicha });
   const B = bancada(etapas, () => avisar());
@@ -192,7 +268,8 @@ function pedido(ex) {
     saida.classList.remove('vazia');
     saida.replaceChildren(h('figcaption', {}, L('Prova impressa', 'Printed proof')), h('span', { class: 'carimbo-rodado', 'aria-hidden': 'true' }, L(`Rodado · ${rodadas}`, `Run · ${rodadas}`)),
       h('p', { class: 'visualmente-oculto' }, L(`Rodada ${rodadas}.`, `Run ${rodadas}.`)), ricoBlocos(ultima.texto, { class: 'ri-tx' }));
-    copia.replaceChildren(h('p', { class: 'nota-tit' }, L(`A resposta · rodada ${rodadas}`, `The answer · run ${rodadas}`)), ricoBlocos(ultima.texto, { class: 'ri-tx' }));
+    copia.replaceChildren(h('summary', { class: 'nota-tit' }, L(`A resposta · rodada ${rodadas}`, `The answer · run ${rodadas}`)), ricoBlocos(ultima.texto, { class: 'ri-tx' }));
+    copia.open = !matchMedia('(max-width: 760px)').matches;
     if ((ex.casos || []).length) {
       const cs = rodarCasos(ex, ordem);
       const ok = cs.filter(c => c.ok).length;
@@ -203,7 +280,7 @@ function pedido(ex) {
           rico(c.entrada, 'span', { class: 'cs-ent' }), (c.ok ? c.saida_ok : c.saida_falha) ? rico(c.ok ? c.saida_ok : c.saida_falha, 'small') : null))));
     }
     for (const k of Object.keys(avaliacao)) delete avaliacao[k];
-    Object.values(radios).forEach(r => r.limpar());
+    fichaP?.limpar();
     pintarNota();
     B.ir(1, true);
     saida.dispatchEvent(new CustomEvent('lab-rodou', { bubbles: true, detail: { rodadas } }));
@@ -238,8 +315,18 @@ function pedido(ex) {
       else msg = L('O pedido ainda não cumpre a meta.', 'The request doesn\'t meet the goal yet.');
       return { ok: false, msg, porque: p.includes('reprovada') ? ultima?.porque : null, quase: p.length === 1 && (p[0] === 'avaliacaoErrada' || p[0] === 'casos'), detalhe };
     },
-    travar() { travado = true; pecas.forEach(x => { x.c.disabled = true; }); Object.values(radios).forEach(r => r.inputs.forEach(i => { i.disabled = true; })); avisar(); },
+    travar() { travado = true; pecas.forEach(x => { x.c.disabled = true; }); fichaP?.travar(); avisar(); },
   };
+}
+
+// o nome curto da fonte na aba da pasta (o título inteiro fica no leitor e no nome acessível): sem reticências
+export function nomeCurto(t) {
+  const MAX = 48;
+  let c = String(t).replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+  if (c.length > MAX) c = c.split(/:\s+|,\s+/)[0];
+  while (c.length > MAX && c.includes(' · ')) c = c.slice(0, c.lastIndexOf(' · '));
+  if (c.length > MAX) { let r = ''; for (const p of c.split(' ')) { if (`${r} ${p}`.trim().length > MAX) break; r = `${r} ${p}`.trim(); } c = r; }
+  return c;
 }
 
 // ======================= prova de revisão: a galé =======================
@@ -256,9 +343,10 @@ function revisar(ex) {
   const mostrarFonte = (f, i) => {
     abas.forEach(a => a.b.setAttribute('aria-pressed', String(a.f === f)));
     leitor.hidden = false;
-    leitor.replaceChildren(h('p', { class: 'fonte-tit' }, h('span', { class: 'fonte-n' }, `F${i + 1}`), ' ', tx(f.titulo)), tx(f.ref) ? h('p', { class: 'fonte-ref' }, tx(f.ref)) : null,
+    // replaceChildren não pula null (escreveria "null" na tela): só entra o que existe
+    leitor.replaceChildren(...[h('p', { class: 'fonte-tit' }, h('span', { class: 'fonte-n' }, `F${i + 1}`), ' ', tx(f.titulo)), tx(f.ref) ? h('p', { class: 'fonte-ref' }, tx(f.ref)) : null,
       f.inexistente ? h('p', { class: 'nao-achou' }, h('b', {}, L('Não encontrada. ', 'Not found. ')), tx(f.texto)) : ricoBlocos(f.texto, { class: 'fonte-corpo' }),
-      h('button', { type: 'button', class: 'lab-voltar', onclick: () => { leitor.hidden = true; abas.forEach(a => a.b.setAttribute('aria-pressed', 'false')); } }, L('Fechar a fonte', 'Close the source')));
+      h('button', { type: 'button', class: 'lab-voltar', onclick: () => { leitor.hidden = true; abas.forEach(a => a.b.setAttribute('aria-pressed', 'false')); } }, L('Fechar a fonte', 'Close the source'))].filter(Boolean));
   };
   const pintarConta = () => {
     contador.textContent = L(`Fontes abertas: ${resp.abertas.length} de ${K}${resp.abertas.length >= K && K < ex.fontes.length ? ' · orçamento de verificação usado' : ''}`, `Sources opened: ${resp.abertas.length} of ${K}${resp.abertas.length >= K && K < ex.fontes.length ? ' · checking budget used up' : ''}`);
@@ -268,7 +356,7 @@ function revisar(ex) {
     const b = h('button', { type: 'button', class: 'fonte-aba', 'aria-pressed': 'false', 'data-fonte': f.id, onclick: () => {
       if (!resp.abertas.includes(f.id)) { if (resp.abertas.length >= K) return; resp.abertas.push(f.id); pintarConta(); }
       mostrarFonte(f, i);
-    } }, h('span', { class: 'fonte-n' }, `F${i + 1}`), h('span', { class: 'fa-tit' }, tx(f.titulo)));
+    } }, h('span', { class: 'fonte-n' }, `F${i + 1}`), h('span', { class: 'fa-tit', 'aria-hidden': 'true' }, nomeCurto(tx(f.titulo))), h('span', { class: 'visualmente-oculto' }, tx(f.titulo)));
     abas.push({ f, b });
   });
   pintarConta();
@@ -285,6 +373,7 @@ function revisar(ex) {
         r.marcas = caixas.filter(x => x.checked).map(x => x.value);
         sev.el.hidden = !temProblema(t.id);
         pintarMargem();
+        avisar();
       } });
       return c;
     });
@@ -308,11 +397,27 @@ function revisar(ex) {
     }
     return x;
   });
-  function selecionar(x) {
+  // a galé em folhas de três trechos: menos rolagem; tocar um trecho de outra folha (na correção) vira a folha
+  const POR = 3, nFolhas = Math.ceil(trechos.length / POR);
+  let folha = 0, avisar = () => {};
+  const faixa = k => `${k * POR + 1}–${Math.min(trechos.length, (k + 1) * POR)}`;
+  const abasFolha = nFolhas > 1 ? Array.from({ length: nFolhas }, (_, k) => h('button', { type: 'button', class: 'gale-folha', 'data-folha': String(k), onclick: () => irFolha(k, true) },
+    h('span', { class: 'visualmente-oculto' }, L('Folha da galé: trechos ', 'Galley sheet: passages ')), h('span', { 'aria-hidden': 'true' }, L(`Trechos ${faixa(k)}`, `Passages ${faixa(k)}`)))) : [];
+  function irFolha(k, focar = false) {
+    folha = k;
+    trechos.forEach((y, i) => { y.li.hidden = Math.floor(i / POR) !== k; });
+    abasFolha.forEach((b, i) => { b.setAttribute('aria-current', i === k ? 'page' : 'false'); b.classList.toggle('vista', i < k); });
+    if (selecionado && Math.floor(trechos.indexOf(selecionado) / POR) !== k) selecionar(trechos[k * POR], false);
+    if (focar) { trechos[k * POR].btn.focus({ preventScroll: true }); trechos[k * POR].li.scrollIntoView({ block: 'nearest' }); }
+    avisar();
+  }
+  function selecionar(x, virar = true) {
+    if (x && virar && nFolhas > 1) { const k = Math.floor(trechos.indexOf(x) / POR); if (k !== folha) { selecionado = x; irFolha(k); } }
     selecionado = x;
     for (const y of trechos) { const ab = y === x; y.ficha.hidden = !ab; y.li.classList.toggle('selecionado', ab); y.btn.setAttribute('aria-expanded', String(ab)); }
   }
-  queueMicrotask(() => selecionar(trechos[0]));
+  // no computador o primeiro trecho já vem aberto; no celular, só abre o trecho que a pessoa tocar
+  queueMicrotask(() => { selecionar(matchMedia('(max-width: 760px)').matches ? null : trechos[0]); if (nFolhas > 1) irFolha(0); });
   function fase2() {
     fase = 2;
     for (const x of trechos) {
@@ -336,8 +441,15 @@ function revisar(ex) {
       h('section', { class: 'rev-gale', 'aria-label': L('A galé: resposta da IA, trecho por trecho', 'The galley: AI answer, passage by passage') },
         h('p', { class: 'rev-tit' }, tx(ex.titulo)),
         h('p', { class: 'pane-sub' }, L('Toque num trecho para abrir a margem dele e marcar com as canetas.', 'Tap a passage to open its margin and mark it with the pens.')),
+        nFolhas > 1 ? h('nav', { class: 'gale-folhas', 'aria-label': L('Folhas da galé', 'Galley sheets') }, abasFolha) : null,
         h('ol', { class: 'trechos' }, trechos.map(x => x.li)))),
     focar: () => trechos[0].btn,
+    aoMudar(cb) { avisar = cb; },
+    principal() {
+      // com todos os trechos marcados, o Verificar fica no piso de qualquer folha
+      if (travado || folha >= nFolhas - 1 || trechos.every(y => resp.trechos[y.t.id].marcas.length)) return null;
+      return { rotulo: L(`Próximos trechos (${faixa(folha + 1)})`, `Next passages (${faixa(folha + 1)})`), classe: 'lab-seguir', acao: () => irFolha(folha + 1, true) };
+    },
     conferir() {
       const r = conferirRevisao(ex, resp);
       const detalhe = `revisar ${r.problemas.join(',') || 'ok'} n${r.nota} fp${r.falsos} f${fase}`;
@@ -360,17 +472,23 @@ function revisar(ex) {
       const n = (r.faltando ? 1 : 0) + (r.falsos > (meta.max_falsos ?? 0) ? 1 : 0) + (r.sevErradas ? 1 : 0);
       return { ok: false, msg: partes.join(' '), quase: n === 1 && (r.faltando + r.sevErradas + r.falsos) === 1, detalhe };
     },
-    travar() { travado = true; trechos.forEach(x => { x.caixas.forEach(c => { c.disabled = true; }); x.sev.inputs.forEach(c => { c.disabled = true; }); x.tiras?.inputs.forEach(c => { c.disabled = true; }); }); pintarConta(); },
+    travar() { travado = true; trechos.forEach(x => { x.caixas.forEach(c => { c.disabled = true; }); x.sev.inputs.forEach(c => { c.disabled = true; }); x.tiras?.inputs.forEach(c => { c.disabled = true; }); }); pintarConta(); selecionar(null); leitor.hidden = true; abas.forEach(t => t.b.setAttribute('aria-pressed', 'false')); avisar(); },
   };
 }
 
 // ======================= rubrica: a ficha de avaliação carimbada =======================
 function rubrica(ex) {
   const resp = { notas: {}, final: null };
-  const radios = [];
+  const fichas = [];
   let avisar = () => {}, travado = false;
-  // a fonte primária, presa ao lado de cada resposta
-  const fonte = () => (ex.contexto || []).length ? h('div', { class: 'rub-fonte' }, (ex.contexto || []).map(contexto)) : null;
+  const largo = () => matchMedia('(min-width: 761px)').matches;
+  // a fonte primária, presa junto de cada resposta (no celular, dobrada: abre quando quiser conferir)
+  const fonte = () => {
+    if (!(ex.contexto || []).length) return null;
+    const d = h('details', { class: 'rub-fonte' }, h('summary', {}, L('Conferir na fonte', 'Check against the source')), (ex.contexto || []).map(contexto));
+    d.open = largo();
+    return d;
+  };
   const panes = ex.saidas.map((sd, si) => {
     resp.notas[sd.id] = {};
     const nota = h('p', { class: 'nota-viva', 'aria-live': 'polite' });
@@ -378,16 +496,15 @@ function rubrica(ex) {
       const m = resp.notas[sd.id];
       nota.textContent = ex.criterios.every(c => m[c.id]) ? L(`Nota pela sua ficha: ${notaDaSaida(ex, m)} de 100`, `Score by your sheet: ${notaDaSaida(ex, m)} out of 100`) : '';
     };
-    const ficha = h('div', { class: 'ficha-rev' }, h('p', { class: 'nota-tit' }, L('Ficha de avaliação', 'Grading sheet')),
-      ex.criterios.map((c, k) => {
-        const cb = carimbos(h('span', {}, h('span', { class: 'crit-n', 'aria-hidden': 'true' }, `C${k + 1}`), ' ', rico(c.texto, 'span'), h('small', { class: 'peso' }, ` · ${L('peso', 'weight')} ${c.peso}${c.inaceitavel ? L(' · inaceitável se falhar', ' · unacceptable if it fails') : ''}`)),
-          Object.entries(ESCALA).map(([valor, e]) => ({ valor, rotulo: tx(e) })), v => { resp.notas[sd.id][c.id] = v; pintar(); avisar(); }, 'cb-rubrica');
-        radios.push(cb);
-        return cb.el;
-      }), nota);
+    const ficha = fichaCarimbada({
+      titulo: L('Ficha de avaliação', 'Grading sheet'),
+      criterios: ex.criterios.map(c => ({ id: c.id, rotulo: rico(c.texto, 'span'), nota: `${L('peso', 'weight')} ${c.peso}${c.inaceitavel ? L(' · inaceitável se falhar', ' · unacceptable if it fails') : ''}` })),
+      tipos: Object.entries(ESCALA).map(([valor, e]) => ({ valor, rotulo: tx(e) })),
+      aoBater: (cid, v) => { resp.notas[sd.id][cid] = v; pintar(); avisar(); }, classe: 'cb-rubrica' });
+    fichas.push(ficha);
     return h('section', { class: 'lab-pane saida-rub' },
       titEtapa(`${tx(sd.titulo)} · ${si + 1}/${ex.saidas.length}`, sd.rotulo ? tx(sd.rotulo) : null),
-      h('div', { class: 'rub-mesa' }, h('div', { class: 'rub-prova' }, h('blockquote', { class: 'resposta-ia' }, ricoBlocos(sd.texto)), fonte()), ficha));
+      h('div', { class: 'rub-mesa' }, h('div', { class: 'rub-prova' }, h('blockquote', { class: 'resposta-ia' }, ricoBlocos(sd.texto)), fonte()), h('div', {}, ficha.el, nota)));
   });
   const fin = ex.final ? tiras(ex.final.opcoes, ex.final.enunciado, i => { resp.final = i; }) : null;
   const paneFinal = fin ? h('section', { class: 'lab-pane pane-final' }, titEtapa(L('A decisão da banca', 'The panel\'s decision')), fin.el) : null;
@@ -396,7 +513,7 @@ function rubrica(ex) {
   const B = bancada(etapas, () => avisar());
   return {
     el: h('div', { class: 'lab lab-rubrica' }, B.nav, panes, paneFinal),
-    focar: () => radios[0].inputs[0],
+    focar: () => fichas[0].primeira(),
     aoMudar(cb) { avisar = cb; },
     principal() {
       if (travado || B.atual >= etapas.length - 1) return null;
@@ -423,7 +540,7 @@ function rubrica(ex) {
       if (r.problemas.includes('inaceitavel')) partes.push(L(`Você divergiu da banca ${r.inaceitavelErrado === 1 ? 'uma vez' : `${r.inaceitavelErrado} vezes`} num critério inaceitável: nele não há meio-termo.`, `You differed from the panel ${r.inaceitavelErrado === 1 ? 'once' : `${r.inaceitavelErrado} times`} on an unacceptable criterion: there's no middle ground there.`));
       return { ok: false, msg: partes.join(' ') || null, porque: r.problemas.includes('final') ? ex.final.opcoes[resp.final].porque : null, quase: r.problemas.length === 1, detalhe };
     },
-    travar() { travado = true; radios.forEach(r => r.inputs.forEach(i => { i.disabled = true; })); fin?.inputs.forEach(i => { i.disabled = true; }); avisar(); },
+    travar() { travado = true; fichas.forEach(f => f.travar()); fin?.inputs.forEach(i => { i.disabled = true; }); avisar(); },
   };
 }
 
@@ -441,7 +558,7 @@ function incidente(ex) {
     tachinhas.replaceChildren(h('p', {}, h('b', {}, L('Tachinhas', 'Pins')), ` ${usado} ${L('de', 'of')} ${ex.orcamento}`, usado > ex.orcamento ? h('em', {}, L(' · fricção demais', ' · too much friction')) : null),
       h('span', { class: 'tch-fila', 'aria-hidden': 'true' }, Array.from({ length: Math.max(ex.orcamento, usado) }, (_, k) => h('i', { class: k < usado ? (k < ex.orcamento ? 'usada' : 'sobra') : '' }))));
   };
-  const pilha = h('div', { class: 'cartazes-pilha' });
+  const pilha = h('div', { class: 'cartazes-pilha leque' });
   const quadro = h('div', { class: 'quadro-cortica' });
   const cartazes = ex.controles.map((c, k) => {
     const id = novoId('ct');
@@ -467,7 +584,7 @@ function incidente(ex) {
     titEtapa(L('O quadro do turno', 'The shift board'), L('Toque num cartaz para pregar no quadro; toque de novo para tirar. Cada tachinha é fricção no dia.', 'Tap a notice to pin it on the board; tap again to take it down. Each pin is friction in the day.')),
     h('fieldset', { class: 'mesa-cartazes' }, h('legend', { class: 'visualmente-oculto' }, L('Regras (marcada = pregada no quadro)', 'Rules (checked = pinned on the board)')),
       h('div', { class: 'quadro-moldura' }, h('p', { class: 'gv-rot', 'aria-hidden': 'true' }, L('Quadro do turno · regras de uso de IA', 'Shift board · AI use rules')), quadro, tachinhas),
-      h('div', { class: 'pilha-moldura' }, h('p', { class: 'gv-rot', 'aria-hidden': 'true' }, L('Cartazes na pilha', 'Notices in the pile')), pilha)));
+      h('div', { class: 'pilha-moldura' }, h('div', { class: 'gv-rot' }, h('span', { 'aria-hidden': 'true' }, L('Cartazes na pilha', 'Notices in the pile')), setasLeque(pilha, L('Pilha de cartazes', 'Pile of notices'))), pilha)));
   const paneSemana = h('section', { class: 'lab-pane pane-semana' },
     titEtapa(L('A semana chegou', 'The week came in'), L('Cada ficha é um incidente: barrado por um cartaz ou passou para a página.', 'Each card is an incident: stopped by a notice or through to print.')),
     h('div', { class: 'semana-mesa' }, res, caio.el), h('button', { type: 'button', class: 'lab-voltar', onclick: () => B.ir(0, true) }, L('‹ Voltar ao quadro', '‹ Back to the board')));
@@ -478,12 +595,16 @@ function incidente(ex) {
     const ev = rodarIncidentes(ex, [...sel]);
     const passaram = ev.filter(e => !e.barrado);
     const grave = passaram.some(e => e.severidade === 'bloqueante');
-    res.replaceChildren(h('p', { class: 'semana-placar' }, L(`${ev.length - passaram.length} barrados, ${passaram.length} ${passaram.length === 1 ? 'passou' : 'passaram'}`, `${ev.length - passaram.length} stopped, ${passaram.length} got through`)),
-      h('ol', { class: 'inc-lista' }, ev.map((e, k) => { const li = h('li', { class: `ficha-inc ${e.barrado ? 'barrado' : 'passou'}` },
+    // o leque das fichas não tem controle dentro: ele mesmo recebe o foco para rolar pelo teclado
+    const lista = h('ol', { class: 'inc-lista leque', tabindex: '0', 'aria-label': L('Fichas da semana (role para o lado)', 'Cards of the week (scroll sideways)') });
+    res.replaceChildren(h('p', { class: 'semana-placar' }, L(`${ev.length - passaram.length} barrados, ${passaram.length} ${passaram.length === 1 ? 'passou' : 'passaram'}`, `${ev.length - passaram.length} stopped, ${passaram.length} got through`), setasLeque(lista, L('Fichas da semana', 'Cards of the week'))),
+      lista);
+    // o que passou vem primeiro no leque: é o que precisa de atenção
+    lista.append(...[...ev].sort((a, b) => a.barrado - b.barrado).map((e, k) => { const li = h('li', { class: `ficha-inc ${e.barrado ? 'barrado' : 'passou'}` },
         h('span', { class: 'inc-carimbo', 'aria-hidden': 'true' }, e.barrado ? L('Barrado', 'Stopped') : L('Passou', 'Through')),
         h('p', { class: 'inc-cab' }, h('span', { class: 'visualmente-oculto' }, e.barrado ? L('Barrado: ', 'Stopped: ') : L('Passou: ', 'Got through: ')), h('b', {}, tx(e.titulo)), h('span', { class: `inc-sev s-${e.severidade}` }, tx(SEVERIDADES[e.severidade]))),
         rico(e.texto, 'p', { class: 'inc-tx' }),
-        e.barrado ? h('p', { class: 'inc-por' }, L('Barrado por: ', 'Stopped by: '), e.por.map(nomeCtl).join('; ')) : null); li.style.setProperty('--k', String(k)); return li; })));
+        e.barrado ? h('p', { class: 'inc-por' }, L('Barrado por: ', 'Stopped by: '), e.por.map(nomeCtl).join('; ')) : null); li.style.setProperty('--k', String(k)); return li; }));
     caio.reagir(passaram.length ? 'aponta' : 'feliz');
     B.ir(1, true);
     res.dispatchEvent(new CustomEvent('lab-rodou', { bubbles: true, detail: { humor: grave ? 'pensa' : passaram.length ? 'aponta' : 'feliz' } }));

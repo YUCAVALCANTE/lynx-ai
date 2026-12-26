@@ -1,54 +1,79 @@
-# Auditoria de UI/UX · Lynx.ai (rodada 3)
+# Auditoria de UI/UX · Lynx.ai (rodada 4)
 
-Resposta à crítica `capturas/critica-jogo-r1.md` (feita sobre as capturas r2, veredito REPROVADO). Capturas novas em `capturas/r3/`, com os mesmos nomes da r2: 1280 × 900 e iPhone 13 (390 × 844), em português e em inglês, 23 por conjunto, 92 no total. No celular, a página inteira sai com o piso fixo no pé (como fica ao rolar até o fim), não no meio da imagem.
+Resposta à crítica `capturas/critica-jogo-r2.md` (feita sobre as capturas r3, veredito REPROVADO por pouco). Capturas novas em `capturas/r4/`: 1280 × 900 e iPhone 13 (390 × 844), em português e em inglês, com os mesmos nomes da r3 e **uma a mais** por conjunto (`20-projeto-reviravolta` antes da luz UV e `21-projeto-reviravolta-uv` depois), 24 por conjunto, 96 no total. As capturas saem com movimento reduzido: as animações aparecem no estado final. No celular, a página inteira sai com o piso fixo no pé; o mapa do celular sai com a seção inteira, com o botão "Continuar a prova" no pé.
 
-A mudança central: os laboratórios, o projeto e o certificado deixaram de ser formulários. Cada bancada virou um **lugar da redação**, com **uma etapa por folha** (abas de papel no alto) e a **ação principal sempre no mesmo lugar**, no piso de botões fixo embaixo (Rodar, Ler a prova, Avaliar, Próxima resposta, Próximo par e, na última etapa, Verificar). A mascote fica **inteira e visível** no computador e no celular e reage ao que acontece.
+Altura das telas de laboratório (px CSS), r3 → r4:
+- **Computador:** revisar aprovado 2.270 → 1.102; mesa do projeto 1.841 → 1.299; os demais laboratórios entre 1.002 e 1.505.
+- **Celular** (meta ~1,5 tela = ~1.270 px): pedido 1.880 → 1.516 (aprovado 1.624); incidente aprovado 2.470 → 1.293; revisar aprovado 2.850 → 1.616; mesa do projeto 2.260 → 1.573; rubrica 1.370; contrafactual 1.565. Ainda acima da meta, por pouco, em pedido, contrafactual, revisar aprovado e mesa do projeto (1.516–1.634; ver pendências).
 
-Altura das páginas (px CSS, computador): laboratórios de 2.400–5.224 para 1.008–2.247; parecer de 3.285 para 1.089; fim de mundo cabe em 900.
+## Os 17 pontos da crítica
 
-## Item por item
+1. **"null" na fonte F3 (N1).** Era o `replaceChildren` recebendo `null` quando a fonte não tem referência (o dado estava certo; o bug era da tela). Agora só entram os nós que existem.
+2. **Mapa no celular (N2, item 12).** O carimbo do celular diz só "Revisão" ("Review") numa linha, em 12 px, inteiro dentro do papel. O "OK" foi para dentro da borda. Os rótulos dos atos e o cabeçalho "Espelho da edição" ganharam respiro. Os nomes nas fitas têm o mesmo corpo.
+3. **Balão da Lynx no celular (N3).** O balão saiu de cima do conteúdo: ele agora faz parte do piso, acima dos botões. A altura real do piso (botões + balão) é medida e vira o espaço reservado no pé da página (`--piso-real`). O balão some sozinho depois do tempo de leitura e volta ao tocar na Lynx. O fim da folha (palavras do caso, "Folha 1 de 2", contador da assinatura, fim de mundo) termina acima dele.
+4. **Régua do projeto (N4, N8, item 20).** A régua tem **9 casas, as 9 decisões**. A reviravolta, as revistas e a assinatura acontecem entre elas, e o rótulo diz qual ("reviravolta · 5/9"). A abertura já mostra a régua com "abertura · decisão 0/9". No celular, a régua mostra só o rótulo e uma barra contínua, sem algarismos espremidos (vale para missões e projeto).
+5. **Rolagem no celular (item 6).**
+   - Na revisão, a galé vem em **folhas de três trechos** ("Trechos 1–3 / 4–6"), e no celular só abre o trecho tocado.
+   - A gaveta de tipos, a pilha de cartazes e as fichas da semana viram um **leque que desliza para o lado** (com setas no computador).
+   - Na ficha, a resposta vem dobrada no celular, a fonte primária da rubrica também, e a certeza só aparece na folha do Verificar.
+   - O enunciado longo dos laboratórios virou título curto mais um parágrafo.
+   - Computador: revisar aprovado 1.102 px, mesa do projeto 1.299 px.
+6. **Mesa de pedido (item 1).** Os tipos têm **formatos diferentes**, não a mesma cara: papel timbrado, etiqueta de lupa, pasta parda gorda com a orelha e as folhas no pé, tira de régua, ficha de fichário com margem vermelha e furo, bilhete com fita e borda rasgada, etiqueta de folha prata com furo para as ferramentas. Também saiu o texto "pôr no componedor ›" de cada peça. A gaveta tem três colunas no computador (leque no celular), e o componedor fica deitado embaixo, em duas colunas, com as linhas livres numa tira só ("1 linha livre").
+7. **Rubricas e ficha de revisão (item 2).** Acabaram as fileiras CUMPRE / EM PARTE / NÃO CUMPRE. A pessoa pega um **carimbo de borracha** na carimbeira de madeira (cabo, base e tinta da cor do veredito; o da mão fica levantado, com a etiqueta "na mão") e bate na **margem da ficha pautada**, ao lado do critério. A casa vazia diz "bata aqui", e o carimbo batido fica torto e com tinta falhada. Por baixo, é um rádio para o carimbo e um botão por critério, com o estado lido pelo leitor de tela.
+8. **Certeza (item 16).** O carimbo escolhido continua batido depois de verificar, e as capturas de erro e acerto agora mostram a certeza escolhida ("Tenho certeza" no erro, "Acho que sim" no acerto).
+9. **Reviravolta (N5).** O trecho em letra branca fica **invisível** (e fora do leitor de tela) até a luz UV. A luz escurece o envelope para violeta, revela os trechos circulados e brilhando, e põe o selo "Revelado sob UV". O botão vira "Luz UV acesa · apagar". As capturas mostram o antes e o depois.
+10. **Fim de mundo (item 18).** Cerimônia de verdade na cortiça:
+    - a aurora acende no alto do quadro;
+    - a prova voa para a cortiça;
+    - o carimbador de borracha desce e bate;
+    - fica um **selo de folha holográfica** "OK · Mundo 01", com brilho e faíscas;
+    - a luz corre até a próxima prova, que acende com a etiqueta "Acende: 02 · Brief";
+    - o Caio comemora.
 
-1. **Pedido (07/08) e mesa do projeto (19).** Virou a mesa de pedido: a **gaveta de tipos** (papel azul-noite, com fundo) e o **componedor** de prata com as linhas do pedido; tocar numa peça leva da gaveta para o componedor e de volta. Cada peça tem forma própria (papel timbrado, lupa, pasta gorda, bilhete, chave), linhas vazias tracejadas mostram o que sobra, e o orçamento de tokens é a **régua de paicas** da diagramação (passa a rubi quando estoura). Etapas: Montar → Ler a prova → Avaliar.
-2. **Rubricas (08, 13/14).** A **ficha de revisão** é papel pautado com a linha vermelha da margem; os critérios se carimbam ali (C1, C2…), ao lado da resposta, que fica presa e rola sozinha. No laboratório de rubrica: **uma resposta por folha**, com a fonte primária presa embaixo dela, “Próxima resposta (2/3)” no piso e a decisão numa folha própria. O retorno mostra a ficha da banca sobreposta à sua (= bate, ≠ difere em rubi), em vez da tabela de 5 colunas.
-3. **Contrafactual (09/10).** **Um par por folha** na **mesa de luz** (vidro iluminado com grade): as duas provas lado a lado, as palavras que mudaram na entrada **numa oval só** (diferença palavra por palavra), e o veredito em carimbos grandes entre elas (DESIGUAL em rubi / LEGÍTIMA). A pergunta “qual entrada puxou” só aparece se for desigual. Depois do terceiro par, a decisão.
-4. **Incidente (11/12).** As regras são **cartazes pregados no quadro de cortiça do turno** (moldura, tachinhas lilás em cima de cada cartaz); os que não estão pregados ficam na pilha. O orçamento vira uma fila de **7 tachinhas**. Rodar a semana faz as fichas dos incidentes **chegarem uma a uma** e levarem o carimbo BARRADO ou PASSOU; o **Caio reage** (bate quando algo passa, feliz quando tudo é barrado) e a Lynx fica pensativa se um bloqueante passa.
-5. **Revisar (15/16).** Sem chips: a nota do Caio é a **galé**, cada trecho é tocável e abre a margem dele com as **canetas do revisor** (corpo de caneta com a ponta na tinta da marca); as marcas escolhidas aparecem **escritas na margem** e o trecho com problema ganha sublinhado ondulado. Severidade e correção só no trecho aberto. **Começa sem marca nenhuma**, ✓ uma vez só, a ampulheta é um traço (SVG), a **pasta das fontes** é fixa (coluna à direita no computador, no alto no celular) e há uma só legenda (a do pé da prova saiu dos laboratórios).
-6. **Rolagem.** Etapas por folha, porquês recolhidos (“Ver o porquê, item por item”), abertura em duas folhas, parecer numa folha. Computador: todas as telas entre 900 e 2.247 px (revisar aprovado é a maior). Celular: caiu bastante, mas a meta de 1,5 tela ainda não é atingida nos laboratórios de revisar e pedido (ver pendências).
-7. **Lynx no celular.** Em todas as telas de dentro (missões, revisão, “Já sei um pouco”, projeto), a Lynx fica **fixa no piso, ao lado do botão principal**, e reage junto com a grande (neutra, pensa, feliz, aponta). O balão aparece por cima do piso, some sozinho depois do tempo de ler e volta ao tocar na Lynx.
-8. **Capa no celular.** Lynx e balão inteiros na primeira tela, ao lado do título; parágrafo curto (2–3 linhas).
-9. **Computador: nada por cima dos bichos.** A coluna do lado acaba acima do piso; a Lynx (e no projeto a Marta) fica **de pé numa pilha de provas**, inteira; os botões ficam abaixo, nunca por cima.
-10. **Lynx no espelho.** Agora ela mora no **suporte do poste central** (a prateleira do revisor), virada para a prova da vez; nunca cobre prova nem título.
-11. **Títulos e ovais.** Nomes longos (Documents, Research, Workflow…) usam um corpo menor e cabem; o carimbo EM REVISÃO tem só o texto (a contagem foi para o botão e para o leitor de tela) e cabe no papel; nas travadas o nome não encosta no cadeado.
-12. **Espelho no celular.** Camada de arte própria do celular (provas 190 × 206): títulos dentro da fita, ícones e carimbos dentro do papel, o carimbo quebra em duas linhas, rótulos dos atos numa faixa livre e numerais romanos na margem.
-13. **Chamada de ação e estado.** Botão “Continuar a prova NN · Nome · f/n” acima do espelho (no celular, fixo embaixo). Estado também por forma (laço e halo, visto em folha prata, cinta com lacre), texto do carimbo ≥ 12 px.
-14. **Alce e pica-pau.** Recortados da cena; quando uma prova é carimbada, voltando ao espelho a Marta passa à pose feliz e o Caio comemora por alguns segundos.
-15. **Erro.** A Lynx fica na pose pensativa no erro (e na dica) até a próxima reação; feliz no acerto.
-16. **Certeza.** Carimbos de borracha com **tinta falhada** (textura); o escolhido continua **batido** (inclinado, mais forte) depois de verificar, e os outros esmaecem.
-17. **Retornos.** Viraram **bilhetes da editora**: papel menor colado com fita e carimbo de borracha inclinado (OK em folha prata, VOLTA em rubi, FALTA em tinta do revisor). “Isso!” saiu: o título agora é “Confere” (EN “It checks out”).
-18. **Fim de mundo.** Título “Mundo 01 fechado” (a missão vira o subtítulo, e a régua diz o mesmo). A **cerimônia** acontece num pedaço do espelho: a prova voa para a cortiça, leva o OK com brilho de folha, a luz da aurora acende até a próxima prova e o Caio (recortado, sem caixa) comemora no montante. No celular, o conteúdo termina acima do piso fixo.
-19. **Projeto: mascotes.** A Dra. Marta aparece **grande e inteira** numa coluna mais larga, com a **Lynx ao lado**; no celular, as duas vão juntas para o piso. Poses mudam: pensativa na reviravolta e nos laboratórios, feliz no parecer aprovado.
-20. **Projeto: régua e mesa.** A régua tem rótulo (“DECISÃO 4/9”, “REVIRAVOLTA”, “ASSINATURA”, “PARECER”). “Na mesa” são **papéis distintos**: laudo com tabela, cronograma em rolo, planilha verde, ata com selo, pilha dos dez boletins. “Como eu vou avaliar” virou o **carimbo da banca** com 4 casas, numa segunda folha.
-21. **Reviravolta.** O anexo **chega num envelope** com carimbo URGENTE em rubi; o botão “Passar a luz UV no anexo” escurece o papel e **revela** as instruções escondidas, circuladas e brilhando. O e-mail quebra linha; a bandeira “?” tem espaço próprio à direita do rótulo.
-22. **Assinatura.** Ficha datilografada (linhas pautadas, letra de máquina) com a linha “Assinatura de quem responde pelo fluxo”; contador em 15 px.
-23. **Parecer.** Folha única: a nota num **carimbo grande**, as quatro casas com barras, a **assinatura da Marta**, o selo novo num **disco de folha holográfica** com brilho; os 13 porquês recolhidos em “Ver decisão por decisão” (abertos quando reprova). O piso não cobre o selo.
-24. **Selos do certificado.** Cada selo tem a sua célula numa **faixa própria**, com o rótulo embaixo e quebra permitida; no celular, grade 3 × 2. Nada mais sobrepõe o texto (PT e EN).
-25. **Certificado.** Redesenhado como a capa da Redação Boreal: **papel azul-noite**, moldura em folha prata e lilás, título em folha, **a Lynx inteira**, as **12 provas carimbadas** em miniatura, selos em discos de folha com contraste, **assinatura da Dra. Marta**. Saiu o título redundante (o h1 agora é “Certificado de conclusão”, dentro do certificado). O nome e a conta foram para uma **faixa discreta** abaixo, que explica que “Entrar” é o login da conta Code Fauna, necessário só para o código de validação; o nome funciona sem conta.
-26. **Capa.** Sem moldura cinza: papel da página com a redação desfocada atrás do texto, **friso de folha prata**, a janela com a aurora e a borda da mesa. EN, ajustes e Entrar com o mesmo tratamento de etiqueta prateada do “‹ Code Fauna”.
-27. **Corpo ≥ 16 px.** Texto corrido, peças, cartazes, entradas, fontes, retornos e palavras do caso em 16 px ou mais; notas e rótulos mono em ≥ 14 px (33 tamanhos menores foram levados a 14 px).
-28. **Zero cortado.** A fonte de leitura é uma versão da Atkinson Hyperlegible com o zero de oval simples (renomeada “Leitura Boreal”, como pede a licença OFL); o zero cortado ficou só no mono das etiquetas.
-29. **Caso real.** Recorte de jornal colado: borda serrilhada, papel de jornal, leve inclinação, sem retângulo duro.
-30. **Rodar.** Rodar é a ação principal do piso (Rodar o pedido / Rodar a semana), no mesmo lugar do Verificar; depois de rodar, a prova leva o carimbo “Rodado · N” e o botão vira “Ler a prova” / “Rodar de novo”. Nunca fica cinza.
-31. **Coluna lateral.** Fixa no topo, com altura da tela: palavras do caso em cima (rolam dentro dela), a Lynx embaixo, acima do piso. Botões sempre no mesmo lugar.
-32. **Palavras do caso no celular.** A gaveta “PALAVRAS DO CASO · N ›” no pé da folha.
-33. **EN.** O espelho inteiro em inglês (título, atos, “Boreal Newsroom · Closing”, estados e siglas Disc./Found./Inv./Deliv.), “escolhida” → “chosen”, “✗ rever” → “✗ recheck”, abas, carimbos e certificado traduzidos. O enunciado longo do revisar no celular EN usa corpo menor no título do laboratório.
-34. **Folha metálica.** Agora também nos carimbos de estado (OK das provas, OK dos bilhetes), no componedor, na régua da variável, no rótulo do quadro de cortiça, nos selos (discos holográficos) e no certificado (moldura e título).
+    Com movimento reduzido, tudo já aparece no estado final (selo batido, faíscas paradas, luz acesa).
+11. **Marta maior que a Lynx (N7, item 19).** A Marta (um alce) tem 330 px de largura no projeto do computador, e a Lynx 112 px, sentada no pé dela, cerca de metade da altura. No piso do celular, a Marta tem 112 px e a Lynx 46 px.
+12. **Alce e pica-pau reagem; botão fixo no celular (itens 13, 14).** Ao voltar ao espelho depois de carimbar uma prova:
+    - a Marta passa à pose feliz e o Caio comemora, com halo, por 9 s;
+    - a prova recém-carimbada ganha raios de folha girando;
+    - a Marta fala "Prova 05 carimbada!" num balão;
+    - o leitor de tela ouve o mesmo.
 
-## Arte
+    A captura `03-mapa-meio` mostra esse momento, e a `02` mostra as poses neutras. No celular, o botão "Continuar a prova NN · nome · f/n" fica fixo no pé do espelho, em duas linhas.
+13. **Nomes das fontes (N6).** A aba da pasta mostra um nome curto sem reticências: tira o parêntese e, se ainda for longo, corta no ":" ou no " · ". Por exemplo, "Decreto Municipal 4.512/2026" e "Portal Notícias do Comércio". O nome quebra em duas linhas, o título inteiro vai para o leitor de tela e para a fonte aberta, e nenhum nome sai repetido.
+14. **Corpo ≥ 16 px no computador (item 27).** Peças, cartazes, critérios da ficha, instruções das folhas, palavras do caso, entradas e saídas, galé e corpo das fontes em 16–17 px. Os rótulos mono continuam em ≥ 14 px.
+15. **Sem vazio à direita (item 31).** Revisar e mesa do projeto encolheram para perto de uma tela, então a coluna fixa (palavras do caso, balão e mascote) acompanha a folha. As capturas saem do topo, e as colunas fixas ficam onde a pessoa as vê ao chegar.
+16. **EN celular 15 (item 33).** O enunciado virou título curto ("Caio merged the three answers into a six-passage piece.") mais um parágrafo em corpo de leitura. A pasta das fontes e as abas dos trechos cabem na primeira tela.
+17. **Desejáveis.**
+    - **Folha metálica nos carimbos de estado do mapa:** EM REVISÃO e RETIDO em faixas de folha prata/lilás.
+    - **Fitas do mapa com o mesmo corpo (N9).**
+    - **"OK" das mini-provas do certificado inteiro**, num carimbo de folha dentro do papel, e Lynx menor no cabeçalho, sem o vazio no topo (N10).
+    - **Abas no idioma do papel (N11):** marcadores de pasta em trapézio, presos na borda da pasta, com o número e o nome em itálico de título, e "✓" nas etapas feitas.
+    - **"Cartazes na pilha" fora da caixa azul:** pilha de papéis sobre a mesa (item 4).
 
-Código em `arte/codigo/` (`cena.py` com as opções sem texto e sem bichos; `jogo_r3.py` novo): cena limpa do computador e do celular (os rótulos viraram HTML, traduzíveis), Marta e Caio recortados da cena em duas poses cada, provas do celular. PNG em `arte/png/r3/`, webp em `arte/webp/r3/`.
+## Os 11 problemas novos
+
+| # | O que foi feito |
+|---|---|
+| N1 | "null" corrigido (ponto 1). |
+| N2 | Carimbo do celular numa linha, dentro do papel; cabeçalho e atos com respiro (ponto 2). |
+| N3 | Balão dentro do piso, piso medido e reservado no pé da página (ponto 3). |
+| N4 | Régua do celular sem algarismos, com rótulo e barra contínua (ponto 4). |
+| N5 | Texto oculto invisível até a UV (ponto 9). |
+| N6 | Nomes curtos sem reticências (ponto 13). |
+| N7 | Marta ~3× a largura da Lynx (ponto 11). |
+| N8 | Régua de 9 casas = "decisão N/9" (ponto 4). |
+| N9 | Fitas com o mesmo corpo (ponto 17). |
+| N10 | OK das mini-provas inteiro; a textarea da assinatura cresce com o texto e nunca corta a primeira linha (ponto 17). |
+| N11 | Abas como marcadores de pasta (ponto 17). |
+
+## Testes
+
+- Geradores com `--conferir` em dia e `conferir_respostas.py` ok.
+- Passaram: `testes/laboratorio.mjs` (47 exercícios, 0 falhas), `jogo.mjs`, `conta.mjs`, `acessibilidade.mjs` e `ementa.mjs`.
+- O ajudante dos testes agora pega o carimbo na carimbeira e bate na margem, e vira a folha da galé antes de tocar num trecho. As mesmas respostas continuam sendo conferidas, e o estado inicial de cada laboratório continua tendo que falhar.
 
 ## Pendências
 
-- Celular: os laboratórios de revisar e de pedido ainda passam de 1,5 tela na etapa mais longa (a galé com seis trechos e a gaveta com oito peças); a próxima rodada pode paginar a galé em grupos de três trechos.
-- Arrastar peças e cartazes (hoje é tocar, que é acessível e funciona no celular); arrastar seria um complemento.
-- Revisão por uma pessoa com leitor de tela (NVDA e VoiceOver) e teste com quem usa IA no trabalho, nos dois idiomas.
+- Celular: pedido (1.516–1.624 px), contrafactual (1.565), revisar aprovado (1.616) e mesa do projeto (1.573) ainda passam um pouco de 1,5 tela. O bilhete aprovado com a prova impressa e o par com as duas saídas inteiras são o que sobra. A próxima rodada pode dobrar a prova impressa depois de aprovada e pôr A e B do par como folhas viradas.
+- Arrastar peças e cartazes (hoje é tocar, que é acessível); o leque desliza com o dedo.
+- Revisão com leitor de tela real (NVDA e VoiceOver), em especial da ficha carimbada, e teste com quem usa IA no trabalho, nos dois idiomas.

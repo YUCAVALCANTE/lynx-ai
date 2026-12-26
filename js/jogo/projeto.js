@@ -11,6 +11,7 @@ import * as E from './estado.js';
 import { abrirFoco } from './foco.js';
 import { contexto, montarExercicio } from './exercicios.js';
 import { bilhete } from './missao.js';
+import { enunciadoLab } from './laboratorio.js';
 import { som } from './sons.js';
 import { ev } from './metricas.js';
 import { totalFeitas, proximaMissao } from './progresso.js';
@@ -66,13 +67,20 @@ export function telaProjeto(C, raiz) {
   const antesGanhas = idsGanhas(C, E.estado());
   const focar = () => { F.corpo.querySelector('h1')?.focus({ preventScroll: true }); scrollTo({ top: 0 }); };
   const botao = (rot, cls, fn) => h('button', { type: 'button', class: `btn ${cls}`, onclick: fn }, rot);
-  const regua = k => F.progresso((k + 1) / (N + 1), { atual: k + 1, total: N, rotulo: h('span', { class: 'fb-palavra fb-proj' }, ROT[k]) });
+  // a régua do projeto tem as 9 casas das decisões de verdade; a reviravolta, as revistas e a assinatura acontecem
+  // entre elas (o rótulo diz qual) e a abertura já mostra a régua vazia com "decisão 0/9"
+  const REAIS = P.decisoes.map(d => !d.revisa && !(d.lab && d.antes) && !d.texto_min);
+  const NR = REAIS.filter(Boolean).length;
+  const feitasAntes = k => REAIS.slice(0, k).filter(Boolean).length;
+  const regua = k => (REAIS[k]
+    ? F.progresso((feitasAntes(k) + 1) / (NR + 1), { atual: feitasAntes(k) + 1, total: NR, rotulo: h('span', { class: 'fb-palavra fb-proj' }, ROT[k]) })
+    : F.progresso((feitasAntes(k) + .5) / (NR + 1), { atual: feitasAntes(k), total: NR, feitos: feitasAntes(k), rotulo: h('span', { class: 'fb-palavra fb-proj' }, ROT[k], h('span', { class: 'fb-extra' }, ` · ${feitasAntes(k)}/${NR}`)) }));
   let i = -1;
   F.corpo.addEventListener('lab-rodou', e => { vivo.reagir(e.detail?.humor || 'pensa'); dizer(L('Leia o resultado. Pode mudar e rodar de novo antes de registrar.', 'Read the result. You can change things and run it again before recording.')); });
 
   // abertura em duas folhas: o caso e a mesa; depois como funciona e o carimbo da banca
   function abertura(folha = 1) {
-    F.progresso(0); F.pedirConfirmacao(false);
+    F.progresso(0, { atual: 0, total: NR, feitos: 0, rotulo: h('span', { class: 'fb-palavra fb-proj' }, L(`abertura · decisão 0/${NR}`, `opening · decision 0/${NR}`)) }); F.pedirConfirmacao(false);
     vivo.reagir(null);
     const melhor = E.estado().missoes[P.id]?.nota;
     if (folha === 1) {
@@ -108,12 +116,19 @@ export function telaProjeto(C, raiz) {
     vivo.reagir('pensa');
     const env = h('div', { class: 'env-anexo chegando' },
       h('span', { class: 'env-urgente', 'aria-hidden': 'true' }, L('Urgente', 'Urgent')),
-      (A.contexto || []).map(contexto));
+      (A.contexto || []).map(contexto), h('span', { class: 'env-revelado', 'aria-hidden': 'true' }, L('Revelado sob UV', 'Revealed under UV')));
+    // o que está em letra branca não aparece (nem para o leitor de tela) até a luz UV passar
+    // (é o trecho circulado logo depois de "em letra branca…:" no anexo)
+    const brancas = [...env.querySelectorAll('mark')].filter(m => { const a = m.previousSibling; return a && a.nodeType === 3 && /(letra branca|white text|white-font)[^)]*\)?\s*:?\s*$/i.test(a.textContent); });
+    brancas.forEach(m => { m.classList.add('tinta-branca'); m.setAttribute('aria-hidden', 'true'); });
+    const uvTx = h('span', {}, L('Passar a luz UV no anexo', 'Shine the UV light on the attachment'));
     const uv = h('button', { type: 'button', class: 'btn couro b-uv', 'aria-pressed': 'false', onclick: () => {
       const on = !env.classList.contains('uv');
       env.classList.toggle('uv', on); uv.setAttribute('aria-pressed', String(on));
+      brancas.forEach(m => (on ? m.removeAttribute('aria-hidden') : m.setAttribute('aria-hidden', 'true')));
+      uvTx.textContent = on ? L('Luz UV acesa · apagar', 'UV light on · switch off') : L('Passar a luz UV no anexo', 'Shine the UV light on the attachment');
       if (on) { anunciar(L('A luz UV revelou as instruções escondidas, circuladas no anexo.', 'The UV light revealed the hidden instructions, circled in the attachment.')); vivo.reagir('pensa'); }
-    } }, h('span', { class: 'uv-ic', 'aria-hidden': 'true' }), L('Passar a luz UV no anexo', 'Shine the UV light on the attachment'));
+    } }, h('span', { class: 'uv-ic', 'aria-hidden': 'true' }), uvTx);
     limpar(F.corpo).append(h('p', { class: 'kicker kicker-alerta' }, ROT[i]), h('h1', { tabindex: '-1' }, tx(A.titulo)),
       fala(A.quem || 'caio', rico(A.fala)), env, h('p', { class: 'uv-linha' }, uv));
     dizer(A.marta);
@@ -136,9 +151,10 @@ export function telaProjeto(C, raiz) {
     if (campo && escolhas[i]?.texto) campo.value = escolhas[i].texto;
     const contador = campo ? h('p', { id: `${id}-d`, class: 'lim-conta' }) : null;
     const contar = () => { const n = campo.value.trim().length; contador.textContent = n >= d.texto_min ? L(`${n} caracteres · pronto`, `${n} characters · ready`) : L(`${n} de pelo menos ${d.texto_min} caracteres`, `${n} of at least ${d.texto_min} characters`); };
-    if (campo) { campo.addEventListener('input', contar); contar(); }
+    const crescer = () => { campo.style.setProperty('height', 'auto'); campo.style.setProperty('height', `${campo.scrollHeight + 4}px`); campo.scrollTop = 0; };
+    if (campo) { campo.addEventListener('input', () => { contar(); crescer(); }); contar(); requestAnimationFrame(crescer); }
     limpar(F.corpo).append(h('p', { class: `kicker${d.revisa ? ' kicker-alerta' : ''}` }, `${t('projeto')} · ${ROT[i]} · ${tx(d.tema)}`),
-      rico(d.enunciado, 'h1', { tabindex: '-1', class: lab ? 'h1-lab' : null }),
+      ...(lab ? (() => { const e = enunciadoLab(d.enunciado); return [rico(e.titulo, 'h1', { tabindex: '-1', class: 'h1-lab' }), e.resto ? rico(e.resto, 'p', { class: 'h1-resto' }) : null]; })() : [rico(d.enunciado, 'h1', { tabindex: '-1' })]),
       antes ? h('div', { class: 'nota-papel antes-escolha' }, h('p', { class: 'nota-tit' }, L('Antes do anexo, você escolheu:', 'Before the attachment, you chose:')), rico(antes)) : null,
       (d.contexto || []).map(contexto), x.el,
       campo ? h('div', { class: 'lim-caixa ficha-assinatura' }, h('label', { for: id }, rico(d.pede_texto, 'span')), campo,
@@ -179,7 +195,7 @@ export function telaProjeto(C, raiz) {
   }
 
   function parecer() {
-    F.progresso(1, { atual: N, total: N, fim: true, palavra: L('Parecer', 'Report') }); F.pedirConfirmacao(false);
+    F.progresso(1, { atual: NR, total: NR, fim: true, palavra: L('Parecer', 'Report') }); F.pedirConfirmacao(false);
     const A = avaliarProjeto(P, escolhas);
     const lim = P.decisoes.findIndex(d => d.texto_min);
     ev('resposta', { licao: 'projeto-final', acertou: A.aprovado, detalhe: `nota ${A.nota}${A.criticas.length ? ' critica' : ''}${A.essFalhas.length ? ' essencial' : ''}` });

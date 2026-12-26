@@ -71,6 +71,13 @@ async function deixar(loc, quero) {
   if ((await inp.isChecked()) !== quero) await loc.click();
 }
 
+// a ficha pautada: o carimbo (valor) vai para a mão e bate na margem do critério (id)
+async function bater(ficha, cid, valor) {
+  const mao = ficha.locator(`.carimbeira label[data-v="${valor}"]`);
+  if (!(await mao.locator('input').isChecked())) await mao.click();
+  await ficha.locator(`.fl-margem[data-crit="${cid}"]`).click();
+}
+
 // as abas da bancada (uma etapa por folha) e o botão principal do piso
 const aba = (p, i) => p.locator('.foco-corpo .lab-aba').nth(i);
 async function irAba(p, i) { const b = aba(p, i); if ((await b.getAttribute('aria-current')) !== 'step') await b.click(); }
@@ -93,10 +100,8 @@ export async function responderLab(p, ex, certo = true, { verificar = IDIOMA ===
       if (ex.tipo === 'pedido' && ex.avaliar) {
         await p.locator('.piso-botoes .lab-seguir').click();
         if (certo) {
-          for (const [cid, v] of Object.entries(alvo.avaliacao)) {
-            const k = ex.rubrica.findIndex(c => c.id === cid);
-            await corpo.locator('.rubrica-aval .lab-carimbos').nth(k).locator(`label[data-v="${v ? 'sim' : 'nao'}"]`).click();
-          }
+          // a ficha pautada: pega o carimbo na carimbeira e bate na margem do critério
+          for (const [cid, v] of Object.entries(alvo.avaliacao)) await bater(corpo.locator('.rubrica-aval'), cid, v ? 'sim' : 'nao');
         }
       }
     }
@@ -105,16 +110,20 @@ export async function responderLab(p, ex, certo = true, { verificar = IDIOMA ===
       const notas = alvo.notas?.[s.id] || {};
       if (!Object.keys(notas).length) continue;
       await irAba(p, si);
-      for (const [ci, c] of ex.criterios.entries()) {
+      for (const c of ex.criterios) {
         if (!notas[c.id]) continue;
-        await corpo.locator('.saida-rub').nth(si).locator('.lab-carimbos').nth(ci).locator(`label[data-v="${notas[c.id]}"]`).click();
+        await bater(corpo.locator('.saida-rub').nth(si), c.id, notas[c.id]);
       }
     }
     await ultimaAba(p);
     if (certo && ex.final) await corpo.locator('.lab-rubrica .pane-final .lab-tiras label[data-op]').nth(alvo.final).click();
   } else if (ex.tipo === 'revisar') {
     if (certo) for (const fid of alvo.abrir || []) await corpo.locator(`.fonte-aba[data-fonte="${fid}"]`).click();
-    const abrir = async li => { if (!(await li.getAttribute('class')).includes('selecionado')) await li.locator('.trecho-tx').click(); };
+    // a galé vem em folhas de três trechos: vira a folha do trecho antes de tocar nele
+    const abrir = async li => {
+      if (!(await li.isVisible())) { const i = await li.evaluate(el => [...el.parentElement.children].indexOf(el)); await corpo.locator('.gale-folha').nth(Math.floor(i / 3)).click(); }
+      if (!(await li.getAttribute('class')).includes('selecionado')) await li.locator('.trecho-tx').click();
+    };
     for (const t of ex.trechos) {
       const quer = alvo.trechos?.[t.id];
       if (!quer) continue;
@@ -123,6 +132,9 @@ export async function responderLab(p, ex, certo = true, { verificar = IDIOMA ===
       for (const m of ex.marcas) await deixar(li.locator(`label.m-${m}`), quer.marcas.includes(m));
       if (quer.severidade) await li.locator(`.cb-sev label[data-v="${quer.severidade}"]`).click();
     }
+    // sem tudo marcado, o Verificar fica na última folha da galé
+    const folhas = corpo.locator('.gale-folha');
+    if (!certo && await folhas.count()) await folhas.last().click();
     if (certo) {
       // fase 1 conferida: a prova pede as correções dos trechos com problema, na margem de cada um
       await p.locator('.piso-botoes .btn', { hasText: verificar }).click();

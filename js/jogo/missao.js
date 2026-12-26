@@ -6,6 +6,7 @@ import { h, rico, ricoBlocos, fala, anunciar, limpar } from './ui.js';
 import * as E from './estado.js';
 import { abrirFoco } from './foco.js';
 import { montarExercicio, contexto } from './exercicios.js';
+import { enunciadoLab } from './laboratorio.js';
 import { som } from './sons.js';
 import { ev } from './metricas.js';
 import { dominio, liberada } from './progresso.js';
@@ -139,7 +140,8 @@ export function telaMissao(C, raiz, id) {
       ...[1, 2, 3].map(n => { const idc = `cz-${n}`; const r = h('input', { type: 'radio', name: 'certeza', id: idc, value: String(n), class: 'visualmente-oculto', onchange: () => { certeza = n; } }); return h('label', { for: idc, class: `cz cz-${n}` }, r, h('span', {}, t(`certeza${n}`))); })) : null;
     limpar(F.corpo).append(
       transf ? h('p', { class: 'kicker' }, t('casoNovo')) : kicker(),
-      rico(ex.enunciado, 'h1', { tabindex: '-1', class: lab ? 'h1-lab' : null }),
+      ...(lab ? (() => { const e = enunciadoLab(ex.enunciado); return [rico(e.titulo, 'h1', { tabindex: '-1', class: 'h1-lab' }), e.resto ? rico(e.resto, 'p', { class: 'h1-resto' }) : null]; })()
+        : [rico(ex.enunciado, 'h1', { tabindex: '-1' })]),
       transf ? h('p', { class: 'sub' }, t('casoNovoTx')) : null,
       ex.apoio ? rico(ex.apoio, 'p', { class: 'apoio' }) : null,
       lab && ex.tipo === 'rubrica' ? null : (ex.contexto || []).map(contexto),
@@ -176,6 +178,8 @@ export function telaMissao(C, raiz, id) {
     const montarPiso = () => {
       if (resolvido) return;
       const pr = x.principal?.();
+      // a certeza só aparece na folha do Verificar (nas etapas do meio ela só ocuparia espaço)
+      if (certezaEl) certezaEl.hidden = !!pr;
       limpar(F.botoes).append(bDica, pr ? botao(pr.rotulo, `ouro b-lab ${pr.classe || ''}`, pr.acao) : bVer);
     };
     x.aoMudar?.(montarPiso);
@@ -266,12 +270,18 @@ export function telaMissao(C, raiz, id) {
     F.progresso(1, { atual: total, total, fim: true, palavra: mundoFeito ? L(`Mundo ${nn} fechado`, `World ${nn} closed`) : undefined });
     const proxMundo = C.mundos[mundo.numero];
     // a cerimônia no espelho: a prova do mundo voa para a cortiça e leva o carimbo; a luz da aurora acende até a próxima
+    // (com movimento reduzido, a cena já aparece no estado final: selo batido, faíscas paradas, luz acesa até a próxima)
     const cerimonia = mundoFeito ? h('div', { class: 'cerimonia', 'aria-hidden': 'true' },
       h('div', { class: 'cer-cortica' },
         h('span', { class: 'cer-rot' }, L('Espelho da edição', 'Edition board')),
-        h('div', { class: 'cer-prova voa' }, provaEl(mundo, 'concluida', C, { classe: 'prova-grande' })),
+        h('span', { class: 'cer-aurora' }),
+        h('div', { class: 'cer-prova voa' }, provaEl(mundo, 'concluida', C, { classe: 'prova-grande' }),
+          h('span', { class: 'cer-carimbador' }, h('span', { class: 'cc-cabo' }), h('span', { class: 'cc-base' })),
+          h('span', { class: 'cer-selo' }, h('b', {}, 'OK'), h('small', {}, L(`Mundo ${nn}`, `World ${nn}`))),
+          h('span', { class: 'cer-faiscas' }, Array.from({ length: 9 }, (_, k) => h('i', { class: `f${k}` })))),
         proxMundo ? h('span', { class: 'cer-luz' }) : null,
-        proxMundo ? h('div', { class: 'cer-prova prox' }, provaEl(proxMundo, 'disponivel', C, { classe: 'prova-grande' })) : null,
+        proxMundo ? h('div', { class: 'cer-prova prox' }, provaEl(proxMundo, 'disponivel', C, { classe: 'prova-grande' }),
+          h('span', { class: 'cer-prox-tag' }, L(`Acende: ${String(proxMundo.numero).padStart(2, '0')} · ${nomeMundo(proxMundo.numero)}`, `Lit: ${String(proxMundo.numero).padStart(2, '0')} · ${nomeMundo(proxMundo.numero)}`))) : null,
         h('span', { class: 'cer-montante' }, h('img', { class: 'cer-caio', src: 'img/cena-caio-feliz.webp', alt: '', width: 128, height: 214 }))))
       : h('div', { class: 'vitoria meio' }, provaEl(mundo, 'disponivel', C, { conta: `${feitasMundo}/${mundo.missoes.length}`, classe: 'prova-grande' }));
     const txtProva = mundoFeito ? L(`Prova ${nn} carimbada no espelho da edição.`, `Proof ${nn} stamped on the edition board.`)

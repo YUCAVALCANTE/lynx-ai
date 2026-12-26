@@ -21,7 +21,8 @@ export function provaEl(m, estado, C, { conta = null, classe = '' } = {}) {
         h('img', { class: travada ? 'pv-icone prensado' : 'pv-icone', src: `img/mundo-${nn}.svg`, alt: '', width: 64, height: 64 }),
         h('span', { class: `${travada ? 'pv-nome na-cinta' : 'pv-nome'}${nomeMundo(m.numero).length > 7 ? ' longo' : ''}` }, nomeMundo(m.numero)),
         // o estado também é forma (laço e halo, visto em folha, cinta com lacre); o texto do carimbo tem no mínimo 12 px
-        estado === 'disponivel' ? h('span', { class: 'pv-carimbo em-revisao' }, L('Em revisão', 'In review')) : null,
+        // no celular o papel é estreito: o carimbo diz só "Revisão" numa linha e fica inteiro dentro do papel
+        estado === 'disponivel' ? h('span', { class: 'pv-carimbo em-revisao' }, h('span', { class: 'so-pc' }, L('Em revisão', 'In review')), h('span', { class: 'so-cel' }, L('Revisão', 'Review'))) : null,
         estado === 'concluida' ? h('span', { class: 'pv-ok' }, 'OK') : null,
         estado === 'travada' ? h('span', { class: 'pv-carimbo retido' }, L('Retido', 'Held')) : null,
         estado === 'embreve' ? h('span', { class: 'pv-carimbo retido' }, L('Em breve', 'Soon')) : null)));
