@@ -10,9 +10,9 @@ RAIZ = AQUI.parent
 SITE = json.loads((RAIZ / "conteudo" / "site.json").read_text(encoding="utf-8"))
 
 missoes = []
-for n in range(1, 5):
+for nome in ["ato1", "m02_03", "ato2", "ato3", "ato4"]:
     try:
-        mod = __import__(f"ato{n}")
+        mod = __import__(nome)
     except ModuleNotFoundError:
         continue
     missoes += mod.M
