@@ -28,8 +28,8 @@ export function bichoVivo({ quem = 'lynx', classe = '' } = {}) {
       // a pose de cena de cada bicho: a Lynx aponta, o Caio bate, a Marta consulta (pensa)
       el.classList.add(tipo === 'aponta' ? 'aponta' : tipo);
       clearTimeout(tempo);
-      // a alegria fica até a próxima resposta; o "pensando", o erro e o apontar passam sozinhos
-      if (tipo !== 'feliz') tempo = setTimeout(() => el.classList.remove(tipo), tipo === 'aponta' ? 3200 : 2400);
+      // a alegria e o "pensando" (dica e erro) ficam até a próxima reação; só o apontar passa sozinho
+      if (tipo === 'aponta') tempo = setTimeout(() => el.classList.remove(tipo), 3200);
     },
   };
 }

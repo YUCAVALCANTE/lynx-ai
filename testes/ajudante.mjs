@@ -48,6 +48,8 @@ export async function jogarMissao(p, base, id, { aoExercicio } = {}) {
   // começa do início da missão (sem retomar de onde parou) e recarrega a página
   await p.evaluate(m => { try { const e = JSON.parse(localStorage.getItem('lynx-ai:v1')); if (e?.missoes?.[m]) { e.missoes[m].passo = 0; localStorage.setItem('lynx-ai:v1', JSON.stringify(e)); } } catch { /* nada */ } }, id).catch(() => {});
   await p.goto(`${base}?m=${id}#/missao/${id}`);
+  // a abertura tem duas folhas: o caso e a ideia
+  await botao(p, 'Ler a ideia').click();
   await botao(p, 'Começar a missão').click();
   for (const [k, ex] of [...mi.etapas, mi.transf].entries()) {
     await p.locator('.foco-corpo h1').waitFor();
@@ -69,61 +71,81 @@ async function deixar(loc, quero) {
   if ((await inp.isChecked()) !== quero) await loc.click();
 }
 
-// Laboratório pela interface: com certo = true usa a solução do conteúdo; com certo = false, o estado inicial (que não passa)
+// as abas da bancada (uma etapa por folha) e o botão principal do piso
+const aba = (p, i) => p.locator('.foco-corpo .lab-aba').nth(i);
+async function irAba(p, i) { const b = aba(p, i); if ((await b.getAttribute('aria-current')) !== 'step') await b.click(); }
+async function ultimaAba(p) { const n = await p.locator('.foco-corpo .lab-aba').count(); if (n) await irAba(p, n - 1); }
+
+// Laboratório pela interface: com certo = true usa a solução do conteúdo; com certo = false, o estado inicial (que não passa).
+// No fim, a bancada fica na última etapa, com o Verificar (ou o Registrar, no projeto) no piso.
 export async function responderLab(p, ex, certo = true, { verificar = IDIOMA === 'en' ? 'Check' : 'Verificar' } = {}) {
   const corpo = p.locator('.foco-corpo');
-  const alvo = certo ? ex.solucao : ex.inicial;
+  const alvo = (certo ? ex.solucao : ex.inicial) || {};
   if (ex.tipo === 'pedido' || ex.tipo === 'incidente') {
-    const lista = certo ? (ex.tipo === 'pedido' ? alvo.pecas : alvo) : (alvo || []);
+    const lista = certo ? (ex.tipo === 'pedido' ? alvo.pecas : alvo) : (ex.inicial || []);
     const attr = ex.tipo === 'pedido' ? 'data-peca' : 'data-controle';
     const itens = ex.tipo === 'pedido' ? ex.pecas : ex.controles;
+    await irAba(p, 0);
+    // peça na gaveta ou no componedor, cartaz na pilha ou no quadro: tocar leva de um lugar para o outro
     for (const it of itens) await deixar(corpo.locator(`label[${attr}="${it.id}"]`), lista.includes(it.id));
     if (lista.length) {
-      await corpo.locator('.lab-rodar').click();
-      if (ex.tipo === 'pedido' && ex.avaliar && certo) {
-        for (const [cid, v] of Object.entries(alvo.avaliacao)) {
-          const k = ex.rubrica.findIndex(c => c.id === cid);
-          await corpo.locator('.rubrica-aval .lab-carimbos').nth(k).locator(`label[data-v="${v ? 'sim' : 'nao'}"]`).click();
+      await p.locator('.piso-botoes .lab-rodar').click();
+      if (ex.tipo === 'pedido' && ex.avaliar) {
+        await p.locator('.piso-botoes .lab-seguir').click();
+        if (certo) {
+          for (const [cid, v] of Object.entries(alvo.avaliacao)) {
+            const k = ex.rubrica.findIndex(c => c.id === cid);
+            await corpo.locator('.rubrica-aval .lab-carimbos').nth(k).locator(`label[data-v="${v ? 'sim' : 'nao'}"]`).click();
+          }
         }
       }
     }
   } else if (ex.tipo === 'rubrica') {
     for (const [si, s] of ex.saidas.entries()) {
       const notas = alvo.notas?.[s.id] || {};
+      if (!Object.keys(notas).length) continue;
+      await irAba(p, si);
       for (const [ci, c] of ex.criterios.entries()) {
         if (!notas[c.id]) continue;
         await corpo.locator('.saida-rub').nth(si).locator('.lab-carimbos').nth(ci).locator(`label[data-v="${notas[c.id]}"]`).click();
       }
     }
-    if (certo && ex.final) await corpo.locator('.lab-rubrica > .lab-tiras label[data-op]').nth(alvo.final).click();
+    await ultimaAba(p);
+    if (certo && ex.final) await corpo.locator('.lab-rubrica .pane-final .lab-tiras label[data-op]').nth(alvo.final).click();
   } else if (ex.tipo === 'revisar') {
-    if (certo) for (const fid of alvo.abrir || []) await corpo.locator('.fonte').nth(ex.fontes.findIndex(f => f.id === fid)).locator('button').click();
+    if (certo) for (const fid of alvo.abrir || []) await corpo.locator(`.fonte-aba[data-fonte="${fid}"]`).click();
+    const abrir = async li => { if (!(await li.getAttribute('class')).includes('selecionado')) await li.locator('.trecho-tx').click(); };
     for (const t of ex.trechos) {
       const quer = alvo.trechos?.[t.id];
       if (!quer) continue;
       const li = corpo.locator(`li[data-trecho="${t.id}"]`);
+      await abrir(li);
       for (const m of ex.marcas) await deixar(li.locator(`label.m-${m}`), quer.marcas.includes(m));
       if (quer.severidade) await li.locator(`.cb-sev label[data-v="${quer.severidade}"]`).click();
     }
     if (certo) {
-      // fase 1 conferida: a prova pede as correções dos trechos com problema
+      // fase 1 conferida: a prova pede as correções dos trechos com problema, na margem de cada um
       await p.locator('.piso-botoes .btn', { hasText: verificar }).click();
       await p.locator('.retorno.fase2').waitFor({ timeout: 3000 });
       for (const t of ex.trechos) {
         const quer = alvo.trechos?.[t.id];
         if (quer?.correcao == null) continue;
-        await corpo.locator(`li[data-trecho="${t.id}"] .corr label[data-op="${quer.correcao}"]`).click();
+        const li = corpo.locator(`li[data-trecho="${t.id}"]`);
+        await abrir(li);
+        await li.locator(`.corr label[data-op="${quer.correcao}"]`).click();
       }
     }
   } else if (ex.tipo === 'contrafactual') {
     for (const [i, par] of ex.pares.entries()) {
       const quer = alvo.pares?.[par.id];
       if (!quer) continue;
+      await irAba(p, i);
       const art = corpo.locator(`article[data-par="${par.id}"]`);
-      await art.locator(`label[data-v="${quer.desigual ? 'sim' : 'nao'}"]`).first().click();
-      if (quer.desigual && quer.lado) await art.locator(`label[data-v="${quer.lado}"]`).click();
+      await art.locator('.veredito').locator(`label[data-v="${quer.desigual ? 'sim' : 'nao'}"]`).click();
+      if (quer.desigual && quer.lado) await art.locator('.cb-lado').locator(`label[data-v="${quer.lado}"]`).click();
     }
-    if (certo && alvo.decisao != null) await corpo.locator('.lab-contra > .lab-tiras label[data-op]').nth(alvo.decisao).click();
+    await ultimaAba(p);
+    if (certo && alvo.decisao != null) await corpo.locator('.lab-contra .pane-final .lab-tiras label[data-op]').nth(alvo.decisao).click();
   }
 }
 
@@ -133,6 +155,7 @@ export async function jogarProjeto(p, base, { certo = true, lang = 'pt', texto }
   const P = C.projeto;
   const R = lang === 'en' ? { comecar: 'Start the project', testar: 'Test the workflow', verificar: 'Record the proof' } : { comecar: 'Começar o projeto', testar: 'Testar o fluxo', verificar: 'Registrar a prova' };
   await p.goto(`${base}?p=${Date.now()}#/projeto`);
+  await p.locator('.piso-botoes .b-folha').click();
   await botao(p, R.comecar).click();
   for (const d of P.decisoes) {
     if (d.antes) { await p.locator('.foco-corpo h1').waitFor(); await botao(p, R.testar).click(); }

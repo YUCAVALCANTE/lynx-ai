@@ -74,9 +74,10 @@ for (const [rot, disp] of telas) {
     if (mov === 'reduce') {
       // o projeto inteiro: escolha, aviso, laboratórios, reviravolta, revista, limitação com texto e parecer
       const P = C.projeto;
+      await p.locator('.piso-botoes .b-folha').click(); await auditar(p, n('projeto final: abertura, folha 2'));
       await botao(p, B.comecar).click();
       for (const [k, d] of P.decisoes.entries()) {
-        if (d.antes) { await p.locator('.foco-corpo h1').waitFor(); await auditar(p, n('projeto: reviravolta')); await botao(p, B.testar).click(); }
+        if (d.antes) { await p.locator('.foco-corpo h1').waitFor(); await auditar(p, n('projeto: reviravolta')); await p.locator('.b-uv').click(); await auditar(p, n('projeto: reviravolta com a luz UV')); await botao(p, B.testar).click(); }
         await p.locator('.foco-corpo h1').waitFor();
         if (k === 0) { await p.locator('.piso-botoes .b-registrar').click(); await auditar(p, n('projeto: decisão (aviso)')); }
         if (d.lab) { await auditar(p, n(`projeto: laboratório (${d.lab.tipo})`)); await responderLab(p, d.lab, true, { verificar: B.registrarLab }); }
@@ -103,10 +104,11 @@ for (const [rot, disp] of telas) {
         await p.goto(BASE + cam); await p.locator('h1').first().waitFor(); await auditar(p, n(nome));
       }
       await ir(`#/missao/${C.ordem[0]}`); await auditar(p, n('abertura da missão'));
+      await p.locator('.piso-botoes .btn').last().click(); await auditar(p, n('abertura da missão, folha 2 (a ideia)'));
       for (const a of alvos) {
         const mi = C.missoes[a.id];
         await ir(`#/missao/${a.id}`);
-        await p.locator('.piso-botoes .btn').last().click();
+        await p.locator('.piso-botoes .btn').last().click(); await p.locator('.piso-botoes .btn').last().click();
         for (let k = 0; k < a.k; k++) { await responder(p, mi.etapas[k]); await botao(p, B.verificar).click(); await p.locator('.retorno.ok').waitFor({ timeout: 4000 }).catch(() => { throw new Error(`${a.id} etapa ${k + 1}`); }); await botao(p, B.seguir).click(); }
         await auditar(p, n(`pergunta (${a.tipo})`));
         // o "aviso": no laboratório, o estado inicial do conteúdo (que não passa); nas outras, verificar sem responder
@@ -117,7 +119,7 @@ for (const [rot, disp] of telas) {
         await auditar(p, n(`acerto (${a.tipo})`));
       }
       // erro, regra para o diário e fim
-      await ir(`#/missao/${C.ordem[0]}`); await p.locator('.piso-botoes .btn').last().click();
+      await ir(`#/missao/${C.ordem[0]}`); await p.locator('.piso-botoes .btn').last().click(); await p.locator('.piso-botoes .btn').last().click();
       await responder(p, C.missoes[C.ordem[0]].etapas[0], false); await botao(p, B.verificar).click(); await auditar(p, n('erro'));
     }
     await ctx.close();

@@ -1,7 +1,8 @@
 // Lynx.ai: tela focada das missões, da revisão e do teste "Já sei um pouco" (o mesmo jeito do Coral.py e do Silk.web):
 // topo com "‹ Code Fauna", a marca, a barra de progresso e o ✕; conteúdo no centro; botões fixos no piso azul, embaixo.
 import { L } from './i18n.js';
-import { h, limpar } from './ui.js';
+import { h, limpar, rico } from './ui.js';
+import { bichoVivo } from './mascote.js';
 
 export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
   document.body.classList.add('em-foco');
@@ -13,7 +14,8 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
   const corpo = h('div', { class: 'foco-corpo' });
   const lado = h('aside', { class: 'foco-lado', 'aria-label': L('A Lynx e as palavras do caso', 'Lynx and the words in this case') });
   const botoes = h('div', { class: 'piso-botoes' });
-  const piso = h('div', { class: 'piso-dentro' }, botoes);
+  const pisoMascote = h('div', { class: 'piso-mascote' });
+  const piso = h('div', { class: 'piso-dentro' }, pisoMascote, botoes);
   // sair no meio da missão pede confirmação num diálogo próprio (nada de window.confirm); o progresso fica salvo
   const sair = h('button', { type: 'button', class: 'btn couro' }, '');
   const ficar = h('button', { type: 'button', class: 'btn ouro' }, L('Continuar na missão', 'Keep going'));
@@ -44,8 +46,46 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
       x),
     h('div', { class: 'palco' }, h('div', { class: 'prova-pagina' }, h('span', { class: 'corte ce', 'aria-hidden': 'true' }), h('span', { class: 'corte cd', 'aria-hidden': 'true' }), corpo, h('p', { class: 'prova-pe', 'aria-hidden': 'true' }, L('Prova · Redação Boreal', 'Proof · Boreal Newsroom'))), lado),
     h('div', { class: 'piso' }, piso), dialogo));
+  // a mascote: grande na coluna do lado (computador), em pé sobre uma pilha de provas, acima dos botões; no celular,
+  // pequena no piso, ao lado do botão principal, com um balão que fala o tempo de ler e recolhe (tocar mostra de novo).
+  // As duas reagem juntas. com: um segundo bicho ao lado (no projeto, a Lynx junto da Dra. Marta).
+  function mascote({ quem = 'lynx', com = null } = {}) {
+    const grandes = [bichoVivo({ quem, classe: 'no-palco' })];
+    const minis = [bichoVivo({ quem, classe: 'no-piso' })];
+    if (com) { grandes.push(bichoVivo({ quem: com, classe: 'no-palco segundo' })); minis.push(bichoVivo({ quem: com, classe: 'no-piso segundo' })); }
+    const balao = h('div', { class: 'balao', role: 'status' });
+    const balaoCel = h('div', { class: 'balao balao-piso', role: 'status' });
+    const base = h('div', { class: `lado-base${com ? ' em-dupla' : ''}` }, balao, h('div', { class: 'lado-bichos' }, grandes.map(b => b.el)), h('span', { class: 'pilha-provas', 'aria-hidden': 'true' }));
+    lado.append(base);
+    limpar(pisoMascote).append(balaoCel, h('button', { type: 'button', class: `piso-bichos${com ? ' em-dupla' : ''}`, 'aria-label': L('Ouvir a Lynx de novo', 'Hear Lynx again'), onclick: () => mostrar() }, minis.map(b => b.el)));
+    piso.classList.add('com-mascote');
+    let tempo = null;
+    const celular = matchMedia('(max-width: 1020px)');
+    function mostrar() {
+      balaoCel.classList.remove('recolhido');
+      clearTimeout(tempo);
+      if (!balaoCel.textContent.trim()) { balaoCel.classList.add('recolhido'); return; }
+      tempo = setTimeout(() => balaoCel.classList.add('recolhido'), Math.min(8000, Math.max(3500, 1000 + balaoCel.textContent.length * 40)));
+    }
+    balaoCel.addEventListener('click', () => balaoCel.classList.add('recolhido'));
+    const conteudo = x => (x instanceof Node ? x : typeof x === 'string' ? h('p', {}, x) : rico(x));
+    return {
+      base, balao,
+      reagir(tipo) { grandes[0].reagir(tipo); minis[0].reagir(tipo); },
+      reagirCom(tipo) { grandes[1]?.reagir(tipo); minis[1]?.reagir(tipo); },
+      dizer(...k) {
+        base.classList.remove('sem-fala');
+        const nos = k.map(conteudo);
+        limpar(balao).append(nos);
+        limpar(balaoCel).append(nos.map(n => n.cloneNode(true)));
+        if (celular.matches) mostrar(); else balaoCel.classList.add('recolhido');
+      },
+      calar() { limpar(balao); limpar(balaoCel); base.classList.add('sem-fala'); balaoCel.classList.add('recolhido'); },
+      mostrar,
+    };
+  }
   return {
-    corpo, lado, botoes, piso,
+    corpo, lado, botoes, piso, mascote,
     // a missão liga a confirmação de saída depois da abertura (na tela de abertura e no fim, sair é livre)
     pedirConfirmacao(sim) { document.body.classList.toggle('pede-confirmacao', !!sim); },
     progresso(frac, passos) {
@@ -56,8 +96,9 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
         const { atual, total, fim } = passos;
         caixa.classList.add('por-passos');
         caixa.classList.toggle('concluida', !!fim);
-        const palavra = fim ? L('Missão concluída', 'Mission complete') : L('Passo', 'Step');
-        rotulo.replaceChildren(h('span', { class: 'fb-palavra' }, `${palavra}${fim ? ' · ' : ' '}`), `${fim ? '✓\u00a0' : ''}${atual}/${total}`);
+        const palavra = passos.palavra || (fim ? L('Missão concluída', 'Mission complete') : L('Passo', 'Step'));
+        if (passos.rotulo) rotulo.replaceChildren(passos.rotulo);
+        else rotulo.replaceChildren(h('span', { class: 'fb-palavra' }, `${palavra}${fim ? ' · ' : ' '}`), `${fim ? '✓\u00a0' : ''}${atual}/${total}`);
         caixa.setAttribute('aria-valuetext', fim ? `${palavra}, ${total}/${total}` : `${palavra} ${atual} ${L('de', 'of')} ${total}`);
         trilho.replaceChildren(...Array.from({ length: total }, (_, k) => h('span', { class: `fb-passo${fim || k + 1 < atual ? ' feito' : k + 1 === atual ? ' atual' : ''}` }, String(k + 1))));
         return;

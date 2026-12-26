@@ -63,7 +63,7 @@ pagina = f'''<!doctype html>
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 <link rel="preload" href="fontes/newsreader-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fontes/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/leitura-boreal-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/jogo.css?v=1">
 <link rel="modulepreload" href="js/jogo/app.js">
 <script src="/code-fauna/js/medicao.js" defer></script>

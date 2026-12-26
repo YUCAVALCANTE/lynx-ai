@@ -100,3 +100,8 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Leitura Boreal (fontes/leitura-boreal-latin-*-normal.woff2) é uma Versão Modificada da Atkinson Hyperlegible
+(Braille Institute of America), distribuída sob a mesma SIL Open Font License 1.1 acima. Única mudança: o zero
+perdeu a barra diagonal (o miolo cortado pela barra virou um oval só), para o texto corrido não ler como código.
+Como a licença reserva o nome original para a fonte sem modificação, a versão modificada leva outro nome.

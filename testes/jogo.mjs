@@ -43,6 +43,8 @@ ok(await p.locator('.piso-botoes').count() === 0, 'o projeto fechado não abre a
 // primeira missão: errar, pedir dica, depois acertar
 const m1 = C.missoes[C.ordem[0]];
 await p.goto(`${BASE}#/missao/${C.ordem[0]}`);
+ok(await p.locator('.piso-mascote .bicho-lynx').count() === 1 && await p.locator('.lado-base .bicho-lynx').count() === 1, 'a Lynx na coluna do lado e no piso (celular)');
+await botao(p, 'Ler a ideia').click();
 await botao(p, 'Começar a missão').click();
 ok(await p.locator('.foco .voltar-cf').count() === 1, '"‹ Code Fauna" também na tela da missão');
 await botao(p, 'Verificar').click();
@@ -50,10 +52,10 @@ ok(await p.locator('.retorno.aviso').count() === 1, 'verificar sem escolher avis
 await responder(p, m1.etapas[0], false);
 await botao(p, 'Verificar').click();
 ok(await p.locator('.retorno.nao').count() === 1, 'resposta errada mostra o retorno de erro');
-ok((await p.locator('.balao').textContent()).length > 10, 'a Lynx dá a primeira dica sozinha depois do erro');
+ok((await p.locator('.lado-base .balao').textContent()).length > 10, 'a Lynx dá a primeira dica sozinha depois do erro');
 await p.locator('.piso-botoes .btn').first().click();
 await p.locator('.piso-botoes .btn').first().click();
-ok(await p.locator('.balao .balao-tit').count() === 1, 'a última dica mostra o raciocínio');
+ok(await p.locator('.lado-base .balao .balao-tit').count() === 1, 'a última dica mostra o raciocínio');
 await p.locator('.foco-fechar').click();
 ok(await p.locator('dialog.sair-dialogo[open]').count() === 1, 'o ✕ no meio da missão pede confirmação');
 await p.locator('dialog.sair-dialogo button', { hasText: 'Continuar na missão' }).click();
@@ -63,7 +65,9 @@ ok(await p.locator('dialog.sair-dialogo[open]').count() === 0 && /#\/missao\//.t
 const tipos = new Set();
 for (const id of C.ordem) {
   await jogarMissao(p, BASE, id, { aoExercicio: ex => tipos.add(ex.tipo) });
-  ok(await p.locator('.fim h1').textContent() === 'Missão concluída', `${id} concluída`);
+  const fimH1 = await p.locator('.fim h1').textContent();
+  const fechou = C.mundos.find(w => w.missoes.includes(id)).missoes.at(-1) === id;
+  ok(fechou ? /^Mundo \d{2} fechado$/.test(fimH1) && await p.locator('.cerimonia .cer-prova').count() >= 1 : fimH1 === 'Missão concluída', `${id} concluída (${fimH1})`);
 }
 ok(LAB.every(t => tipos.has(t)), `os cinco laboratórios jogados (${[...tipos].join(', ')})`);
 const st = await p.evaluate(c => JSON.parse(localStorage.getItem(c)), CHAVE);
@@ -108,8 +112,12 @@ ok(await p.locator('.parecer > li.critica').count() >= 1, 'o parecer marca a esc
 ok(await p.locator('.piso-botoes a[href="#/certificado"]').count() === 0, 'reprovado: sem botão de certificado');
 // a reviravolta aparece depois da decisão 5, com o anexo
 await p.goto(`${BASE}?r=1#/projeto`);
+ok(await p.locator('.lado-base .bicho-marta').count() === 1 && await p.locator('.lado-base .bicho-lynx').count() === 1, 'no projeto, a Marta e a Lynx juntas');
+ok(await p.locator('.mesa-docs .doc').count() === C.projeto.materiais.length, 'os documentos na mesa, um papel para cada');
+await p.locator('.piso-botoes .b-folha').click();
 await botao(p, 'Começar o projeto').click();
 ok((await p.locator('.foco-corpo .kicker').textContent()).includes('decisão 1/9'), 'nove decisões numeradas');
+ok((await p.locator('.foco-barra .fb-rot').textContent()).includes('decisão 1/9'), 'a régua do projeto diz "decisão 1/9"');
 await botao(p, 'Registrar a decisão').click();
 ok(await p.locator('.retorno.aviso').count() === 1, 'registrar sem escolher avisa');
 await jogarProjeto(p, BASE, { certo: true });
@@ -137,6 +145,7 @@ ok(await p.evaluate(() => localStorage.getItem('code-fauna-idioma')) === 'en' &&
 ok(!/Missão|missões|Começar/.test(await p.locator('main, #app').first().textContent()), 'capa em inglês sem português');
 await p.evaluate(([c, m]) => { const e = JSON.parse(localStorage.getItem(c)); e.missoes[m].passo = 0; localStorage.setItem(c, JSON.stringify(e)); }, [CHAVE, C.ordem[0]]);
 await p.goto(`${BASE}?en=1#/missao/${C.ordem[0]}`);
+await botao(p, 'Read the idea').click();
 await botao(p, 'Start the mission').click();
 { const e = C.missoes[C.ordem[0]].etapas[0].enunciado; const h1 = (await p.locator('.foco-corpo h1').textContent()).trim(); ok(h1.slice(0, 20) === e.en.replace(/[*`=]/g, '').slice(0, 20) && h1 !== e.pt, 'missão em inglês'); }
 await p.locator('.foco-fechar').click().catch(() => {});

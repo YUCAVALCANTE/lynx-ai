@@ -12,7 +12,7 @@ import { telaProjeto } from './projeto.js';
 import { telaCertificado } from './certificado.js';
 import { calcularConquistas, selo } from './conquistas.js';
 import { fecharFoco } from './foco.js';
-import { provaEl } from './provas.js';
+import { provaEl, tirarCarimbo } from './provas.js';
 import { situacao, mundoLiberado, feitasNoMundo, proximaMissao, totalFeitas, dominio } from './progresso.js';
 import { iniciarMetricas } from './metricas.js';
 import { iniciarConta, botaoConta } from './conta.js';
@@ -96,21 +96,24 @@ function telaInicio() {
     : proxDef ? L(`Você parou em “${tx(proxDef.titulo)}”. A prova está na mesa.`, `You stopped at “${tx(proxDef.titulo)}”. The proof is on the desk.`)
       : C.projeto && !E.estado().missoes[C.projeto.id]?.concluida ? L('As 12 provas estão carimbadas. Falta o projeto final: o fluxo que se defende.', 'All 12 proofs are stamped. The final project is left: the workflow that defends itself.')
         : L('Tudo passou pela prova, até o projeto final. O certificado está na gaveta.', 'Everything passed the proof, even the final project. The certificate is in the drawer.');
-  const capa = h('section', { class: 'capa', 'aria-labelledby': 'titulo' },
+  const capa = h('section', { class: 'capa', 'aria-labelledby': 'titulo' }, h('div', { class: 'friso', 'aria-hidden': 'true' }),
     h('div', { class: 'capa-tx' },
       h('p', { class: 'kicker' }, L('Uso crítico de IA no trabalho', 'Critical use of AI at work')),
       h('h1', { id: 'titulo', tabindex: '-1' }, 'Lynx', h('i', {}, '.ai')),
       h('p', { class: 'slogan' }, L('Pense com a IA. Decida por você.', 'Think with AI. Decide for yourself.')),
-      h('p', { class: 'lead' }, t('lead')),
+      h('p', { class: 'lead' }, h('span', { class: 'lead-longo' }, t('lead')), h('span', { class: 'lead-curto' }, t('leadCurto'))),
       proxDef && !novo ? h('p', { class: 'proxima-missao' }, h('span', {}, t('proximaMissao')), ' ', tx(proxDef.titulo)) : null,
       h('div', { class: 'capa-acoes' },
         proxDef ? h('a', { class: 'btn ouro grande', href: `#/missao/${prox}` }, novo ? t('comecar') : t('continuar'))
           : C.projeto && !E.estado().missoes[C.projeto.id]?.concluida ? h('a', { class: 'btn ouro grande', href: '#/projeto' }, t('projeto'))
           : h('button', { type: 'button', class: 'btn ouro grande', onclick: () => { const m = document.getElementById('mapa-t'); m?.scrollIntoView({ behavior: 'smooth' }); m?.focus({ preventScroll: true }); } }, L('Ver o espelho', 'See the board')),
         h('a', { class: 'btn segundo', href: '#/diagnostico' }, t('jaSei')))),
+    // a Lynx sentada na borda da mesa, diante da janela da redação com a aurora (o mesmo desenho do espelho)
     h('div', { class: 'capa-lynx' },
       h('div', { class: 'balao balao-capa' }, h('p', {}, falaCapa)),
-      lynx.el));
+      h('div', { class: 'capa-janela', 'aria-hidden': 'true' }),
+      lynx.el,
+      h('div', { class: 'capa-mesa', 'aria-hidden': 'true' })));
   setTimeout(() => lynx.reagir(novo ? 'aponta' : 'feliz'), 700);
 
   const meta = st.meta?.porSemana || 0;
@@ -145,9 +148,16 @@ function telaInicio() {
 // ---------- o espelho da edição: as 12 provas presas no quadro, ligadas pela luz da aurora ----------
 // Posições em % da cena (as mesmas de fichas.json da arte): x, y = canto de cima à esquerda; computador 1600 × 900,
 // celular 900 × 2040. O caminho de luz usa os pontos do desenho (cena.py): sai da janela e para na prova da vez.
+// A cena vem sem texto e sem bichos (cena-fundo(-cel)-limpa): o título do quadro, os atos e os números da margem são
+// HTML (nos dois idiomas), e a Marta e o Caio ficam por cima, para reagir quando uma prova ganha o carimbo.
 const CENA = {
   pc: { W: 1600, H: 900, w: 6.75, h: 15.78, xs: [41, 48.62, 56.25, 74.5, 82.12, 89.75], ys: [16.89, 48.44] },
   cel: { W: 900, H: 2040, w: 21.11, h: 10.1, xs: [22.22, 46.67, 71.11], ys: [29.22, 43.63, 58.04, 72.45] },
+};
+// as camadas dos bichos (recorte em % da cena, gerado por jogo_r3.py da arte)
+const BICHOS_CENA = {
+  pc: { caio: [67.438, 36.167, 8], marta: [11.188, 65.111, 22.375] },
+  cel: { caio: [70.778, 5.686, 18.444], marta: [19.833, 86.127, 39.778] },
 };
 function posicao(i) {
   const pc = CENA.pc, cel = CENA.cel;
@@ -186,18 +196,27 @@ function luz(tipo, ate) {
   return s('svg', { class: `luz luz-${tipo}`, viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' },
     s('path', { class: 'luz-halo', d }), s('path', { class: 'luz-fita', d }), s('path', { class: 'luz-brilho', d }));
 }
+// um elemento posicionado em % da cena (computador e celular)
+function naCena(el, { x, y, w, xc, yc, wc }) {
+  const v = { '--x': x, '--y': y, '--w': w, '--xc': xc, '--yc': yc, '--wc': wc };
+  for (const [k, val] of Object.entries(v)) if (val != null) el.style.setProperty(k, `${val}%`);
+  return el;
+}
+
+// a prova recém-carimbada (o fim da missão deixa o número aqui): o espelho faz a cerimônia uma vez
 
 function espelho() {
   // a prova da vez: a primeira aberta e não concluída (a luz acende até ela)
   let daVez = -1;
+  const recem = tirarCarimbo();
   const itens = C.mundos.map((m, i) => {
     const lib = mundoLiberado(C, m);
     const f = feitasNoMundo(m), n = m.missoes.length;
     const estado = m.emBreve ? 'embreve' : !lib ? 'travada' : f === n ? 'concluida' : 'disponivel';
     if (estado === 'disponivel' && daVez < 0) daVez = i;
-    const li = h('li', { class: `prova-pos estado-${estado}`, 'data-mundo': m.numero });
+    const li = h('li', { class: `prova-pos estado-${estado}${recem === m.numero ? ' recem' : ''}`, 'data-mundo': m.numero });
     const p = posicao(i);
-    for (const [k, v] of Object.entries({ '--x': `${p.x}%`, '--y': `${p.y}%`, '--xc': `${p.xc}%`, '--yc': `${p.yc}%` })) li.style.setProperty(k, v);
+    naCena(li, { x: p.x, y: p.y, xc: p.xc, yc: p.yc });
     const sit = estado === 'embreve' ? L(`${t('emBreve')}: ainda sendo escrito.`, `${t('emBreve')}: still being written.`) : estado === 'travada' ? t('travado', { n: nn(m.numero - 1) })
       : estado === 'concluida' ? L(`Concluído: ${t('missoesDe', { a: f, b: n })}.`, `Done: ${t('missoesDe', { a: f, b: n })}.`) : L(`Em revisão: ${t('missoesDe', { a: f, b: n })}.`, `In review: ${t('missoesDe', { a: f, b: n })}.`);
     const ato = i % 3 === 0 ? `${t('ato', { n: m.ato })}, ${tx(C.atos[m.ato - 1].nome)}. ` : '';
@@ -209,28 +228,58 @@ function espelho() {
   const feitosTodos = C.mundos.every(m => m.emBreve || feitasNoMundo(m) === m.missoes.length);
   const ate = daVez >= 0 ? daVez + 1 : feitosTodos ? C.mundos.filter(m => !m.emBreve).length : 0;
   const escritos = C.mundos.filter(m => !m.emBreve).length;
-  // a Lynx da cena: aponta a prova da vez (ao lado dela no computador; na margem do revisor, na fileira dela, no celular);
-  // com tudo feito, volta feliz para a prateleira do revisor, onde a arte original a punha
-  const lynx = h('img', { class: `lynx-cena${daVez < 0 ? ' na-prateleira' : ''}`, src: daVez < 0 ? 'img/lynx-feliz.webp' : 'img/lynx-aponta.webp', alt: '', width: 420, height: 500, 'aria-hidden': 'true' });
-  if (daVez >= 0) {
-    const p = posicao(daVez), pc = CENA.pc, cel = CENA.cel;
-    // em geral ela senta à esquerda da prova da vez, virada para ela, sobre a prova anterior (já carimbada); na 04 isso é
-    // a prateleira do revisor. Na 01 e na 07 não há nada à esquerda, e na 10 o Caio ocupa o montante: lá ela vai à direita
-    const esquerda = ![0, 6, 9].includes(daVez);
-    lynx.classList.toggle('vira', esquerda);
-    const lx = esquerda ? p.x - 7.875 + 1 : p.x + pc.w - 1;
-    for (const [k, v] of Object.entries({ '--lx': `${lx}%`, '--ly': `${p.y + pc.h + 1.2}%`, '--lyc': `${p.yc + cel.h}%` })) lynx.style.setProperty(k, v);
+
+  // rótulos impressos no quadro (folha prata e lilás), em HTML para trocar de idioma
+  const blocos = [[656, 108], [1192, 108], [656, 392], [1192, 392]];
+  const rotulos = h('div', { class: 'mapa-rotulos', 'aria-hidden': 'true' },
+    naCena(h('span', { class: 'mr-tit' }, L('Espelho da edição · Nº 12', 'Edition board · No. 12')), { x: 41.25, y: 6.6, xc: 5.78, yc: 24.6 }),
+    naCena(h('span', { class: 'mr-fech' }, h('span', { class: 'so-pc' }, L('Redação Boreal · ', 'Boreal Newsroom · ')), L('Fechamento 04:12', 'Closing 04:12')), { x: 59, y: 6.75, xc: 52, yc: 24.7 }),
+    C.atos.map((a, k) => naCena(h('span', { class: 'mr-ato' }, h('small', {}, `${L('Ato', 'Act')} ${ROMANO[k]}`), ' ', tx(a.nome)), { x: blocos[k][0] / 16, y: (blocos[k][1] - 23) / 9, xc: 62 / 9, yc: (550 + 294 * k - 26) / 20.4 })));
+
+  // a Lynx da cena. Computador: sempre no suporte do montante central (a prateleira do revisor, como na arte),
+  // virada para o lado da prova da vez; nunca sobre outra prova. Celular: na margem do revisor, sobre uma
+  // prateleira, na fileira da prova da vez (e o número do ato dessa fileira sai). Com tudo feito, feliz.
+  const fileira = daVez >= 0 ? Math.floor(daVez / 3) : 0;
+  const lynx = h('img', { class: `lynx-cena${daVez < 0 ? ' feliz' : ''}`, src: daVez < 0 ? 'img/lynx-feliz.webp' : 'img/lynx-aponta.webp', alt: '', width: 420, height: 500, 'aria-hidden': 'true' });
+  // a lynx-aponta aponta para a esquerda: do lado direito do quadro ela vira
+  lynx.classList.toggle('vira', daVez < 0 || daVez % 6 >= 3);
+  lynx.style.setProperty('--lyc', `${(770 + 294 * fileira) / 20.4}%`);
+  const prateleira = h('span', { class: 'prateleira-cel', 'aria-hidden': 'true' });
+  prateleira.style.setProperty('--lyc', `${(770 + 294 * fileira) / 20.4}%`);
+  const numeros = h('div', { class: 'mapa-numeros', 'aria-hidden': 'true' }, ROMANO.map((r, k) => k === fileira ? null : naCena(h('span', {}, r), { xc: 12.44, yc: (520 + 294 * k + 209 - 52) / 20.4 })));
+
+  // a Marta e o Caio da cena: com uma prova recém-carimbada, a Marta fica feliz e o Caio comemora no montante
+  const bicho = (quem, pose, tipo) => {
+    const [x, y, w] = BICHOS_CENA[tipo][quem];
+    const el = h('img', { class: `bicho-cena bc-${quem} so-${tipo}`, src: `img/cena${tipo === 'cel' ? '-cel' : ''}-${quem}-${pose}.webp`, alt: '', 'aria-hidden': 'true' });
+    el.style.setProperty('--bx', `${x}%`); el.style.setProperty('--by', `${y}%`); el.style.setProperty('--bw', `${w}%`);
+    return el;
+  };
+  const bichos = ['pc', 'cel'].flatMap(tipo => [bicho('marta', 'pensa', tipo), bicho('caio', 'bate', tipo)]);
+  if (recem) {
+    const trocar = (fel) => bichos.forEach(b => { const quem = b.classList.contains('bc-marta') ? 'marta' : 'caio'; const tipo = b.classList.contains('so-cel') ? 'cel' : 'pc';
+      b.src = `img/cena${tipo === 'cel' ? '-cel' : ''}-${quem}-${fel ? 'feliz' : quem === 'marta' ? 'pensa' : 'bate'}.webp`; b.classList.toggle('comemora', fel); });
+    trocar(true);
+    setTimeout(() => { if (bichos[0].isConnected) trocar(false); }, 5200);
   }
+
+  const proxM = daVez >= 0 ? C.mundos[daVez] : null;
+  const prox = proximaMissao(C);
+  const cta = proxM && prox ? h('a', { class: 'btn ouro continuar-prova', href: `#/missao/${prox}` },
+    L(`Continuar a prova ${nn(proxM.numero)}`, `Continue proof ${nn(proxM.numero)}`), h('small', {}, ` · ${nomeMundo(proxM.numero)} · ${feitasNoMundo(proxM)}/${proxM.missoes.length}`))
+    : C.projeto && feitosTodos && !E.estado().missoes[C.projeto.id]?.concluida ? h('a', { class: 'btn ouro continuar-prova', href: '#/projeto' }, t('projeto')) : null;
+
   return h('section', { class: 'mapa-sec', 'aria-labelledby': 'mapa-t' },
     h('div', { class: 'mapa-cab' },
-      h('h2', { id: 'mapa-t', tabindex: '-1' }, t('estante')),
-      h('p', { class: 'sub' }, t('estanteTx')),
+      h('div', {}, h('h2', { id: 'mapa-t', tabindex: '-1' }, t('estante')),
+        h('p', { class: 'sub' }, t('estanteTx'))),
       escritos < C.mundos.length ? h('p', { class: 'small aviso-embreve' }, L(`${escritos} de ${C.mundos.length} mundos já estão no espelho; os marcados “Em breve” ainda estão sendo escritos.`, `${escritos} of ${C.mundos.length} worlds are on the board; those marked “Coming soon” are still being written.`)) : null),
     h('div', { class: 'mapa' },
-      h('picture', {}, h('source', { media: '(max-width: 760px)', srcset: 'img/cena-fundo-cel-sem-lynx.webp', width: 900, height: 2040 }),
-        h('img', { class: 'mapa-fundo', src: 'img/cena-fundo-sem-lynx.webp', width: 1600, height: 900, alt: L('A Redação Boreal à noite: pela janela entra a luz da aurora, que corre pelo espelho da edição ligando doze provas de página, em quatro atos. A lince Lynx aponta a prova da vez, o pica-pau Caio se agarra ao montante e a alce Dra. Marta confere uma prova perto da mesa.', 'The Boreal Newsroom at night: aurora light comes in through the window and runs across the edition board, linking twelve page proofs in four acts. Lynx the lynx points at the current proof, Caio the woodpecker clings to the upright and Dr. Marta the moose checks a proof near the desk.') })),
-      luz('pc', ate), luz('cel', ate),
-      h('ol', { class: 'mapa-provas' }, itens), lynx));
+      h('picture', {}, h('source', { media: '(max-width: 760px)', srcset: 'img/cena-fundo-cel-limpa.webp', width: 900, height: 2040 }),
+        h('img', { class: 'mapa-fundo', src: 'img/cena-fundo-limpa.webp', width: 1600, height: 900, alt: L('A Redação Boreal à noite: pela janela entra a luz da aurora, que corre pelo espelho da edição ligando doze provas de página, em quatro atos. A lince Lynx aponta a prova da vez, o pica-pau Caio se agarra ao montante e a alce Dra. Marta confere uma prova perto da mesa.', 'The Boreal Newsroom at night: aurora light comes in through the window and runs across the edition board, linking twelve page proofs in four acts. Lynx the lynx points at the current proof, Caio the woodpecker clings to the upright and Dr. Marta the moose checks a proof near the desk.') })),
+      rotulos, numeros, luz('pc', ate), luz('cel', ate), bichos, prateleira,
+      h('ol', { class: 'mapa-provas' }, itens), lynx),
+    cta ? h('div', { class: 'mapa-cta' }, cta) : null);
 }
 
 // ---------- um mundo: a prova aberta na mesa, com as três missões como tiras de prova ----------

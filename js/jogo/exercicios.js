@@ -54,7 +54,7 @@ function fichas(tipo, opcoes, nome, rotulo) {
   const inputs = opcoes.map((o, i) => {
     const id = novoId('op');
     const inp = h('input', { type: tipo, id, name: nome, value: String(i), class: 'visualmente-oculto' });
-    lista.append(h('label', { class: `ficha ficha-${tipo}`, for: id }, inp, h('span', { class: 'l', 'aria-hidden': 'true' }, 'ABCDEFG'[i]), rico(o.texto, 'span', { class: 'ft' }), h('span', { class: 'marc', 'aria-hidden': 'true' })));
+    lista.append(h('label', { class: `ficha ficha-${tipo}`, for: id }, inp, h('span', { class: 'l', 'aria-hidden': 'true' }, 'ABCDEFG'[i]), rico(o.texto, 'span', { class: 'ft' }), h('span', { class: 'marc', 'aria-hidden': 'true', 'data-escolhida': L('escolhida', 'chosen') })));
     return inp;
   });
   return { lista, inputs };
@@ -63,7 +63,7 @@ function fichas(tipo, opcoes, nome, rotulo) {
 // ---------- tipos ----------
 const TIPOS = {
   escolha(ex) {
-    const { lista, inputs } = fichas('radio', ex.opcoes, novoId('esc'), tx(ex.enunciado).replace(/`|\*\*/g, ''));
+    const { lista, inputs } = fichas('radio', ex.opcoes, novoId('esc'), tx(ex.enunciado).replace(/`|\*\*|==/g, ''));
     return {
       el: lista, focar: () => inputs[0],
       conferir() {
@@ -99,7 +99,7 @@ const TIPOS = {
         const r = h('input', { type: 'radio', name: nome, id, value: c.id, class: 'visualmente-oculto' });
         return { r, lab: h('label', { class: 'gaveta-op', for: id }, r, h('span', {}, tx(c.nome))) };
       });
-      const fs = h('fieldset', { class: 'item-cl' }, h('legend', {}, rico(it.texto, 'span')), h('div', { class: 'gavetas-op' }, radios.map(x => x.lab)));
+      const fs = h('fieldset', { class: 'item-cl' }, h('legend', { 'data-rever': L('✗ rever · ', '✗ recheck · ') }, rico(it.texto, 'span')), h('div', { class: 'gavetas-op' }, radios.map(x => x.lab)));
       return { fs, radios, it };
     });
     return {

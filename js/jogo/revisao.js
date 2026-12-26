@@ -5,7 +5,6 @@ import { h, rico, anunciar, limpar } from './ui.js';
 import * as E from './estado.js';
 import { abrirFoco } from './foco.js';
 import { montarExercicio, contexto } from './exercicios.js';
-import { bichoVivo } from './mascote.js';
 import { som } from './sons.js';
 import { ev } from './metricas.js';
 
@@ -36,10 +35,8 @@ export function telaRevisao(C, raiz) {
   const treino = !dev.length;
   const fila = (treino ? itensDisponiveis(C).sort(() => Math.random() - 0.5) : dev).slice(0, POR_SESSAO);
   const F = abrirFoco(raiz, { rotuloFechar: L('Fechar a revisão', 'Close the review') });
-  const vivo = bichoVivo({ classe: 'no-palco' });
-  const balao = h('div', { class: 'balao', role: 'status' });
-  F.lado.append(h('div', { class: 'lado-base' }, balao, vivo.el));
-  const dizer = txt => limpar(balao).append(h('p', {}, txt));
+  const vivo = F.mascote({ quem: 'lynx' });
+  const dizer = txt => vivo.dizer(txt);
   if (!fila.length) {
     limpar(F.corpo).append(h('p', { class: 'kicker' }, t('revisao')), h('h1', { tabindex: '-1' }, L('Ainda não há perguntas de revisão', 'No review questions yet')),
       h('p', { class: 'sub' }, L('As perguntas de revisão aparecem no dia seguinte ao fim de cada missão.', 'Review questions show up the day after you finish each mission.')));
@@ -76,7 +73,7 @@ export function telaRevisao(C, raiz) {
       } else {
         ret.className = 'retorno nao'; ret.setAttribute('role', 'alert');
         limpar(ret).append(h('p', { class: 'retorno-tit' }, t('ainda')), r.porque ? rico(r.porque) : null, r.msg ? h('p', {}, r.msg) : null);
-        vivo.reagir('pensa'); som.erro();
+        vivo.reagir('murcha'); som.erro();
       }
       tentou = true;
       anunciar(ret.textContent);

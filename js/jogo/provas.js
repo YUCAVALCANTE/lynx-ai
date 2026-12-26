@@ -19,9 +19,15 @@ export function provaEl(m, estado, C, { conta = null, classe = '' } = {}) {
         h('span', { class: 'pv-n' }, nn),
         travada ? null : h('span', { class: 'pv-ato' }, SIGLA()[m.ato - 1]),
         h('img', { class: travada ? 'pv-icone prensado' : 'pv-icone', src: `img/mundo-${nn}.svg`, alt: '', width: 64, height: 64 }),
-        h('span', { class: travada ? 'pv-nome na-cinta' : 'pv-nome' }, nomeMundo(m.numero)),
-        estado === 'disponivel' ? h('span', { class: 'pv-carimbo em-revisao' }, conta ? `${L('Em revisão', 'In review')} · ${conta}` : L('Em revisão', 'In review')) : null,
+        h('span', { class: `${travada ? 'pv-nome na-cinta' : 'pv-nome'}${nomeMundo(m.numero).length > 7 ? ' longo' : ''}` }, nomeMundo(m.numero)),
+        // o estado também é forma (laço e halo, visto em folha, cinta com lacre); o texto do carimbo tem no mínimo 12 px
+        estado === 'disponivel' ? h('span', { class: 'pv-carimbo em-revisao' }, L('Em revisão', 'In review')) : null,
         estado === 'concluida' ? h('span', { class: 'pv-ok' }, 'OK') : null,
         estado === 'travada' ? h('span', { class: 'pv-carimbo retido' }, L('Retido', 'Held')) : null,
         estado === 'embreve' ? h('span', { class: 'pv-carimbo retido' }, L('Em breve', 'Soon')) : null)));
 }
+
+// a prova recém-carimbada (o fim da missão deixa o número aqui): o espelho faz a cerimônia uma vez
+const CARIMBO = 'lynx-ai:carimbo';
+export function marcarCarimbo(n) { try { sessionStorage.setItem(CARIMBO, String(n)); } catch { /* nada */ } }
+export function tirarCarimbo() { try { const n = +sessionStorage.getItem(CARIMBO); sessionStorage.removeItem(CARIMBO); return n || 0; } catch { return 0; } }

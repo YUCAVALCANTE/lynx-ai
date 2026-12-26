@@ -6,6 +6,7 @@ import { h, anunciar, limpar } from './ui.js';
 import * as E from './estado.js';
 import { usuario, nomeUsuario, abrirConta, emitirCertificado, carregarAjudanteCert } from './conta.js';
 import { calcularConquistas, selo } from './conquistas.js';
+import { provaEl } from './provas.js';
 
 // O curso fecha com todas as missões e, se o conteúdo tiver projeto final, com ele aprovado (missoes['projeto-final'])
 export const cursoCompleto = C => C.ordem.length >= (C.total_previsto || 0) && C.ordem.every(id => E.estado().missoes[id]?.concluida) && (!C.projeto || !!E.estado().missoes[C.projeto.id]?.concluida);
@@ -90,32 +91,36 @@ export function telaCertificado(C, raiz) {
     } finally { emitir.disabled = false; }
   } }, st.certificado?.codigo ? L('Emitir de novo (o código continua o mesmo)', 'Issue again (same code)') : L('Emitir com código', 'Issue with code'));
 
-  const blocoEmitir = usuario()
-    ? h('section', { class: 'cartao cert-emitir' },
-        h('h2', {}, L('Certificado com código de validação', 'Certificate with verification code')),
-        h('p', {}, L(`O banco confere no progresso salvo na sua conta se as ${total} missões${C.projeto ? ' e o projeto final' : ''} foram concluídos e gera um código único, com QR code.`, `The database checks the progress saved in your account for all ${total} missions${C.projeto ? ' and the final project' : ''} and generates a unique code, with a QR code.`)),
-        h('p', { class: 'cert-campo' }, h('label', { for: 'cert-nome' }, L('Nome no certificado', 'Name on the certificate')), campo,
-          h('small', {}, L('Pode ser diferente do nome da conta. Emitir de novo corrige o nome e mantém o código.', 'It can differ from the account name. Issuing again fixes the name and keeps the code.'))),
-        h('div', { class: 'acoes esq' }, emitir), status)
-    : h('section', { class: 'cartao cert-emitir' },
-        h('h2', {}, L('Certificado com código de validação', 'Certificate with verification code')),
-        h('p', {}, MOTIVOS.precisa_entrar()),
-        h('p', { class: 'cert-campo' }, h('label', { for: 'cert-nome' }, L('Nome no certificado', 'Name on the certificate')), campo),
-        h('div', { class: 'acoes esq' }, h('button', { class: 'btn ouro', type: 'button', onclick: () => abrirConta() }, L('Entrar', 'Sign in'))),
-        h('p', { class: 'small' }, L('Sem conta, o certificado abaixo pode ser impresso, mas não tem código: só o emitido pela conta pode ser validado.', 'Without an account, the certificate below can be printed but has no code: only one issued by the account can be verified.')));
+  // a conta numa faixa discreta: o nome no certificado é uma coisa, entrar na conta (para ganhar o código) é outra
+  const blocoEmitir = h('section', { class: 'cert-faixa cert-emitir', 'aria-label': L('Nome e código de validação', 'Name and verification code') },
+    h('p', { class: 'cert-campo' }, h('label', { for: 'cert-nome' }, L('Nome no certificado', 'Name on the certificate')), campo,
+      h('small', {}, usuario() ? L('Pode ser diferente do nome da conta. Emitir de novo corrige o nome e mantém o código.', 'It can differ from the account name. Issuing again fixes the name and keeps the code.')
+        : L('O nome aparece no certificado acima na hora; não precisa de conta para imprimir.', 'The name shows on the certificate above right away; you don\'t need an account to print.'))),
+    h('div', { class: 'cert-conta' },
+      usuario()
+        ? [h('p', {}, L(`O código de validação é gerado pela sua conta: o banco confere as ${total} missões${C.projeto ? ' e o projeto final' : ''} e cria um código único, com QR code.`, `The verification code comes from your account: the database checks all ${total} missions${C.projeto ? ' and the final project' : ''} and creates a unique code, with a QR code.`)), h('div', { class: 'acoes esq' }, emitir)]
+        : [h('p', {}, L('Para ganhar o código de validação, entre na sua conta Code Fauna (login). Sem entrar, o certificado pode ser impresso, mas não tem código.', 'To get the verification code, sign in to your Code Fauna account. Without signing in, the certificate can be printed but has no code.')),
+          h('div', { class: 'acoes esq' }, h('button', { class: 'btn couro', type: 'button', onclick: () => abrirConta() }, L('Entrar na conta para ter o código', 'Sign in to get the code')))],
+      status));
 
   const conquistas = calcularConquistas(C, st).filter(c => c.ganha);
+  // a página de capa da Redação Boreal: papel azul-noite, moldura em folha prata e lilás, a Lynx inteira,
+  // as 12 provas carimbadas e os selos em discos de folha, cada um com o rótulo na sua faixa
   const certificado = h('section', { class: 'certificado', 'aria-labelledby': 'cert-h' },
-    h('img', { class: 'cert-ave', src: 'img/retrato-lynx.webp', alt: '', width: 110, height: 110 }),
-    h('p', { class: 'cert-marca' }, 'Code Fauna · Lynx.ai'),
-    h('h2', { id: 'cert-h' }, L('Certificado de conclusão', 'Certificate of completion')),
+    h('div', { class: 'cert-cab' },
+      h('div', { class: 'cert-cab-tx' },
+        h('p', { class: 'cert-marca' }, L('Code Fauna · Lynx.ai · Redação Boreal', 'Code Fauna · Lynx.ai · Boreal Newsroom')),
+        h('h1', { id: 'cert-h', tabindex: '-1' }, L('Certificado de conclusão', 'Certificate of completion'))),
+      h('img', { class: 'cert-lynx', src: 'img/lynx-feliz.webp', alt: '', width: 420, height: 500 })),
     h('p', { class: 'cert-texto' }, L('Certificamos que', 'This certifies that'), ' ', nomeTxt, ' ',
       L(`concluiu as ${total} missões dos ${C.mundos.length} mundos de Lynx.ai · Uso crítico de IA no trabalho: entender o que um modelo de linguagem faz e não faz, pedir com objetivo e critérios, dar contexto e fontes, verificar números e afirmações, proteger dados pessoais, escolher ferramentas, supervisionar automações e montar um fluxo que outra pessoa audita${C.projeto ? ', e teve aprovado o projeto final, um fluxo de trabalho com IA que se defende' : ''}.`,
         `completed all ${total} missions across the ${C.mundos.length} worlds of Lynx.ai · Critical use of AI at work: understanding what a language model does and doesn't do, asking with a goal and criteria, giving context and sources, checking numbers and claims, protecting personal data, choosing tools, supervising automations and building a workflow someone else can audit${C.projeto ? ', and passed the final project, an AI workflow that defends itself' : ''}.`)),
-    carga,
-    conquistas.length ? h('div', { class: 'cert-selos' }, conquistas.map(c => h('span', { class: 'selo' }, selo(c, true), h('small', {}, L(c.nome.pt, c.nome.en))))) : null,
+    h('ul', { class: 'cert-provas', 'aria-label': L(`As ${C.mundos.length} provas carimbadas`, `All ${C.mundos.length} proofs stamped`) }, C.mundos.map(m => h('li', {}, provaEl(m, 'concluida', C, { classe: 'prova-mini' }), h('span', { class: 'visualmente-oculto' }, `${String(m.numero).padStart(2, '0')} ${nomeMundo(m.numero)}`)))),
     notaProjeto ? h('p', { class: 'cert-projeto' }, L(`Projeto final aprovado com ${notaProjeto} de 100 pela banca da Redação Boreal.`, `Final project passed with ${notaProjeto} out of 100 by the Boreal Newsroom panel.`)) : null,
-    h('p', { class: 'cert-data' }, dataLonga(quando)),
+    conquistas.length ? h('ul', { class: 'cert-selos', 'aria-label': L('Selos', 'Badges') }, conquistas.map(c => h('li', { class: 'cert-selo' }, h('span', { class: 'cs-disco' }, selo(c, true)), h('span', { class: 'cs-rot' }, L(c.nome.pt, c.nome.en))))) : null,
+    h('div', { class: 'cert-pe' },
+      h('div', { class: 'cert-pe-esq' }, carga, h('p', { class: 'cert-data' }, dataLonga(quando))),
+      h('p', { class: 'assinatura-marta' }, h('span', { class: 'am-nome' }, 'Marta'), h('span', { class: 'am-cargo' }, L('Dra. Marta · editora-chefe, Redação Boreal', 'Dr. Marta · editor-in-chief, Boreal Newsroom')))),
     validacao,
     h('p', { class: 'cert-nota' }, L('Lynx.ai é um jogo gratuito e de código aberto da Code Fauna. Este certificado registra a conclusão das atividades; não é um diploma nem acreditação profissional.', 'Lynx.ai is a free, open-source Code Fauna game. This certificate records completion of the activities; it is not a diploma or professional accreditation.')));
 
@@ -128,8 +133,7 @@ export function telaCertificado(C, raiz) {
     if (hrs) { carga.textContent = L(`Carga horária: ${hrs} h`, `Workload: ${hrs} h`); carga.hidden = false; }
   }).catch(() => {});
 
-  limpar(raiz).append(h('article', { class: 'pagina-cert envelope' }, voltar,
-    h('p', { class: 'sobre' }, 'Lynx.ai'), h('h1', { tabindex: '-1' }, titulo),
-    blocoEmitir, certificado,
+  limpar(raiz).append(h('article', { class: 'pagina-cert pronto' }, voltar,
+    certificado, blocoEmitir,
     h('div', { class: 'acoes esq' }, h('button', { class: 'btn couro', type: 'button', onclick: () => print() }, L('Imprimir ou salvar em PDF', 'Print or save as PDF')))));
 }

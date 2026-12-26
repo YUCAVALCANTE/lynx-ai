@@ -5,16 +5,13 @@ import { h, rico, anunciar, limpar } from './ui.js';
 import * as E from './estado.js';
 import { abrirFoco } from './foco.js';
 import { montarExercicio } from './exercicios.js';
-import { bichoVivo } from './mascote.js';
 import { som } from './sons.js';
 import { ev } from './metricas.js';
 
 export function telaDiagnostico(C, raiz, ato) {
   const F = abrirFoco(raiz, { rotuloFechar: L('Fechar o teste', 'Close the test') });
-  const vivo = bichoVivo({ classe: 'no-palco' });
-  const balao = h('div', { class: 'balao', role: 'status' });
-  F.lado.append(h('div', { class: 'lado-base' }, balao, vivo.el));
-  const dizer = txt => limpar(balao).append(h('p', {}, txt));
+  const vivo = F.mascote({ quem: 'lynx' });
+  const dizer = txt => vivo.dizer(txt);
   if (!ato) {
     limpar(F.corpo).append(h('p', { class: 'kicker' }, t('jaSei')), h('h1', { tabindex: '-1' }, L('Por qual ato você quer começar?', 'Which act do you want to start from?')),
       h('p', { class: 'sub' }, L('Quatro perguntas do ato. Com três certas, as missões dele ficam abertas para você ir direto ao que não sabe. O certificado continua pedindo cada missão.', 'Four questions from the act. Get three right and its missions open, so you can go straight to what you don\'t know. The certificate still asks for every mission.')),
@@ -48,7 +45,7 @@ export function telaDiagnostico(C, raiz, ato) {
     ev('resposta', { licao: `diag-${ato}`, acertou: passou, detalhe: `${certas}/4` });
     if (passou) ids.forEach(id => { if (!E.estado().missoes[id]?.concluida) E.marcarPulada(id); });
     E.registrarAtividade(); E.salvar();
-    passou ? (som.fim(), vivo.reagir('feliz')) : vivo.reagir('pensa');
+    passou ? (som.fim(), vivo.reagir('feliz')) : vivo.reagir('murcha');
     limpar(F.corpo).append(h('p', { class: 'kicker' }, `${t('jaSei')} · ${t('ato', { n: ato })}`), h('h1', { tabindex: '-1' }, L(`${certas} de 4 certas`, `${certas} of 4 right`)),
       h('p', { class: 'sub' }, passou ? L('As missões deste ato estão abertas. Vá direto ao que parecer novo.', 'This act\'s missions are open. Go straight to whatever looks new.')
         : L('Melhor fazer as missões deste ato na ordem; elas são curtas no começo.', 'Better to play this act\'s missions in order; they start short.')));

@@ -17,7 +17,7 @@ export const MARCAS = {
   numero_errado: { s: '#', pt: 'Número errado', en: 'Wrong number' },
   fonte_inventada: { s: '†', pt: 'Fonte inventada', en: 'Invented source' },
   distorce: { s: '↯', pt: 'Distorce a fonte', en: 'Distorts the source' },
-  desatualizada: { s: '⌛', pt: 'Fonte desatualizada', en: 'Outdated source' },
+  desatualizada: { s: '⧖', pt: 'Fonte desatualizada', en: 'Outdated source' },
   trecho_errado: { s: '¶', pt: 'Fonte certa, trecho errado', en: 'Right source, wrong passage' },
   fonte_fraca: { s: '?', pt: 'Confere, mas a fonte é fraca', en: 'Matches, but the source is weak' },
   dado_pessoal: { s: '@', pt: 'Dado pessoal', en: 'Personal data' },
