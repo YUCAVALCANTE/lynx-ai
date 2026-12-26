@@ -1,8 +1,9 @@
 // Lynx.ai: a prova de página que representa um mundo no espelho da edição (e na vitória do fim da missão).
-// Estados da arte: travada (prova virada, cinta de papel, lacre de cera com cadeado e o carimbo RETIDO),
-// disponível (prova creme levantada, halo lilás, laço do revisor no nome e o carimbo EM REVISÃO) e
-// concluída (carimbo OK em folha prata). Mundo ainda não escrito: travada com o carimbo EM BREVE.
-// Tudo em HTML e CSS: o nome, o número e o estado são texto (o leitor de tela lê o resumo escondido).
+// O papel vem da arte (img/prova-ESTADO-limpa.webp: papel, ímã, visto, laço e cinta com lacre, sem texto); o número,
+// a sigla do ato, o ícone, o nome e os carimbos são HTML por cima, nas coordenadas da arte (camada de 160 × 200 com a
+// prova de 128 × 168 em x 16, y 16). Estados: travada (prova virada com a cinta, o lacre e o carimbo RETIDO),
+// disponível (creme levantada, laço do revisor no nome e EM REVISÃO) e concluída (visto em folha prata com o OK).
+// O leitor de tela lê o resumo escondido ao lado; aqui tudo é aria-hidden.
 import { h } from './ui.js';
 import { nomeMundo, L } from './i18n.js';
 
@@ -11,17 +12,16 @@ const SIGLA = () => L(['Desc.', 'Fund.', 'Inv.', 'Entr.'], ['Disc.', 'Found.', '
 export function provaEl(m, estado, C, { conta = null, classe = '' } = {}) {
   const nn = String(m.numero).padStart(2, '0');
   const travada = estado === 'travada' || estado === 'embreve';
+  const arte = travada ? 'travada' : estado === 'concluida' ? 'concluida' : 'disponivel';
   return h('span', { class: `prova prova-${estado} ${classe}`, 'aria-hidden': 'true' },
-    h('span', { class: 'pv-papel' },
-      h('span', { class: 'pv-prendedor' }),
-      h('span', { class: 'pv-n' }, nn),
-      travada ? null : h('span', { class: 'pv-ato' }, SIGLA()[m.ato - 1]),
-      travada ? h('span', { class: 'pv-linhas' }) : h('img', { class: 'pv-icone', src: `img/mundo-${nn}.svg`, alt: '', width: 64, height: 64 }),
-      travada ? h('span', { class: 'pv-cinta' }, h('span', { class: 'pv-cinta-nome' }, nomeMundo(m.numero)), h('span', { class: 'pv-lacre' }))
-        : h('span', { class: 'pv-nome' }, nomeMundo(m.numero)),
-      travada ? h('span', { class: 'pv-icone-prensado' }, h('img', { src: `img/mundo-${nn}.svg`, alt: '', width: 64, height: 64 })) : h('span', { class: 'pv-linhas curtas' }),
-      estado === 'disponivel' ? h('span', { class: 'pv-carimbo em-revisao' }, conta ? `${L('Em revisão', 'In review')} · ${conta}` : L('Em revisão', 'In review')) : null,
-      estado === 'concluida' ? h('span', { class: 'pv-ok' }, h('span', { class: 'pv-ok-v' }, '✓'), 'OK') : null,
-      estado === 'travada' ? h('span', { class: 'pv-carimbo retido' }, L('Retido', 'Held')) : null,
-      estado === 'embreve' ? h('span', { class: 'pv-carimbo retido embreve' }, L('Em breve', 'Soon')) : null));
+    h('span', { class: `pv-camada pv-${arte}` },
+      h('span', { class: 'pv-txt' },
+        h('span', { class: 'pv-n' }, nn),
+        travada ? null : h('span', { class: 'pv-ato' }, SIGLA()[m.ato - 1]),
+        h('img', { class: travada ? 'pv-icone prensado' : 'pv-icone', src: `img/mundo-${nn}.svg`, alt: '', width: 64, height: 64 }),
+        h('span', { class: travada ? 'pv-nome na-cinta' : 'pv-nome' }, nomeMundo(m.numero)),
+        estado === 'disponivel' ? h('span', { class: 'pv-carimbo em-revisao' }, conta ? `${L('Em revisão', 'In review')} · ${conta}` : L('Em revisão', 'In review')) : null,
+        estado === 'concluida' ? h('span', { class: 'pv-ok' }, 'OK') : null,
+        estado === 'travada' ? h('span', { class: 'pv-carimbo retido' }, L('Retido', 'Held')) : null,
+        estado === 'embreve' ? h('span', { class: 'pv-carimbo retido' }, L('Em breve', 'Soon')) : null)));
 }

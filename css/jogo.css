@@ -185,49 +185,30 @@ body.em-foco .topo { display: none; }
 .prova-pos > a:hover .prova-disponivel, .prova-pos > a:hover .prova-concluida { transform: translateY(-3px) rotate(-.6deg); }
 .prova-pos > a:focus-visible { outline: 3px solid #fff; outline-offset: 4px; box-shadow: 0 0 0 7px var(--revisor); }
 
-/* uma prova de página (mapa, fim da missão): o tamanho sai da largura da própria prova (unidades cqw) */
-.prova { display: block; width: 100%; height: 100%; container-type: size; transition: transform .2s; }
-.pv-papel {
-  position: relative; display: block; width: 100%; height: 100%; padding: 12cqw 9cqw 8cqw; overflow: visible;
-  background: var(--creme); color: var(--noite); box-shadow: 1.5cqw 2cqw 0 rgba(8, 10, 31, .55);
-}
-.pv-prendedor { position: absolute; top: -4cqw; left: 50%; width: 30cqw; height: 8cqw; translate: -50% 0; background: #2b2f45; border-radius: 1.5cqw; box-shadow: inset 0 1.5cqw 0 rgba(255, 255, 255, .18); }
-.pv-n { position: absolute; top: 6cqw; left: 8cqw; font: 600 11cqw/1 var(--rotulo); }
-.pv-ato { position: absolute; top: 7cqw; right: 8cqw; font: 600 7.5cqw/1 var(--rotulo); letter-spacing: .08em; text-transform: uppercase; }
-.pv-icone { display: block; width: 40cqw; height: 40cqw; margin: 14cqw auto 3cqw; filter: brightness(.62) saturate(1.35); }
-.pv-nome { display: block; text-align: center; font: 600 15.5cqw/1.05 var(--titulo); }
-.pv-linhas { display: block; height: 14cqw; margin: 4cqw 4cqw 0; background: repeating-linear-gradient(transparent 0 3.5cqw, rgba(24, 32, 74, .28) 3.5cqw 5cqw); }
-.pv-linhas.curtas { height: 9cqw; margin: 4cqw 14cqw 0; }
-.prova-disponivel { transform: rotate(-.8deg); }
-.prova-disponivel .pv-papel { box-shadow: 0 0 0 1cqw rgba(180, 156, 240, .9), 0 0 9cqw 3cqw rgba(180, 156, 240, .55), 2cqw 3cqw 0 rgba(8, 10, 31, .55); }
-.prova-disponivel .pv-nome { width: max-content; max-width: 112%; margin: 0 auto; padding: 1cqw 7cqw; border: 1.6cqw solid var(--revisor); border-radius: 50%; rotate: -2deg; }
+/* uma prova de página (mapa, fim da missão). A caixa é o papel (128 × 168 na arte); a camada da arte (160 × 200,
+   prova-ESTADO-limpa.webp) sai 16 px para cada lado. Texto em unidades da camada: 1 px da arte = .625cqw. */
+.prova { position: relative; display: block; width: 100%; height: 100%; transition: transform .2s; }
+.pv-camada { position: absolute; left: -12.5%; top: -9.524%; width: 125%; height: 119.05%; container-type: size; background: center / 100% 100% no-repeat; }
+.pv-concluida { background-image: url('../img/prova-concluida-limpa.webp'); }
+.pv-disponivel { background-image: url('../img/prova-disponivel-limpa.webp'); }
+.pv-travada { background-image: url('../img/prova-travada-limpa.webp'); }
+.pv-txt { position: absolute; inset: 0; color: var(--noite); }
+.pv-disponivel .pv-txt { rotate: 1.6deg; }
+.pv-n { position: absolute; left: 16.25cqw; top: 15cqw; font: 600 8.8cqw/1 var(--rotulo); }
+.pv-ato { position: absolute; right: 16cqw; top: 16.5cqw; font: 600 6cqw/1 var(--rotulo); letter-spacing: .1em; text-transform: uppercase; }
+.pv-icone { position: absolute; left: 33.75cqw; top: 30cqw; width: 32.5cqw; height: 32.5cqw; filter: brightness(.62) saturate(1.35); }
+.pv-icone.prensado { left: 16.25cqw; top: 92.5cqw; width: 18.75cqw; height: 18.75cqw; opacity: .5; filter: grayscale(1) brightness(.45); }
+.pv-nome { position: absolute; left: 12cqw; right: 12cqw; top: 68cqw; text-align: center; font: 600 12.4cqw/1 var(--titulo); white-space: nowrap; }
+.pv-nome.na-cinta { left: 15cqw; right: 30cqw; top: 61cqw; text-align: left; font-size: 11cqw; overflow: hidden; }
 .pv-carimbo {
-  position: absolute; left: 50%; bottom: 7cqw; translate: -50% 0; rotate: -4deg; white-space: nowrap; padding: 1.5cqw 3.5cqw;
-  font: 600 7cqw/1 var(--rotulo); letter-spacing: .08em; text-transform: uppercase; border: 1.2cqw double currentColor; border-radius: 1cqw;
+  position: absolute; left: 50cqw; top: 101cqw; translate: -50% 0; rotate: -4deg; white-space: nowrap; padding: 1.2cqw 2.8cqw;
+  font: 600 5.6cqw/1 var(--rotulo); letter-spacing: .08em; text-transform: uppercase; border: 1cqw double currentColor; border-radius: .8cqw;
 }
 .pv-carimbo.em-revisao { color: var(--revisor); background: rgba(239, 229, 207, .85); }
-.pv-ok {
-  position: absolute; right: 5cqw; bottom: 6cqw; display: inline-flex; align-items: center; gap: 1.5cqw; padding: 1.5cqw 4cqw; rotate: -6deg;
-  font: 600 9cqw/1 var(--rotulo); color: var(--noite); border: 1cqw solid var(--noite); border-radius: 1.5cqw;
-  background: repeating-linear-gradient(100deg, #d3d8e2 0 6cqw, #eef0f5 6cqw 9cqw, #bfc6d4 9cqw 12cqw);
-}
-.pv-ok-v { font-size: 14cqw; }
-/* travada e "em breve": a prova virada (verso cinza-azulado), a cinta de papel com o nome e o lacre de cera */
-.prova-travada .pv-papel, .prova-embreve .pv-papel { background: #9a9ec2; color: var(--noite); box-shadow: 1.5cqw 2cqw 0 rgba(8, 10, 31, .5); }
-.prova-travada .pv-linhas, .prova-embreve .pv-linhas { margin-top: 12cqw; height: 20cqw; background: repeating-linear-gradient(transparent 0 4cqw, rgba(24, 32, 74, .3) 4cqw 5.5cqw); }
-.pv-cinta {
-  position: absolute; left: -4cqw; right: -4cqw; top: 46%; display: flex; align-items: center; justify-content: space-between; gap: 2cqw; padding: 2.5cqw 4cqw 2.5cqw 8cqw;
-  background: #e8dfc6; border-top: .8cqw solid rgba(24, 32, 74, .5); border-bottom: .8cqw solid rgba(24, 32, 74, .5); box-shadow: 0 1.5cqw 0 rgba(8, 10, 31, .3);
-}
-.pv-cinta-nome { font: 600 12cqw/1 var(--titulo); white-space: nowrap; overflow: hidden; text-overflow: clip; }
-.pv-lacre { position: relative; flex: none; width: 15cqw; height: 15cqw; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #7a6bab 0 30%, #6a5b9c 31% 62%, #5d4e8e 63%); box-shadow: 0 0 0 1cqw rgba(93, 78, 142, .5); }
-.pv-lacre::before { content: ''; position: absolute; left: 33%; top: 22%; width: 34%; height: 26%; border: 1.3cqw solid rgba(211, 216, 226, .75); border-bottom: 0; border-radius: 40% 40% 0 0; }
-.pv-lacre::after { content: ''; position: absolute; left: 28%; top: 45%; width: 44%; height: 32%; background: rgba(211, 216, 226, .7); border-radius: .8cqw; }
-.pv-icone-prensado { position: absolute; left: 8cqw; bottom: 7cqw; width: 22cqw; height: 22cqw; opacity: .45; filter: grayscale(1) brightness(.5); }
-.pv-icone-prensado img { width: 100%; height: 100%; }
-.pv-carimbo.retido { left: auto; right: 6cqw; translate: none; bottom: 9cqw; color: #2c3263; background: rgba(154, 158, 194, .9); }
-.pv-carimbo.embreve { color: var(--noite); background: #efe5cf; rotate: 4deg; }
-.prova-grande { width: 160px; height: 200px; margin: 0 auto; }
+.pv-carimbo.retido { left: 68cqw; top: 84cqw; rotate: -6deg; color: #2c3263; background: rgba(154, 158, 194, .9); }
+.pv-ok { position: absolute; left: 83cqw; top: 106cqw; translate: -50% -50%; rotate: -9deg; font: 700 6.2cqw/1 var(--rotulo); color: var(--noite); }
+.prova-disponivel .pv-camada { filter: drop-shadow(0 0 1.2cqw rgba(180, 156, 240, .55)); }
+.prova-grande { width: 128px; height: 168px; margin: 16px auto; }
 
 /* ---------- páginas de dentro: uma prova creme sobre o papel azul-noite ---------- */
 .volume { max-width: 1180px; margin: 0 auto; padding: 8px 20px 24px; overflow-x: clip; overflow-clip-margin: 10px; }
@@ -821,4 +802,12 @@ html.sem-movimento *, html.sem-movimento *::before, html.sem-movimento *::after 
   .topo-in .marca { font-size: 1.25rem; }
   .topo-acoes { gap: .3rem; }
   .topo-acoes .botao-icone { min-width: 40px; padding: 0 .4em; }
+}
+/* a Lynx da cena (lynx-aponta, chão em y 488 de 500): ao lado da prova da vez, apontando para ela */
+.lynx-cena { position: absolute; left: var(--lx); top: var(--ly); width: 7.875%; height: auto; translate: 0 -97.6%; pointer-events: none; z-index: 2; }
+.lynx-cena.vira { scale: -1 1; }
+.lynx-cena.na-prateleira { --lx: 62.875%; --ly: 32.67%; width: 11.025%; scale: -1 1; }
+@media (max-width: 760px) {
+  .lynx-cena { left: 1.5%; top: var(--lyc); width: 19.6%; scale: -1 1; }
+  .lynx-cena.na-prateleira { left: 4.44%; top: 52.16%; }
 }

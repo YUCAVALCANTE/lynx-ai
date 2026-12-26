@@ -46,7 +46,7 @@ async function auditar(p, nome) {
 }
 
 // páginas estáticas: a ementa, o índice das aulas, um mundo e uma aula de missão (com o resumo em inglês) e a 404
-const PAGINAS = [['ementa/', 'ementa'], ['aulas/', 'índice das aulas'], ['aulas/01/', 'aula do mundo 1'], [`aulas/${C.missoes[C.ordem[0]].slug || ''}/`, 'aula de uma missão'], ['404.html', 'página 404']].filter(([c]) => !c.endsWith('aulas//'));
+const PAGINAS = [['ementa/', 'ementa'], ['aulas/', 'índice das aulas'], ['aulas/01/', 'aula do mundo 1'], [`aulas/${fs.readdirSync(new URL('../aulas/', import.meta.url)).find(d => /^[a-z]/.test(d))}/`, 'aula de uma missão'], ['404.html', 'página 404']];
 const b = await chromium.launch();
 const telas = [['computador', { viewport: { width: 1280, height: 900 } }], ['iPhone 13', devices['iPhone 13']], ['320 px', { viewport: { width: 320, height: 640 } }]];
 for (const [rot, disp] of telas) {

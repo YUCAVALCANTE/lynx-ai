@@ -4,18 +4,18 @@ O conteúdo do jogo é escrito em Python, em `ferramentas/ato1.py` … `ato4.py`
 
 ```sh
 python3 ferramentas/gerar_conteudo.py       # escreve conteudo/jogo.json (e confere as referências)
-python3 ferramentas/conferir_respostas.py   # posição e tamanho da alternativa certa
+python3 ferramentas/conferir_respostas.py   # posição e tamanho da alternativa certa (em português e em inglês)
 node testes/laboratorio.mjs                 # o estado inicial de cada laboratório não passa e a solução passa
 python3 ferramentas/gerar_pagina.py && python3 ferramentas/gerar_aulas.py && python3 scripts/gerar.py
 ```
 
-O mundo 01 (`ato1.py`) é o modelo: densidade, tom e uso das mecânicas. Cada arquivo de ato termina com a lista `M` das missões; `gerar_conteudo.py` importa `ato1` … `ato4` (os que existirem) e `projeto_final` (quando existir).
+O mundo 01 (`ato1.py`) é o modelo: densidade, tom e uso das mecânicas. Cada arquivo de ato termina com a lista `M` das missões; `gerar_conteudo.py` importa `ato1` … `ato4` e `projeto_final`.
 
 ## Regras gerais
 
-- **Só português.** `L(pt, en=None)` existe para os textos da interface e ignora o segundo argumento (fica para uma tradução futura). No conteúdo, escreva strings simples.
+- **Bilíngue.** Todo texto que a pessoa lê é `L("português", "English")`, que vira `{"pt": …, "en": …}` no JSON; os dois são obrigatórios e não podem ser vazios (o `L` confere). O jogo mostra o idioma escolhido (`?lang=`, depois a chave `code-fauna-idioma`, comum a toda a Code Fauna, depois o idioma do navegador); a interface fixa fica em `js/jogo/i18n.js` e nos `L(pt, en)` do JS. Escreva o inglês como texto profissional, não tradução palavra por palavra, e confira o **tamanho** das alternativas nos dois idiomas (ver abaixo). Ids, `quem`, `tipo` e chaves continuam em português. As páginas de aula são em português, com um resumo em inglês (`section lang="en"`).
 - **Formatação no texto**: `**destaque**`, `` `código` `` (não quebra a linha e cola na pontuação) e `==afirmação a conferir==` (circulada em rubi; o leitor de tela ouve “afirmação a conferir:” antes). Linhas que começam com `- ` viram lista em `ideia` e `explica`. Nunca HTML.
-- **Mundos**: 3 missões por mundo, ids `mNNa`, `mNNb`, `mNNc`, com `mundo=NN`. Um mundo tem 0 ou 3 missões; com 0 ele aparece no espelho como “Em breve”. Os mundos escritos precisam ser contíguos desde o 01 (as missões abrem em ordem).
+- **Mundos**: 3 missões por mundo, ids `mNNa`, `mNNb`, `mNNc`, com `mundo=NN`; os 12 mundos estão escritos (36 missões). As missões abrem em ordem.
 - **Ciclo do GDD** em cada missão: observar (caso real datado na abertura) → prever → experimentar → interpretar → transferir. Pelo menos uma mecânica de laboratório por missão; a missão c de cada mundo é o laboratório do mundo (`laboratorio=True`).
 - **Personagens** (`quem`, `aparte`, falas): `"lynx"` (ela, editora-chefe, guia), `"caio"` (ele, aprendiz, pica-pau-preto), `"marta"` (ela, Dra. Marta, diretora jurídica, alce). O cenário é a Redação Boreal (fictícia). Casos reais só com data e referência em `fontes`. Nenhuma marca ou versão de modelo de IA no texto.
 - **Hífen sem quebra**: nomes com hífen em lugar apertado (botões, rótulos) usam `` `assim` `` ou ficam curtos; o jogo não parte `pica-pau` no meio dentro de código.
@@ -23,7 +23,7 @@ O mundo 01 (`ato1.py`) é o modelo: densidade, tom e uso das mecânicas. Cada ar
 ### Alternativas: giro e tamanho
 
 - Toda pergunta de escolha única (`escolha`, as `correcao` dos trechos de revisão, a `pergunta_final` da rubrica e a `decisao` do contrafactual) passa por `_girar`: escreva a certa onde quiser; o gerador a põe em A, B, C, A… numa sequência global, mantendo a ordem das erradas. Por isso a solução de revisão, rubrica e contrafactual usa `certa_de(item)` em vez de um índice escrito à mão.
-- `conferir_respostas.py` falha se alguma posição (A, B ou C) ficar com menos de **25 %** das certas ou se a certa for a opção **mais longa** em mais de **40 %** das perguntas. Na prática: escreva distratores do **mesmo tamanho** da certa (ou maiores), plausíveis e no mesmo tom profissional; a certa não pode ser a única com ressalva, número ou “e cita a fonte”.
+- `conferir_respostas.py` falha se alguma posição (A, B ou C) ficar com menos de **25 %** das certas ou se a certa for a opção **mais longa** em mais de **40 %** das perguntas, **medido em português e em inglês** (o inglês costuma alongar a certa: confira depois de traduzir). Na prática: escreva distratores do **mesmo tamanho** da certa (ou maiores), plausíveis e no mesmo tom profissional; a certa não pode ser a única com ressalva, número ou “e cita a fonte”.
 - Toda opção de `escolha`, `correcao` e `pergunta_final` precisa do **porquê** (aparece quando a pessoa escolhe aquela tira).
 
 ## Contextos (o material ao lado do enunciado)
@@ -137,3 +137,19 @@ M.append(missao("m02a", 2, "O pedido que ninguém conseguia cumprir", "marta", a
                 [escolha(...)], caso_real=("12/03/2025", "…"), fontes=[("Referência…", "26/12/2026")],
                 aparte=("caio", "…")))
 ```
+
+## O projeto final · `projeto_final.py`
+
+`PROJETO = {id: "projeto-final", minimo: 80, titulo, cenario, como, materiais, dimensoes, decisoes}`, tudo bilíngue.
+
+- **Caso**: o Boletim da Água do Consórcio Atlântico de Águas (fictício), com Boreal (Brasil, LGPD/PL 2338) e Matosinhos (Portugal, RGPD/AI Act). `materiais` são os documentos na mesa (`id`, `rot`, `pag`).
+- **Dimensões** (`dimensoes`): Reconhecer 15, Aplicar 30, Transferir 25, Avaliar 30 (`id`, `nome`, `peso`, `ev`). A soma dos pontos das decisões de cada dimensão tem de bater com o peso (assert).
+- **Decisões** (`decisoes`, na ordem em que aparecem):
+  - escolha: `{id, dimensao, tema, enunciado, contexto?, opcoes: [{texto, pontos, porque, critica?}]}`. Uma opção `critica` reprova sozinha. Exatamente uma opção com o máximo de pontos.
+  - laboratório: `{id, dimensao, tema, essencial, pontos, enunciado, lab: pedido(...)|revisar(...)|incidente(...), porque_ok, porque_nao}`. Vale os pontos inteiros se o laboratório passar, zero se não. O jogo não dá dica nem diz o que falta.
+  - reviravolta: o laboratório com `antes = {titulo, fala, quem, contexto, marta}` (a tela que chega antes dele, depois da decisão 5).
+  - revista: uma escolha com `revisa: "<id>"` (o jogo mostra o que a pessoa tinha escolhido antes).
+  - assinatura: uma escolha com `texto_min` e `pede_texto` (a pessoa escreve a limitação com as próprias palavras; fica só no aparelho, em `missoes['projeto-final'].limitacao`).
+- São **nove decisões “de verdade”** (sem a reviravolta, as revistas e a assinatura), numeradas 1 a 9 no jogo; total de 100 pontos.
+- **Aprovação**: nota ≥ `minimo`, nenhuma escolha crítica, decisões `essencial` com pontos cheios (a bateria do pedido, a reviravolta, a revisão e a limitação) e o texto da limitação com `texto_min` caracteres. Aprovado, entra em `missoes['projeto-final'] = {concluida, nota, limitacao}`; o certificado (mínimo 37 no banco) conta as 36 missões e o projeto.
+- Os laboratórios do projeto entram no `node testes/laboratorio.mjs` (estado inicial não passa, solução passa) e as escolhas no `conferir_respostas.py`.

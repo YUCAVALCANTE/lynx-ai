@@ -209,16 +209,28 @@ function espelho() {
   const feitosTodos = C.mundos.every(m => m.emBreve || feitasNoMundo(m) === m.missoes.length);
   const ate = daVez >= 0 ? daVez + 1 : feitosTodos ? C.mundos.filter(m => !m.emBreve).length : 0;
   const escritos = C.mundos.filter(m => !m.emBreve).length;
+  // a Lynx da cena: aponta a prova da vez (ao lado dela no computador; na margem do revisor, na fileira dela, no celular);
+  // com tudo feito, volta feliz para a prateleira do revisor, onde a arte original a punha
+  const lynx = h('img', { class: `lynx-cena${daVez < 0 ? ' na-prateleira' : ''}`, src: daVez < 0 ? 'img/lynx-feliz.webp' : 'img/lynx-aponta.webp', alt: '', width: 420, height: 500, 'aria-hidden': 'true' });
+  if (daVez >= 0) {
+    const p = posicao(daVez), pc = CENA.pc, cel = CENA.cel;
+    // em geral ela senta à esquerda da prova da vez, virada para ela, sobre a prova anterior (já carimbada); na 04 isso é
+    // a prateleira do revisor. Na 01 e na 07 não há nada à esquerda, e na 10 o Caio ocupa o montante: lá ela vai à direita
+    const esquerda = ![0, 6, 9].includes(daVez);
+    lynx.classList.toggle('vira', esquerda);
+    const lx = esquerda ? p.x - 7.875 + 1 : p.x + pc.w - 1;
+    for (const [k, v] of Object.entries({ '--lx': `${lx}%`, '--ly': `${p.y + pc.h + 1.2}%`, '--lyc': `${p.yc + cel.h}%` })) lynx.style.setProperty(k, v);
+  }
   return h('section', { class: 'mapa-sec', 'aria-labelledby': 'mapa-t' },
     h('div', { class: 'mapa-cab' },
       h('h2', { id: 'mapa-t', tabindex: '-1' }, t('estante')),
       h('p', { class: 'sub' }, t('estanteTx')),
       escritos < C.mundos.length ? h('p', { class: 'small aviso-embreve' }, L(`${escritos} de ${C.mundos.length} mundos já estão no espelho; os marcados “Em breve” ainda estão sendo escritos.`, `${escritos} of ${C.mundos.length} worlds are on the board; those marked “Coming soon” are still being written.`)) : null),
     h('div', { class: 'mapa' },
-      h('picture', {}, h('source', { media: '(max-width: 760px)', srcset: 'img/cena-fundo-cel.webp', width: 900, height: 2040 }),
-        h('img', { class: 'mapa-fundo', src: 'img/cena-fundo.webp', width: 1600, height: 900, alt: L('A Redação Boreal à noite: pela janela entra a luz da aurora, que corre pelo espelho da edição ligando doze provas de página, em quatro atos. A lince Lynx aponta a prova da vez, o pica-pau Caio se agarra ao montante e a alce Dra. Marta confere uma prova perto da mesa.', 'The Boreal Newsroom at night: aurora light comes in through the window and runs across the edition board, linking twelve page proofs in four acts. Lynx the lynx points at the current proof, Caio the woodpecker clings to the upright and Dr. Marta the moose checks a proof near the desk.') })),
+      h('picture', {}, h('source', { media: '(max-width: 760px)', srcset: 'img/cena-fundo-cel-sem-lynx.webp', width: 900, height: 2040 }),
+        h('img', { class: 'mapa-fundo', src: 'img/cena-fundo-sem-lynx.webp', width: 1600, height: 900, alt: L('A Redação Boreal à noite: pela janela entra a luz da aurora, que corre pelo espelho da edição ligando doze provas de página, em quatro atos. A lince Lynx aponta a prova da vez, o pica-pau Caio se agarra ao montante e a alce Dra. Marta confere uma prova perto da mesa.', 'The Boreal Newsroom at night: aurora light comes in through the window and runs across the edition board, linking twelve page proofs in four acts. Lynx the lynx points at the current proof, Caio the woodpecker clings to the upright and Dr. Marta the moose checks a proof near the desk.') })),
       luz('pc', ate), luz('cel', ate),
-      h('ol', { class: 'mapa-provas' }, itens)));
+      h('ol', { class: 'mapa-provas' }, itens), lynx));
 }
 
 // ---------- um mundo: a prova aberta na mesa, com as três missões como tiras de prova ----------
