@@ -17,7 +17,10 @@ O mundo 01 (`ato1.py`) é o modelo: densidade, tom e uso das mecânicas. Cada ar
 - **Formatação no texto**: `**destaque**`, `` `código` `` (não quebra a linha e cola na pontuação) e `==afirmação a conferir==` (circulada em rubi; o leitor de tela ouve “afirmação a conferir:” antes). Linhas que começam com `- ` viram lista em `ideia` e `explica`. Nunca HTML.
 - **Mundos**: 3 missões por mundo, ids `mNNa`, `mNNb`, `mNNc`, com `mundo=NN`; os 12 mundos estão escritos (36 missões). As missões abrem em ordem.
 - **Ciclo do GDD** em cada missão: observar (caso real datado na abertura) → prever → experimentar → interpretar → transferir. Pelo menos uma mecânica de laboratório por missão; a missão c de cada mundo é o laboratório do mundo (`laboratorio=True`).
-- **Personagens** (`quem`, `aparte`, falas): `"lynx"` (ela, editora-chefe, guia), `"caio"` (ele, aprendiz, pica-pau-preto), `"marta"` (ela, Dra. Marta, diretora jurídica, alce). O cenário é a Redação Boreal (fictícia). Casos reais só com data e referência em `fontes`. Nenhuma marca ou versão de modelo de IA no texto.
+- **Personagens** (`quem`, `aparte`, falas): `"lynx"` (ela, editora-chefe, guia), `"caio"` (ele, aprendiz, pica-pau-preto), `"marta"` (ela, Dra. Marta, diretora jurídica, alce). O cenário é a Redação Boreal (fictícia). Casos reais só com data e referência em `fontes`. Nenhuma marca ou versão de modelo de IA no texto (nome de empresa num caso real datado é fato histórico e pode ficar; nome de modelo só no título de uma fonte).
+- **Inglês: glossário fixo e ortografia americana.** O cenário é **the Boreal Newsroom** (depois, “the newsroom”; nunca “Redação” no inglês), a diretora é **Dr. Marta** (com ponto), e tudo em inglês americano: *summarize, analyze, behavior, neighborhood, color, canceled, labeled, catalog, defense, license, ZIP code, résumé, truck, gas station*. Datas em inglês: “Dec 26, 2026” por extenso ou 12/26/2026 em número (mês antes do dia).
+- **Severidade coerente entre missões** (a prova de revisão exige a severidade exata): fonte, precedente ou instituto **inventado** é sempre bloqueante; dado de saúde, de criança ou adolescente e dado de terceiro **já enviado** também; promessa ao cliente que a política não dá (reembolso, prazo) é bloqueante. Se a severidade de um trecho puder ser defendida de dois jeitos, reescreva o trecho até ela ficar única.
+- **Gabarito único e mínimo**: no incidente, cada controle do gabarito tem de ser exigido por pelo menos um evento grave (se dá para tirar um e continuar passando, acrescente o evento que só ele barra); na rubrica, “parcial” nunca vai num critério inaceitável que a saída descumpre.
 - **Hífen sem quebra**: nomes com hífen em lugar apertado (botões, rótulos) usam `` `assim` `` ou ficam curtos; o jogo não parte `pica-pau` no meio dentro de código.
 
 ### Alternativas: giro e tamanho
@@ -126,7 +129,7 @@ pedido("Monte o pedido…", "Pergunta do leitor…", [peca("nota", "Anexar a not
 `missao(id, mundo, titulo, quem, abertura, ideia, termos, etapas, transf, regra, revisao, resumo=None, desafio=False, aparte=None, caso_real=None, fontes=None, laboratorio=False)`
 
 - `abertura`: a cena na Redação Boreal, na voz de `quem`. `aparte = (quem, texto)`: fala curta de outro personagem.
-- `caso_real = (data, texto)`: o caso datado que abre a missão; `fontes = [(referência, data de consulta)]` (vão para a aula aberta).
+- `caso_real = (data, texto)`: o caso datado que abre a missão; `fontes = [(referência, data de consulta)]` (vão para a aula aberta; quando a referência tem data ou palavra a traduzir, use `L(pt, en)`, com a data no formato de cada idioma).
 - `ideia`: o conceito, com lista em `- `. `termos = [termo(t, d), …]`: as “Palavras do caso” (a coluna ao lado mostra as que aparecem na etapa).
 - `etapas`: 3 ou 4 exercícios (ao menos um de laboratório). `transf`: um caso novo, sem a lição (escolha única). `regra`: a frase que vai para o caderno. `revisao`: perguntas de escolha única para a revisão espaçada e o “Já sei um pouco”.
 
