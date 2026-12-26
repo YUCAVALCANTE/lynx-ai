@@ -7,8 +7,8 @@ troca o idioma. A arte fica em conteudo/arte/*.svg: cena (topo inteiro, com o ma
 onde os mundos são desenhados), palco (chão dos personagens), demo e personagens. A composição de cada
 jogo (lado do texto, forma das divisórias, trilha e posição dos mundos no mapa) fica em conteudo/cenario.json.
 
-Uso: python3 scripts/gerar.py            (escreve index.html)
-     python3 scripts/gerar.py --conferir (falha se o index.html estiver desatualizado)
+Uso: python3 scripts/gerar.py            (escreve ementa/index.html; o jogo ocupa a raiz)
+     python3 scripts/gerar.py --conferir (falha se o ementa/index.html estiver desatualizado)
 Padrão dos sites de ementa da Code Fauna (decisão 0019 no repositório code-fauna).
 """
 import html, json, re, sys
@@ -23,7 +23,8 @@ ICONES = json.loads((RAIZ / "conteudo" / "icones.json").read_text(encoding="utf-
 junto = lambda s: re.sub(r"R\$ (?=\d)", "R$\u00a0", str(s))  # o valor não se separa do R$ na quebra de linha
 e = lambda s: html.escape(junto(s), quote=False)
 a = lambda s: html.escape(junto(s), quote=True)
-URL = f"https://yucavalcante.com/{S['slug']}/"
+URL = f"https://yucavalcante.com/{S['slug']}/ementa/"
+JOGO = f"/{S['slug']}/"
 
 
 def T(txt, tag="span", cls="", attrs=""):
@@ -62,8 +63,12 @@ cena_attr = (f' style="--cel-ar:{cel["w"]}/{cel["h"]};--cel-l:{144000 / cel["w"]
 
 # ---------- "Enquanto isso": jogo da coleção que já dá para jogar ----------
 ENQ = S["enquanto"]
-ENQ_URL = f"/{ENQ['slug']}/"
-ENQ_BTN = L(f"Enquanto isso, jogue o {ENQ['nome']}", f"Meanwhile, play {ENQ['nome']}")
+ENQ_URL = JOGO
+ENQ_BTN = L(f"Jogar o {ENQ['nome']}", f"Play {ENQ['nome']}")
+# o jogo já está no ar: quantos mundos e missões o conteúdo tem escritos
+J = json.loads((RAIZ / "conteudo" / "jogo.json").read_text(encoding="utf-8"))
+n_escritos = sum(1 for m in J["mundos"] if m["missoes"])
+n_missoes = J.get("total_previsto") or len(J["ordem"])
 
 # ---------- topo ----------
 nav = [("jornada", L("Jornada", "Journey")), ("missao", L("Missão", "Mission")),
@@ -72,7 +77,7 @@ nav_html = "".join(f'<a href="#{i}">{T(t)}</a>' for i, t in nav)
 
 ATOS = C["mapa"].get("rotulo_atos", L("atos", "acts"))
 stats = [(str(n_mundos), L("mundos", "worlds")), (str(n_atos), ATOS),
-         ("PT/EN", L("bilíngue", "bilingual")), ("0", L("custo", "cost"))]
+         (str(n_missoes), L("missões", "missions")), ("0", L("custo", "cost"))]
 stats_html = "".join(f'<li><b>{v}</b>{T(t)}</li>' for v, t in stats)
 
 w = S["widget"]
@@ -357,7 +362,7 @@ princ_html = "".join(f'<li class="revela"><span class="pr-n" aria-hidden="true">
 course = {
     "@context": "https://schema.org", "@type": "Course", "name": S["seo"]["titulo"]["pt"],
     "description": S["seo"]["desc"]["pt"], "url": URL, "inLanguage": ["pt-BR", "en"], "isAccessibleForFree": True,
-    "educationalLevel": S["nivel"], "teaches": S["seo"]["ensina"], "image": URL + "img/capa.png",
+    "educationalLevel": S["nivel"], "teaches": S["seo"]["ensina"], "image": URL + "../img/og.jpg",
     "provider": {"@type": "Organization", "name": "Code Fauna", "url": "https://yucavalcante.com/code-fauna/"},
     "author": {"@type": "Person", "name": "Yury Cavalcante", "url": "https://yucavalcante.com/"},
     "offers": {"@type": "Offer", "price": 0, "priceCurrency": "BRL", "category": "Free"},
@@ -376,24 +381,24 @@ pagina = f'''<!doctype html>
 <meta name="color-scheme" content="{S.get("esquema", "dark")}">
 <link rel="canonical" href="{URL}">
 <link rel="alternate" hreflang="pt-BR" href="{URL}">
+<link rel="alternate" hreflang="en" href="{URL}?lang=en">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Code Fauna">
 <meta property="og:title" content="{a(S["seo"]["titulo"]["pt"])}">
 <meta property="og:description" content="{a(S["seo"]["desc"]["pt"])}">
 <meta property="og:url" content="{URL}">
-<meta property="og:image" content="{URL}img/capa.png">
+<meta property="og:image" content="https://yucavalcante.com/{S['slug']}/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?{S["fontes"]["google"]}&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilo.css?v={S["versao_css"]}">
-<link rel="stylesheet" href="css/tema.css?v={S["versao_css"]}">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="stylesheet" href="../css/estilo.css?v={S["versao_css"]}">
+<link rel="stylesheet" href="../css/tema.css?v={S["versao_css"]}">
+<script src="/code-fauna/js/medicao.js" defer></script>
 <script type="application/ld+json">
 {json.dumps(course, ensure_ascii=False, indent=1)}
 </script>
@@ -404,7 +409,7 @@ pagina = f'''<!doctype html>
 <header class="topo">
   <div class="topo-in">
     <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna" data-aria-pt="Voltar para a Code Fauna" data-aria-en="Back to Code Fauna"><span aria-hidden="true">&lt;</span><span class="voltar-tx" aria-hidden="true"> Code Fauna</span></a>
-    <a class="marca" href="#inicio"><img src="img/favicon.svg" alt="" width="32" height="32"><span>{e(base)}<b>{e(suf)}</b></span></a>
+    <a class="marca" href="#inicio"><img src="../img/favicon.svg" alt="" width="32" height="32"><span>{e(base)}<b>{e(suf)}</b></span></a>
     <nav aria-label="Seções" data-aria-pt="Seções" data-aria-en="Sections">{nav_html}</nav>
     <div class="ajustes">
       <button type="button" class="ajuste" data-ajuste="movimento" aria-pressed="false" aria-label="Pausar animações" data-aria-pt="Pausar animações" data-aria-en="Pause animations"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
@@ -425,7 +430,7 @@ pagina = f'''<!doctype html>
         <div class="hero-acoes">
           <a class="btn primario" href="#jornada">{T(S["hero"].get("botao", L("Ver a ementa", "See the syllabus")))}</a>
           <a class="btn contorno" href="{ENQ_URL}">{T(ENQ_BTN)}</a>
-          <span class="status"><i aria-hidden="true"></i>{T(L("Em desenho · jogo ainda não disponível", "In design · game not available yet"))}</span>
+          <span class="status"><i aria-hidden="true"></i>{T(L(f"Jogo aberto · {n_escritos} de {n_mundos} mundos já no ar", f"Game open · {n_escritos} of {n_mundos} worlds live"))}</span>
         </div>
         <ul class="stats">{stats_html}</ul>
       </div>
@@ -510,23 +515,37 @@ pagina = f'''<!doctype html>
   <div class="wrap rodape-in">
     <div class="rodape-guia" aria-hidden="true">{arte(GUIA)}</div>
     <div>
-    <p><a class="marca" href="#inicio"><img src="img/favicon.svg" alt="" width="28" height="28"><span>{e(base)}<b>{e(suf)}</b></span></a></p>
-    {T(L(f"{nome} faz parte da Code Fauna, uma coleção gratuita e open source de jogos para aprender tecnologia. O jogo ainda está em desenho: esta ementa vem do documento de design e pode mudar.", f"{nome} is part of Code Fauna, a free and open source collection of games to learn technology. The game is still being designed: this syllabus comes from the design document and may change."), "p")}
-    <p class="links"><a href="/code-fauna/">{T(L("Todos os jogos da Code Fauna", "All Code Fauna games"))}</a><a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/{S["slug"]}.md">{T(L("Documento de design (GDD)", "Design document (GDD)"))}</a><a href="/code-fauna/privacidade/">{T(L("Privacidade", "Privacy"))}</a><a href="/code-fauna/termos/">{T(L("Termos de uso", "Terms of use"))}</a></p>
+    <p><a class="marca" href="#inicio"><img src="../img/favicon.svg" alt="" width="28" height="28"><span>{e(base)}<b>{e(suf)}</b></span></a></p>
+    {T(L(f"{nome} faz parte da Code Fauna, uma coleção gratuita e open source de jogos para aprender tecnologia. O jogo já está no ar e cresce mundo a mundo: esta ementa vem do documento de design e pode mudar.", f"{nome} is part of Code Fauna, a free and open source collection of games to learn technology. The game is live and grows world by world: this syllabus comes from the design document and may change."), "p")}
+    <p class="links"><a href="/code-fauna/">{T(L("Todos os jogos da Code Fauna", "All Code Fauna games"))}</a><a href="#inicio">{T(L("Ementa", "Syllabus"))}</a><a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/{S["slug"]}.md">{T(L("Documento de design (GDD)", "Design document (GDD)"))}</a><a href="https://github.com/YUCAVALCANTE/{S["slug"]}">{T(L("Código no GitHub", "Code on GitHub"))}</a><a href="/code-fauna/privacidade/">{T(L("Privacidade", "Privacy"))}</a><a href="/code-fauna/termos/">{T(L("Termos de uso", "Terms of use"))}</a></p>
     {T(L("Código sob AGPL-3.0, conteúdo e arte sob CC BY-NC-SA 4.0.", "Code under AGPL-3.0, content and art under CC BY-NC-SA 4.0."), "p", "licenca")}
     </div>
   </div>
 </footer>
-<script src="js/site.js?v={S["versao_css"]}"></script>
+<script src="../js/site.js?v={S["versao_css"]}"></script>
 </body>
 </html>
 '''
 
-arq = RAIZ / "index.html"
+# A CSP (style-src 'self') não aceita atributo style: cada estilo de elemento (só variáveis CSS de posição e cor)
+# vira uma regra numa folha própria, ementa/elementos.css, e o elemento ganha data-e="N".
+regras = []
+def _tira_style(m):
+    regras.append(m.group(1))
+    return f' data-e="{len(regras)}"'
+pagina = re.sub(r' style="([^"]*)"', _tira_style, pagina)
+css_elementos = "/* Gerado por scripts/gerar.py: estilos de cada elemento da ementa (a CSP não aceita atributo style). */\n" + "".join(
+    f'[data-e="{i}"] {{ {html.unescape(r)} }}\n' for i, r in enumerate(regras, 1))
+pagina = pagina.replace('<link rel="stylesheet" href="../css/tema.css', f'<link rel="stylesheet" href="elementos.css?v={S["versao_css"]}">\n<link rel="stylesheet" href="../css/tema.css', 1)
+
+arq = RAIZ / "ementa" / "index.html"
+arq_css = RAIZ / "ementa" / "elementos.css"
+arq.parent.mkdir(exist_ok=True)
 if "--conferir" in sys.argv:
-    if not arq.exists() or arq.read_text(encoding="utf-8") != pagina:
-        sys.exit("index.html desatualizado: rode python3 scripts/gerar.py")
-    print("index.html em dia com conteudo/.")
+    if not arq.exists() or arq.read_text(encoding="utf-8") != pagina or not arq_css.exists() or arq_css.read_text(encoding="utf-8") != css_elementos:
+        sys.exit("ementa/index.html desatualizado: rode python3 scripts/gerar.py")
+    print("ementa/index.html em dia com conteudo/.")
 else:
     arq.write_text(pagina, encoding="utf-8")
-    print(f"index.html gerado: {n_mundos} mundos, {n_atos} atos.")
+    arq_css.write_text(css_elementos, encoding="utf-8")
+    print(f"ementa/index.html gerado: {n_mundos} mundos, {n_atos} atos.")

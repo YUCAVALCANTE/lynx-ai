@@ -1,0 +1,15 @@
+# Segurança
+
+Encontrou uma falha? Não abra uma issue pública. Use **Security → Report a vulnerability** neste repositório no GitHub (aviso privado).
+
+## O que o jogo faz para se proteger
+
+- **Conta opcional.** Sem conta, o progresso fica só no navegador (localStorage) e nada de login é carregado. Com conta (Google, GitHub ou Microsoft, pelo Supabase com PKCE), cada pessoa só lê e grava a própria linha em `progresso_ai` (RLS). Apagar a conta apaga tudo (`apagar_minha_conta`).
+- **Certificado conferido no servidor**: o código é emitido por uma função do banco que lê o progresso salvo; o navegador não grava na tabela de certificados.
+- **Métricas anônimas**: só eventos (missão aberta, etapa concluída), nunca o que a pessoa escolhe ou escreve.
+- **Nenhuma IA de verdade é chamada**: os laboratórios (pedido, revisão, rubrica, incidente e contrafactual) usam respostas pré-escritas no conteúdo e regras puras em `js/jogo/lab-regras.js`. Nada que a pessoa marca sai do navegador.
+- **Nenhum HTML vindo do conteúdo**: o texto de `conteudo/jogo.json` vira nós de texto (sem `innerHTML`); só `**destaque**`, `` `código` `` e `==afirmação a conferir==` viram marcação, montada pelo próprio jogo.
+- **Content Security Policy** em todas as páginas (jogo, ementa, aulas e 404): nenhum script ou estilo inline, tudo servido do próprio site; conexões só com o Supabase e o contador GoatCounter.
+- **Biblioteca de login versionada** (`js/vendor/supabase.js`, supabase-js 2.119.2), conferida por SHA-256 no CI. Fontes locais.
+- **CI só de leitura** (`permissions: contents: read`), checkout fixado por hash e sem credenciais persistidas; teste de segurança comum da Code Fauna (`seguranca.yml`).
+- **Branch main protegida** por ruleset (`docs/github/ruleset-lynx-ai.json`): PR obrigatório, check `conteudo` verde, sem force push e sem exclusão.

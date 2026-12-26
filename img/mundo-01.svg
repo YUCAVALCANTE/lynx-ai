@@ -1,0 +1,353 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Literacy" xmlns:c2pa="http://c2pa.org/manifest"><defs>
+<filter id="i01-papel" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency="0.0667 0.1111" numOctaves="3" seed="205" result="f1"/>
+ <feColorMatrix in="f1" type="matrix" values="0 0 0 0 .55  0 0 0 0 .58  0 0 0 0 .8  0 0 0 .6 -.4" result="fibraClara"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.1111 0.0778" numOctaves="3" seed="206" result="f2"/>
+ <feColorMatrix in="f2" type="matrix" values="0 0 0 0 .02  0 0 0 0 .03  0 0 0 0 .1  0 0 0 1.1 -.62" result="fibraEscura"/>
+ <feTurbulence type="fractalNoise" baseFrequency="1.333" numOctaves="1" seed="207" result="p"/>
+ <feColorMatrix in="p" type="matrix" values="0 0 0 0 .78  0 0 0 0 .72  0 0 0 0 .95  0 0 0 14 -10.6" result="pintas"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0089" numOctaves="2" seed="208" result="m"/>
+ <feColorMatrix in="m" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 .05  0 0 0 .9 -.32" result="massa"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.778" numOctaves="2" seed="209" result="feltro"/>
+ <feDiffuseLighting in="feltro" surfaceScale="0.50" diffuseConstant="1" lighting-color="#fff" result="fl"><feDistantLight azimuth="225" elevation="62"/></feDiffuseLighting>
+ <feComposite in="SourceGraphic" in2="fl" operator="arithmetic" k1=".42" k2=".62" k3="0" k4="0" result="base"/>
+ <feMerge><feMergeNode in="base"/><feMergeNode in="massa"/><feMergeNode in="fibraEscura"/><feMergeNode in="fibraClara"/><feMergeNode in="pintas"/></feMerge>
+</filter>
+<filter id="i01-relevo" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency="0.133" numOctaves="2" seed="215" result="n"/>
+ <feDisplacementMap in="SourceAlpha" in2="n" scale="0.54" xChannelSelector="R" yChannelSelector="G" result="A"/>
+ <feGaussianBlur in="A" stdDeviation="0.68" result="B"/>
+ <feOffset in="B" dx="0.99" dy="1.08" result="Bs"/>
+ <feComposite in="A" in2="Bs" operator="arithmetic" k1="-1" k2="1" k3="0" k4="0" result="somb"/>
+ <feOffset in="B" dx="-0.72" dy="-0.77" result="Bl"/>
+ <feComposite in="A" in2="Bl" operator="arithmetic" k1="-1" k2="1" k3="0" k4="0" result="luz"/>
+ <feFlood flood-color="#05081c" flood-opacity=".9"/><feComposite in2="somb" operator="in" result="sombC"/>
+ <feFlood flood-color="#8e93c8" flood-opacity=".55"/><feComposite in2="luz" operator="in" result="luzC"/>
+ <feFlood flood-color="#0f1534" flood-opacity=".55"/><feComposite in2="A" operator="in" result="fundo"/>
+ <feMerge><feMergeNode in="fundo"/><feMergeNode in="sombC"/><feMergeNode in="luzC"/></feMerge>
+</filter>
+<filter id="i01-tinta" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency="0.156" numOctaves="2" seed="225" result="n"/>
+ <feDisplacementMap in="SourceGraphic" in2="n" scale="0.45" xChannelSelector="R" yChannelSelector="G" result="d"/>
+ <feTurbulence type="fractalNoise" baseFrequency="1.667" numOctaves="1" seed="226" result="sal"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0333" numOctaves="2" seed="227" result="nuv"/>
+ <feComposite in="sal" in2="nuv" operator="arithmetic" k1="0" k2=".85" k3=".25" k4="0" result="sn"/>
+ <feColorMatrix in="sn" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -8 7.0" result="salm"/>
+ <feComposite in="d" in2="salm" operator="in" result="tin"/>
+ <feMorphology in="d" operator="erode" radius="0.41" result="er"/>
+ <feComposite in="d" in2="er" operator="out" result="anel"/>
+ <feColorMatrix in="anel" type="matrix" values=".72 0 0 0 0  0 .72 0 0 0  0 0 .76 0 0  0 0 0 .55 0" result="anelC"/>
+ <feGaussianBlur in="SourceAlpha" stdDeviation="0.54" result="B"/>
+ <feOffset in="B" dx="0.59" dy="0.68" result="Bs"/>
+ <feComposite in="SourceAlpha" in2="Bs" operator="arithmetic" k1="-1" k2="1" k3="0" k4="0" result="somb"/>
+ <feFlood flood-color="#3a3350" flood-opacity=".38"/><feComposite in2="somb" operator="in" result="sombC"/>
+ <feComposite in="sombC" in2="tin" operator="in" result="sombT"/>
+ <feMerge><feMergeNode in="tin"/><feMergeNode in="anelC"/><feMergeNode in="sombT"/></feMerge>
+</filter>
+<filter id="i01-lilas" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency="0.1111" numOctaves="2" seed="235" result="bn"/>
+ <feDisplacementMap in="SourceGraphic" in2="bn" scale="0.63" xChannelSelector="R" yChannelSelector="G" result="d"/>
+ <feTurbulence type="fractalNoise" baseFrequency="2.000" numOctaves="1" seed="236" result="fib"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0667" numOctaves="2" seed="237" result="zona"/>
+ <feComposite in="fib" in2="zona" operator="arithmetic" k1="0" k2=".8" k3=".35" k4="0" result="fz"/>
+ <feColorMatrix in="fz" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -9.00 7.50" result="falhas"/>
+ <feComposite in="d" in2="falhas" operator="in" result="base"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0133 0.0400" numOctaves="2" seed="240" result="hn"/>
+ <feColorMatrix in="hn" type="matrix" values="1.9 -.4 0 0 -.25  -.6 .4 1.5 0 -.15  .7 1.3 -.5 0 -.05  0 0 0 0 0.34" result="hc"/>
+ <feComposite in="hc" in2="base" operator="in" result="hc2"/>
+ <feBlend in="hc2" in2="base" mode="screen" result="base2"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0078 0.0244" numOctaves="2" seed="239" result="rn"/>
+ <feColorMatrix in="rn" type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1" result="rg"/>
+ <feComponentTransfer in="rg" result="reflexo"><feFuncR type="table" tableValues=".3 .55 .95 .62 .38 .7 1 .8 .5"/><feFuncG type="table" tableValues=".3 .55 .95 .62 .38 .7 1 .8 .5"/><feFuncB type="table" tableValues=".3 .55 .95 .62 .38 .7 1 .8 .5"/></feComponentTransfer>
+ <feComposite in="base2" in2="reflexo" operator="arithmetic" k1="0.90" k2="0.45" k3="0" k4="0" result="base3"/>
+ <feGaussianBlur in="SourceAlpha" stdDeviation="0.99" result="ab"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0267 0.0089" numOctaves="2" seed="238" result="ondas"/>
+ <feComposite in="ab" in2="ondas" operator="arithmetic" k1="0" k2="1" k3=".55" k4="0" result="relevo"/>
+ <feSpecularLighting in="relevo" surfaceScale="1.44" specularConstant="0.85" specularExponent="22" lighting-color="#ffffff" result="esp">
+  <fePointLight x="-135" y="-225" z="117"/></feSpecularLighting>
+ <feComposite in="esp" in2="base" operator="in" result="esp2"/>
+ <feDiffuseLighting in="relevo" surfaceScale="1.08" diffuseConstant="1.05" lighting-color="#ffffff" result="dif">
+  <feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting>
+ <feComposite in="base3" in2="dif" operator="arithmetic" k1=".85" k2=".32" k3="0" k4="0" result="sombreada"/>
+ <feTurbulence type="fractalNoise" baseFrequency="3.11 0.56" numOctaves="1" seed="241" result="gr"/>
+ <feColorMatrix in="gr" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.2 0 0 0 -.45" result="grA"/>
+ <feComposite in="sombreada" in2="grA" operator="arithmetic" k1="-.22" k2="1" k3="0" k4="0" result="sg"/>
+ <feComposite in="sg" in2="base" operator="in" result="sb"/>
+ <feMorphology in="base" operator="dilate" radius="0.45" result="dil"/>
+ <feComposite in="dil" in2="base" operator="out" result="sulco"/>
+ <feFlood flood-color="#04061a" flood-opacity="0.42"/><feComposite in2="sulco" operator="in" result="sulcoC"/>
+ <feMerge><feMergeNode in="sulcoC"/><feMergeNode in="sb"/><feMergeNode in="esp2"/></feMerge>
+</filter>
+<filter id="i01-chapa" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency="0.1111" numOctaves="2" seed="239" result="bn"/>
+ <feDisplacementMap in="SourceGraphic" in2="bn" scale="0.63" xChannelSelector="R" yChannelSelector="G" result="d"/>
+ <feTurbulence type="fractalNoise" baseFrequency="2.000" numOctaves="1" seed="240" result="fib"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0667" numOctaves="2" seed="241" result="zona"/>
+ <feComposite in="fib" in2="zona" operator="arithmetic" k1="0" k2=".8" k3=".35" k4="0" result="fz"/>
+ <feColorMatrix in="fz" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -4.05 8.60" result="falhas"/>
+ <feComposite in="d" in2="falhas" operator="in" result="base"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0133 0.0400" numOctaves="2" seed="244" result="hn"/>
+ <feColorMatrix in="hn" type="matrix" values="1.9 -.4 0 0 -.25  -.6 .4 1.5 0 -.15  .7 1.3 -.5 0 -.05  0 0 0 0 0.22" result="hc"/>
+ <feComposite in="hc" in2="base" operator="in" result="hc2"/>
+ <feBlend in="hc2" in2="base" mode="screen" result="base2"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0078 0.0244" numOctaves="2" seed="243" result="rn"/>
+ <feColorMatrix in="rn" type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1" result="rg"/>
+ <feComponentTransfer in="rg" result="reflexo"><feFuncR type="table" tableValues=".3 .55 .95 .62 .38 .7 1 .8 .5"/><feFuncG type="table" tableValues=".3 .55 .95 .62 .38 .7 1 .8 .5"/><feFuncB type="table" tableValues=".3 .55 .95 .62 .38 .7 1 .8 .5"/></feComponentTransfer>
+ <feComposite in="base2" in2="reflexo" operator="arithmetic" k1="0.90" k2="0.45" k3="0" k4="0" result="base3"/>
+ <feGaussianBlur in="SourceAlpha" stdDeviation="1.17" result="ab"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0267 0.0089" numOctaves="2" seed="242" result="ondas"/>
+ <feComposite in="ab" in2="ondas" operator="arithmetic" k1="0" k2="1" k3=".55" k4="0" result="relevo"/>
+ <feSpecularLighting in="relevo" surfaceScale="1.44" specularConstant="0.85" specularExponent="22" lighting-color="#ffffff" result="esp">
+  <fePointLight x="-135" y="-225" z="117"/></feSpecularLighting>
+ <feComposite in="esp" in2="base" operator="in" result="esp2"/>
+ <feDiffuseLighting in="relevo" surfaceScale="1.08" diffuseConstant="1.05" lighting-color="#ffffff" result="dif">
+  <feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting>
+ <feComposite in="base3" in2="dif" operator="arithmetic" k1=".85" k2=".32" k3="0" k4="0" result="sombreada"/>
+ <feTurbulence type="fractalNoise" baseFrequency="3.11 0.56" numOctaves="1" seed="245" result="gr"/>
+ <feColorMatrix in="gr" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.2 0 0 0 -.45" result="grA"/>
+ <feComposite in="sombreada" in2="grA" operator="arithmetic" k1="-.22" k2="1" k3="0" k4="0" result="sg"/>
+ <feComposite in="sg" in2="base" operator="in" result="sb"/>
+ <feMorphology in="base" operator="dilate" radius="0.45" result="dil"/>
+ <feComposite in="dil" in2="base" operator="out" result="sulco"/>
+ <feFlood flood-color="#04061a" flood-opacity="0.42"/><feComposite in2="sulco" operator="in" result="sulcoC"/>
+ <feMerge><feMergeNode in="sulcoC"/><feMergeNode in="sb"/><feMergeNode in="esp2"/></feMerge>
+</filter>
+<filter id="i01-prata" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency="0.1111" numOctaves="2" seed="245" result="bn"/>
+ <feDisplacementMap in="SourceGraphic" in2="bn" scale="0.63" xChannelSelector="R" yChannelSelector="G" result="d"/>
+ <feTurbulence type="fractalNoise" baseFrequency="2.000" numOctaves="1" seed="246" result="fib"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0667" numOctaves="2" seed="247" result="zona"/>
+ <feComposite in="fib" in2="zona" operator="arithmetic" k1="0" k2=".8" k3=".35" k4="0" result="fz"/>
+ <feColorMatrix in="fz" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -4.95 8.40" result="falhas"/>
+ <feComposite in="d" in2="falhas" operator="in" result="base"/>
+ <feOffset in="base" result="base2"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0078 0.0244" numOctaves="2" seed="249" result="rn"/>
+ <feColorMatrix in="rn" type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1" result="rg"/>
+ <feComponentTransfer in="rg" result="reflexo"><feFuncR type="table" tableValues=".3 .55 .95 .62 .38 .7 1 .8 .5"/><feFuncG type="table" tableValues=".3 .55 .95 .62 .38 .7 1 .8 .5"/><feFuncB type="table" tableValues=".3 .55 .95 .62 .38 .7 1 .8 .5"/></feComponentTransfer>
+ <feComposite in="base2" in2="reflexo" operator="arithmetic" k1="0.90" k2="0.45" k3="0" k4="0" result="base3"/>
+ <feGaussianBlur in="SourceAlpha" stdDeviation="0.99" result="ab"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0267 0.0089" numOctaves="2" seed="248" result="ondas"/>
+ <feComposite in="ab" in2="ondas" operator="arithmetic" k1="0" k2="1" k3=".55" k4="0" result="relevo"/>
+ <feSpecularLighting in="relevo" surfaceScale="1.44" specularConstant="0.98" specularExponent="22" lighting-color="#ffffff" result="esp">
+  <fePointLight x="-135" y="-225" z="117"/></feSpecularLighting>
+ <feComposite in="esp" in2="base" operator="in" result="esp2"/>
+ <feDiffuseLighting in="relevo" surfaceScale="1.08" diffuseConstant="1.05" lighting-color="#ffffff" result="dif">
+  <feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting>
+ <feComposite in="base3" in2="dif" operator="arithmetic" k1=".85" k2=".32" k3="0" k4="0" result="sombreada"/>
+ <feTurbulence type="fractalNoise" baseFrequency="3.11 0.56" numOctaves="1" seed="251" result="gr"/>
+ <feColorMatrix in="gr" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.2 0 0 0 -.45" result="grA"/>
+ <feComposite in="sombreada" in2="grA" operator="arithmetic" k1="-.22" k2="1" k3="0" k4="0" result="sg"/>
+ <feComposite in="sg" in2="base" operator="in" result="sb"/>
+ <feMorphology in="base" operator="dilate" radius="0.45" result="dil"/>
+ <feComposite in="dil" in2="base" operator="out" result="sulco"/>
+ <feFlood flood-color="#04061a" flood-opacity="0.42"/><feComposite in2="sulco" operator="in" result="sulcoC"/>
+ <feMerge><feMergeNode in="sulcoC"/><feMergeNode in="sb"/><feMergeNode in="esp2"/></feMerge>
+</filter>
+<filter id="i01-grafite" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency="0.1111" numOctaves="2" seed="255" result="bn"/>
+ <feDisplacementMap in="SourceGraphic" in2="bn" scale="0.63" xChannelSelector="R" yChannelSelector="G" result="d"/>
+ <feTurbulence type="fractalNoise" baseFrequency="2.000" numOctaves="1" seed="256" result="fib"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0667" numOctaves="2" seed="257" result="zona"/>
+ <feComposite in="fib" in2="zona" operator="arithmetic" k1="0" k2=".8" k3=".35" k4="0" result="fz"/>
+ <feColorMatrix in="fz" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -7.20 7.90" result="falhas"/>
+ <feComposite in="d" in2="falhas" operator="in" result="base"/>
+ <feOffset in="base" result="base2"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0078 0.0244" numOctaves="2" seed="259" result="rn"/>
+ <feColorMatrix in="rn" type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1" result="rg"/>
+ <feComponentTransfer in="rg" result="reflexo"><feFuncR type="table" tableValues=".3 .55 .95 .62 .38 .7 1 .8 .5"/><feFuncG type="table" tableValues=".3 .55 .95 .62 .38 .7 1 .8 .5"/><feFuncB type="table" tableValues=".3 .55 .95 .62 .38 .7 1 .8 .5"/></feComponentTransfer>
+ <feComposite in="base2" in2="reflexo" operator="arithmetic" k1="0.90" k2="0.45" k3="0" k4="0" result="base3"/>
+ <feGaussianBlur in="SourceAlpha" stdDeviation="0.99" result="ab"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0267 0.0089" numOctaves="2" seed="258" result="ondas"/>
+ <feComposite in="ab" in2="ondas" operator="arithmetic" k1="0" k2="1" k3=".55" k4="0" result="relevo"/>
+ <feSpecularLighting in="relevo" surfaceScale="1.44" specularConstant="1.10" specularExponent="22" lighting-color="#ffffff" result="esp">
+  <fePointLight x="-135" y="-225" z="117"/></feSpecularLighting>
+ <feComposite in="esp" in2="base" operator="in" result="esp2"/>
+ <feDiffuseLighting in="relevo" surfaceScale="1.08" diffuseConstant="1.05" lighting-color="#ffffff" result="dif">
+  <feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting>
+ <feComposite in="base3" in2="dif" operator="arithmetic" k1=".85" k2=".32" k3="0" k4="0" result="sombreada"/>
+ <feTurbulence type="fractalNoise" baseFrequency="3.11 0.56" numOctaves="1" seed="261" result="gr"/>
+ <feColorMatrix in="gr" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.2 0 0 0 -.45" result="grA"/>
+ <feComposite in="sombreada" in2="grA" operator="arithmetic" k1="-.22" k2="1" k3="0" k4="0" result="sg"/>
+ <feComposite in="sg" in2="base" operator="in" result="sb"/>
+ <feMorphology in="base" operator="dilate" radius="0.45" result="dil"/>
+ <feComposite in="dil" in2="base" operator="out" result="sulco"/>
+ <feFlood flood-color="#04061a" flood-opacity="0.42"/><feComposite in2="sulco" operator="in" result="sulcoC"/>
+ <feMerge><feMergeNode in="sulcoC"/><feMergeNode in="sb"/><feMergeNode in="esp2"/></feMerge>
+</filter>
+<filter id="i01-rubi" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency="0.1111" numOctaves="2" seed="265" result="bn"/>
+ <feDisplacementMap in="SourceGraphic" in2="bn" scale="0.63" xChannelSelector="R" yChannelSelector="G" result="d"/>
+ <feTurbulence type="fractalNoise" baseFrequency="2.000" numOctaves="1" seed="266" result="fib"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0667" numOctaves="2" seed="267" result="zona"/>
+ <feComposite in="fib" in2="zona" operator="arithmetic" k1="0" k2=".8" k3=".35" k4="0" result="fz"/>
+ <feColorMatrix in="fz" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -9.00 7.50" result="falhas"/>
+ <feComposite in="d" in2="falhas" operator="in" result="base"/>
+ <feOffset in="base" result="base2"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0078 0.0244" numOctaves="2" seed="269" result="rn"/>
+ <feColorMatrix in="rn" type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1" result="rg"/>
+ <feComponentTransfer in="rg" result="reflexo"><feFuncR type="table" tableValues=".3 .55 .95 .62 .38 .7 1 .8 .5"/><feFuncG type="table" tableValues=".3 .55 .95 .62 .38 .7 1 .8 .5"/><feFuncB type="table" tableValues=".3 .55 .95 .62 .38 .7 1 .8 .5"/></feComponentTransfer>
+ <feComposite in="base2" in2="reflexo" operator="arithmetic" k1="0.90" k2="0.45" k3="0" k4="0" result="base3"/>
+ <feGaussianBlur in="SourceAlpha" stdDeviation="0.99" result="ab"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0267 0.0089" numOctaves="2" seed="268" result="ondas"/>
+ <feComposite in="ab" in2="ondas" operator="arithmetic" k1="0" k2="1" k3=".55" k4="0" result="relevo"/>
+ <feSpecularLighting in="relevo" surfaceScale="1.44" specularConstant="0.77" specularExponent="22" lighting-color="#ffffff" result="esp">
+  <fePointLight x="-135" y="-225" z="117"/></feSpecularLighting>
+ <feComposite in="esp" in2="base" operator="in" result="esp2"/>
+ <feDiffuseLighting in="relevo" surfaceScale="1.08" diffuseConstant="1.05" lighting-color="#ffffff" result="dif">
+  <feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting>
+ <feComposite in="base3" in2="dif" operator="arithmetic" k1=".85" k2=".32" k3="0" k4="0" result="sombreada"/>
+ <feTurbulence type="fractalNoise" baseFrequency="3.11 0.56" numOctaves="1" seed="271" result="gr"/>
+ <feColorMatrix in="gr" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.2 0 0 0 -.45" result="grA"/>
+ <feComposite in="sombreada" in2="grA" operator="arithmetic" k1="-.22" k2="1" k3="0" k4="0" result="sg"/>
+ <feComposite in="sg" in2="base" operator="in" result="sb"/>
+ <feMorphology in="base" operator="dilate" radius="0.45" result="dil"/>
+ <feComposite in="dil" in2="base" operator="out" result="sulco"/>
+ <feFlood flood-color="#04061a" flood-opacity="0.42"/><feComposite in2="sulco" operator="in" result="sulcoC"/>
+ <feMerge><feMergeNode in="sulcoC"/><feMergeNode in="sb"/><feMergeNode in="esp2"/></feMerge>
+</filter>
+<filter id="i01-corpo" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency="0.1111" numOctaves="2" seed="275" result="bn"/>
+ <feDisplacementMap in="SourceGraphic" in2="bn" scale="0.63" xChannelSelector="R" yChannelSelector="G" result="d"/>
+ <feTurbulence type="fractalNoise" baseFrequency="2.000" numOctaves="1" seed="276" result="fib"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0667" numOctaves="2" seed="277" result="zona"/>
+ <feComposite in="fib" in2="zona" operator="arithmetic" k1="0" k2=".8" k3=".35" k4="0" result="fz"/>
+ <feColorMatrix in="fz" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -8.10 7.70" result="falhas"/>
+ <feComposite in="d" in2="falhas" operator="in" result="base"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0133 0.0400" numOctaves="2" seed="280" result="hn"/>
+ <feColorMatrix in="hn" type="matrix" values="1.9 -.4 0 0 -.25  -.6 .4 1.5 0 -.15  .7 1.3 -.5 0 -.05  0 0 0 0 0.16" result="hc"/>
+ <feComposite in="hc" in2="base" operator="in" result="hc2"/>
+ <feBlend in="hc2" in2="base" mode="screen" result="base2"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0078 0.0244" numOctaves="2" seed="279" result="rn"/>
+ <feColorMatrix in="rn" type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1" result="rg"/>
+ <feComponentTransfer in="rg" result="reflexo"><feFuncR type="table" tableValues=".3 .55 .95 .62 .38 .7 1 .8 .5"/><feFuncG type="table" tableValues=".3 .55 .95 .62 .38 .7 1 .8 .5"/><feFuncB type="table" tableValues=".3 .55 .95 .62 .38 .7 1 .8 .5"/></feComponentTransfer>
+ <feComposite in="base2" in2="reflexo" operator="arithmetic" k1="0.41" k2="0.75" k3="0" k4="0" result="base3"/>
+ <feGaussianBlur in="SourceAlpha" stdDeviation="1.62" result="ab"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0267 0.0089" numOctaves="2" seed="278" result="ondas"/>
+ <feComposite in="ab" in2="ondas" operator="arithmetic" k1="0" k2="1" k3=".55" k4="0" result="relevo"/>
+ <feSpecularLighting in="relevo" surfaceScale="1.44" specularConstant="0.55" specularExponent="22" lighting-color="#ffffff" result="esp">
+  <fePointLight x="-135" y="-225" z="117"/></feSpecularLighting>
+ <feComposite in="esp" in2="base" operator="in" result="esp2"/>
+ <feDiffuseLighting in="relevo" surfaceScale="1.08" diffuseConstant="1.05" lighting-color="#ffffff" result="dif">
+  <feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting>
+ <feComposite in="base3" in2="dif" operator="arithmetic" k1=".85" k2=".32" k3="0" k4="0" result="sombreada"/>
+ <feTurbulence type="fractalNoise" baseFrequency="3.11 0.56" numOctaves="1" seed="281" result="gr"/>
+ <feColorMatrix in="gr" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.2 0 0 0 -.45" result="grA"/>
+ <feComposite in="sombreada" in2="grA" operator="arithmetic" k1="-.22" k2="1" k3="0" k4="0" result="sg"/>
+ <feComposite in="sg" in2="base" operator="in" result="sb"/>
+ <feMorphology in="base" operator="dilate" radius="0.45" result="dil"/>
+ <feComposite in="dil" in2="base" operator="out" result="sulco"/>
+ <feFlood flood-color="#04061a" flood-opacity="0.42"/><feComposite in2="sulco" operator="in" result="sulcoC"/>
+ <feMerge><feMergeNode in="sulcoC"/><feMergeNode in="sb"/><feMergeNode in="esp2"/></feMerge>
+</filter>
+<filter id="i01-corpoG" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency="0.1111" numOctaves="2" seed="285" result="bn"/>
+ <feDisplacementMap in="SourceGraphic" in2="bn" scale="0.63" xChannelSelector="R" yChannelSelector="G" result="d"/>
+ <feTurbulence type="fractalNoise" baseFrequency="2.000" numOctaves="1" seed="286" result="fib"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0667" numOctaves="2" seed="287" result="zona"/>
+ <feComposite in="fib" in2="zona" operator="arithmetic" k1="0" k2=".8" k3=".35" k4="0" result="fz"/>
+ <feColorMatrix in="fz" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -7.20 7.90" result="falhas"/>
+ <feComposite in="d" in2="falhas" operator="in" result="base"/>
+ <feOffset in="base" result="base2"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0078 0.0244" numOctaves="2" seed="289" result="rn"/>
+ <feColorMatrix in="rn" type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1" result="rg"/>
+ <feComponentTransfer in="rg" result="reflexo"><feFuncR type="table" tableValues=".3 .55 .95 .62 .38 .7 1 .8 .5"/><feFuncG type="table" tableValues=".3 .55 .95 .62 .38 .7 1 .8 .5"/><feFuncB type="table" tableValues=".3 .55 .95 .62 .38 .7 1 .8 .5"/></feComponentTransfer>
+ <feComposite in="base2" in2="reflexo" operator="arithmetic" k1="0.41" k2="0.75" k3="0" k4="0" result="base3"/>
+ <feGaussianBlur in="SourceAlpha" stdDeviation="1.62" result="ab"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0267 0.0089" numOctaves="2" seed="288" result="ondas"/>
+ <feComposite in="ab" in2="ondas" operator="arithmetic" k1="0" k2="1" k3=".55" k4="0" result="relevo"/>
+ <feSpecularLighting in="relevo" surfaceScale="1.44" specularConstant="0.85" specularExponent="22" lighting-color="#ffffff" result="esp">
+  <fePointLight x="-135" y="-225" z="117"/></feSpecularLighting>
+ <feComposite in="esp" in2="base" operator="in" result="esp2"/>
+ <feDiffuseLighting in="relevo" surfaceScale="1.08" diffuseConstant="1.05" lighting-color="#ffffff" result="dif">
+  <feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting>
+ <feComposite in="base3" in2="dif" operator="arithmetic" k1=".85" k2=".32" k3="0" k4="0" result="sombreada"/>
+ <feTurbulence type="fractalNoise" baseFrequency="3.11 0.56" numOctaves="1" seed="291" result="gr"/>
+ <feColorMatrix in="gr" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.2 0 0 0 -.45" result="grA"/>
+ <feComposite in="sombreada" in2="grA" operator="arithmetic" k1="-.22" k2="1" k3="0" k4="0" result="sg"/>
+ <feComposite in="sg" in2="base" operator="in" result="sb"/>
+ <feMorphology in="base" operator="dilate" radius="0.45" result="dil"/>
+ <feComposite in="dil" in2="base" operator="out" result="sulco"/>
+ <feFlood flood-color="#04061a" flood-opacity="0.42"/><feComposite in2="sulco" operator="in" result="sulcoC"/>
+ <feMerge><feMergeNode in="sulcoC"/><feMergeNode in="sb"/><feMergeNode in="esp2"/></feMerge>
+</filter>
+<filter id="i01-corpoP" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency="0.1111" numOctaves="2" seed="289" result="bn"/>
+ <feDisplacementMap in="SourceGraphic" in2="bn" scale="0.63" xChannelSelector="R" yChannelSelector="G" result="d"/>
+ <feTurbulence type="fractalNoise" baseFrequency="2.000" numOctaves="1" seed="290" result="fib"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0667" numOctaves="2" seed="291" result="zona"/>
+ <feComposite in="fib" in2="zona" operator="arithmetic" k1="0" k2=".8" k3=".35" k4="0" result="fz"/>
+ <feColorMatrix in="fz" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -7.20 7.90" result="falhas"/>
+ <feComposite in="d" in2="falhas" operator="in" result="base"/>
+ <feOffset in="base" result="base2"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0078 0.0244" numOctaves="2" seed="293" result="rn"/>
+ <feColorMatrix in="rn" type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1" result="rg"/>
+ <feComponentTransfer in="rg" result="reflexo"><feFuncR type="table" tableValues=".3 .55 .95 .62 .38 .7 1 .8 .5"/><feFuncG type="table" tableValues=".3 .55 .95 .62 .38 .7 1 .8 .5"/><feFuncB type="table" tableValues=".3 .55 .95 .62 .38 .7 1 .8 .5"/></feComponentTransfer>
+ <feComposite in="base2" in2="reflexo" operator="arithmetic" k1="0.41" k2="0.75" k3="0" k4="0" result="base3"/>
+ <feGaussianBlur in="SourceAlpha" stdDeviation="1.35" result="ab"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0267 0.0089" numOctaves="2" seed="292" result="ondas"/>
+ <feComposite in="ab" in2="ondas" operator="arithmetic" k1="0" k2="1" k3=".55" k4="0" result="relevo"/>
+ <feSpecularLighting in="relevo" surfaceScale="1.44" specularConstant="0.68" specularExponent="22" lighting-color="#ffffff" result="esp">
+  <fePointLight x="-135" y="-225" z="117"/></feSpecularLighting>
+ <feComposite in="esp" in2="base" operator="in" result="esp2"/>
+ <feDiffuseLighting in="relevo" surfaceScale="1.08" diffuseConstant="1.05" lighting-color="#ffffff" result="dif">
+  <feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting>
+ <feComposite in="base3" in2="dif" operator="arithmetic" k1=".85" k2=".32" k3="0" k4="0" result="sombreada"/>
+ <feTurbulence type="fractalNoise" baseFrequency="3.11 0.56" numOctaves="1" seed="295" result="gr"/>
+ <feColorMatrix in="gr" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.2 0 0 0 -.45" result="grA"/>
+ <feComposite in="sombreada" in2="grA" operator="arithmetic" k1="-.22" k2="1" k3="0" k4="0" result="sg"/>
+ <feComposite in="sg" in2="base" operator="in" result="sb"/>
+ <feMorphology in="base" operator="dilate" radius="0.45" result="dil"/>
+ <feComposite in="dil" in2="base" operator="out" result="sulco"/>
+ <feFlood flood-color="#04061a" flood-opacity="0.42"/><feComposite in2="sulco" operator="in" result="sulcoC"/>
+ <feMerge><feMergeNode in="sulcoC"/><feMergeNode in="sb"/><feMergeNode in="esp2"/></feMerge>
+</filter>
+<filter id="i01-estampa" x="-6%" y="-10%" width="112%" height="120%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency="0.178" numOctaves="1" seed="305" result="n"/>
+ <feDisplacementMap in="SourceGraphic" in2="n" scale="0.36" xChannelSelector="R" yChannelSelector="G" result="d"/>
+ <feTurbulence type="fractalNoise" baseFrequency="1.556 0.667" numOctaves="1" seed="306" result="g"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0667" numOctaves="1" seed="307" result="z"/>
+ <feComposite in="g" in2="z" operator="arithmetic" k1="0" k2=".7" k3=".5" k4="0" result="gz"/>
+ <feColorMatrix in="gz" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.4 3.5" result="m"/>
+ <feComposite in="d" in2="m" operator="in" result="f"/>
+ <feOffset in="SourceAlpha" dx="1.10" dy="1.10" result="a1"/><feComposite in="SourceAlpha" in2="a1" operator="out" result="luz"/>
+ <feOffset in="SourceAlpha" dx="-0.90" dy="-0.90" result="a3"/><feComposite in="SourceAlpha" in2="a3" operator="out" result="sint"/>
+ <feOffset in="SourceAlpha" dx="1.60" dy="1.80" result="a2"/><feComposite in="a2" in2="SourceAlpha" operator="out" result="proj"/>
+ <feFlood flood-color="#f4f0ff" flood-opacity=".7"/><feComposite in2="luz" operator="in" result="luzC"/>
+ <feFlood flood-color="#160f3a" flood-opacity=".55"/><feComposite in2="sint" operator="in" result="sintC"/>
+ <feFlood flood-color="#01020a" flood-opacity=".95"/><feComposite in2="proj" operator="in" result="projC"/>
+ <feMerge><feMergeNode in="projC"/><feMergeNode in="f"/><feMergeNode in="sintC"/><feMergeNode in="luzC"/></feMerge></filter>
+<filter id="i01-fosca" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency="0.1111" numOctaves="2" seed="293" result="bn"/>
+ <feDisplacementMap in="SourceGraphic" in2="bn" scale="0.63" xChannelSelector="R" yChannelSelector="G" result="d"/>
+ <feTurbulence type="fractalNoise" baseFrequency="2.000" numOctaves="1" seed="294" result="fib"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0667" numOctaves="2" seed="295" result="zona"/>
+ <feComposite in="fib" in2="zona" operator="arithmetic" k1="0" k2=".8" k3=".35" k4="0" result="fz"/>
+ <feColorMatrix in="fz" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -8.10 7.70" result="falhas"/>
+ <feComposite in="d" in2="falhas" operator="in" result="base"/>
+ <feOffset in="base" result="base2"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0078 0.0244" numOctaves="2" seed="297" result="rn"/>
+ <feColorMatrix in="rn" type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1" result="rg"/>
+ <feComponentTransfer in="rg" result="reflexo"><feFuncR type="table" tableValues=".3 .55 .95 .62 .38 .7 1 .8 .5"/><feFuncG type="table" tableValues=".3 .55 .95 .62 .38 .7 1 .8 .5"/><feFuncB type="table" tableValues=".3 .55 .95 .62 .38 .7 1 .8 .5"/></feComponentTransfer>
+ <feComposite in="base2" in2="reflexo" operator="arithmetic" k1="0.09" k2="0.94" k3="0" k4="0" result="base3"/>
+ <feGaussianBlur in="SourceAlpha" stdDeviation="0.27" result="ab"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.0267 0.0089" numOctaves="2" seed="296" result="ondas"/>
+ <feComposite in="ab" in2="ondas" operator="arithmetic" k1="0" k2="1" k3=".55" k4="0" result="relevo"/>
+ <feSpecularLighting in="relevo" surfaceScale="1.44" specularConstant="0.21" specularExponent="22" lighting-color="#ffffff" result="esp">
+  <fePointLight x="-135" y="-225" z="117"/></feSpecularLighting>
+ <feComposite in="esp" in2="base" operator="in" result="esp2"/>
+ <feDiffuseLighting in="relevo" surfaceScale="1.08" diffuseConstant="1.05" lighting-color="#ffffff" result="dif">
+  <feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting>
+ <feComposite in="base3" in2="dif" operator="arithmetic" k1=".85" k2=".32" k3="0" k4="0" result="sombreada"/>
+ <feTurbulence type="fractalNoise" baseFrequency="3.11 0.56" numOctaves="1" seed="299" result="gr"/>
+ <feColorMatrix in="gr" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.2 0 0 0 -.45" result="grA"/>
+ <feComposite in="sombreada" in2="grA" operator="arithmetic" k1="-.22" k2="1" k3="0" k4="0" result="sg"/>
+ <feComposite in="sg" in2="base" operator="in" result="sb"/>
+ <feMorphology in="base" operator="dilate" radius="0.45" result="dil"/>
+ <feComposite in="dil" in2="base" operator="out" result="sulco"/>
+ <feFlood flood-color="#04061a" flood-opacity="0"/><feComposite in2="sulco" operator="in" result="sulcoC"/>
+ <feMerge><feMergeNode in="sulcoC"/><feMergeNode in="sb"/><feMergeNode in="esp2"/></feMerge>
+</filter>
+<filter id="i01-sombra" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="3.1"/></filter>
+<filter id="i01-macio" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.1"/></filter>
+<filter id="i01-brilho" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8.1"/></filter>
+</defs><defs><pattern id="i01-gIc" patternUnits="userSpaceOnUse" width="72" height="72" patternTransform="rotate(0) scale(0.7)"><rect width="72" height="72" fill="#b8a0f2"/><path d="M0.0 -4.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M4.5 0.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#a8c2f0"/><path d="M0.0 4.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#dcbcf2"/><path d="M4.5 9.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M0.0 13.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M4.5 18.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c9b4ff"/><path d="M0.0 22.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c9b4ff"/><path d="M4.5 27.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M0.0 31.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#dcbcf2"/><path d="M4.5 36.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#b8a0f2"/><path d="M0.0 40.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c9b4ff"/><path d="M4.5 45.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c9b4ff"/><path d="M0.0 49.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#dcbcf2"/><path d="M4.5 54.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#dcbcf2"/><path d="M0.0 58.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M4.5 63.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c9b4ff"/><path d="M9.0 -4.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#dcbcf2"/><path d="M13.5 0.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M9.0 4.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M13.5 9.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#b8a0f2"/><path d="M9.0 13.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c9b4ff"/><path d="M13.5 18.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#dcbcf2"/><path d="M9.0 22.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M13.5 27.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#b8a0f2"/><path d="M9.0 31.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#b8a0f2"/><path d="M13.5 36.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M9.0 40.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#dcbcf2"/><path d="M13.5 45.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M9.0 49.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M13.5 54.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c9b4ff"/><path d="M9.0 58.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c9b4ff"/><path d="M13.5 63.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#a8c2f0"/><path d="M18.0 -4.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#b8a0f2"/><path d="M22.5 0.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#b8a0f2"/><path d="M18.0 4.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c9b4ff"/><path d="M22.5 9.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#a8c2f0"/><path d="M18.0 13.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M22.5 18.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M18.0 22.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c9b4ff"/><path d="M22.5 27.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c9b4ff"/><path d="M18.0 31.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#dcbcf2"/><path d="M22.5 36.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#dcbcf2"/><path d="M18.0 40.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M22.5 45.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M18.0 49.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c9b4ff"/><path d="M22.5 54.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#dcbcf2"/><path d="M18.0 58.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M22.5 63.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M27.0 -4.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c9b4ff"/><path d="M31.5 0.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#dcbcf2"/><path d="M27.0 4.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M31.5 9.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#b8a0f2"/><path d="M27.0 13.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#b8a0f2"/><path d="M31.5 18.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c9b4ff"/><path d="M27.0 22.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M31.5 27.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M27.0 31.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M31.5 36.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#b8a0f2"/><path d="M27.0 40.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c9b4ff"/><path d="M31.5 45.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#a8c2f0"/><path d="M27.0 49.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M31.5 54.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M27.0 58.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#b8a0f2"/><path d="M31.5 63.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c9b4ff"/><path d="M36.0 -4.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M40.5 0.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M36.0 4.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c9b4ff"/><path d="M40.5 9.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c9b4ff"/><path d="M36.0 13.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#dcbcf2"/><path d="M40.5 18.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#dcbcf2"/><path d="M36.0 22.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M40.5 27.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c9b4ff"/><path d="M36.0 31.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M40.5 36.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#a8c2f0"/><path d="M36.0 40.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#dcbcf2"/><path d="M40.5 45.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#b8a0f2"/><path d="M36.0 49.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c9b4ff"/><path d="M40.5 54.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c9b4ff"/><path d="M36.0 58.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#dcbcf2"/><path d="M40.5 63.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M45.0 -4.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#b8a0f2"/><path d="M49.5 0.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#a8c2f0"/><path d="M45.0 4.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#a8c2f0"/><path d="M49.5 9.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M45.0 13.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M49.5 18.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#b8a0f2"/><path d="M45.0 22.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#a8c2f0"/><path d="M49.5 27.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#a8c2f0"/><path d="M45.0 31.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M49.5 36.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#b8a0f2"/><path d="M45.0 40.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M49.5 45.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#a8c2f0"/><path d="M45.0 49.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#a8c2f0"/><path d="M49.5 54.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#dcbcf2"/><path d="M45.0 58.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#b8a0f2"/><path d="M49.5 63.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c9b4ff"/><path d="M54.0 -4.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#dcbcf2"/><path d="M58.5 0.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#dcbcf2"/><path d="M54.0 4.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M58.5 9.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#b8a0f2"/><path d="M54.0 13.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c9b4ff"/><path d="M58.5 18.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M54.0 22.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M58.5 27.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#b8a0f2"/><path d="M54.0 31.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#b8a0f2"/><path d="M58.5 36.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c9b4ff"/><path d="M54.0 40.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#dcbcf2"/><path d="M58.5 45.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M54.0 49.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M58.5 54.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c9b4ff"/><path d="M54.0 58.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c9b4ff"/><path d="M58.5 63.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#dcbcf2"/><path d="M63.0 -4.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M67.5 0.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#b8a0f2"/><path d="M63.0 4.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#a8c2f0"/><path d="M67.5 9.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#dcbcf2"/><path d="M63.0 13.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#dcbcf2"/><path d="M67.5 18.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#b8a0f2"/><path d="M63.0 22.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c9b4ff"/><path d="M67.5 27.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M63.0 31.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#dcbcf2"/><path d="M67.5 36.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M63.0 40.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M67.5 45.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c9b4ff"/><path d="M63.0 49.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c9b4ff"/><path d="M67.5 54.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#dcbcf2"/><path d="M63.0 58.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#ab95ea"/><path d="M67.5 63.0l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#b8a0f2"/></pattern><pattern id="i01-gIp" patternUnits="userSpaceOnUse" width="56" height="56" patternTransform="rotate(0) scale(0.5)"><rect width="56" height="56" fill="#dfe3ec"/><path d="M0.0 -3.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M3.5 0.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#cfc6f3"/><path d="M0.0 3.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#ecd8e8"/><path d="M3.5 7.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#d6dbe6"/><path d="M0.0 10.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#d6dbe6"/><path d="M3.5 14.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M0.0 17.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#cfc6f3"/><path d="M3.5 21.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M0.0 24.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#c9e2e6"/><path d="M3.5 28.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#ecd8e8"/><path d="M0.0 31.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#d6dbe6"/><path d="M3.5 35.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#dfe3ec"/><path d="M0.0 38.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#cfc6f3"/><path d="M3.5 42.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#cfc6f3"/><path d="M0.0 45.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M3.5 49.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#d6dbe6"/><path d="M7.0 -3.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#c9e2e6"/><path d="M10.5 0.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#ecd8e8"/><path d="M7.0 3.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M10.5 7.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#dfe3ec"/><path d="M7.0 10.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#cfc6f3"/><path d="M10.5 14.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#cfc6f3"/><path d="M7.0 17.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#ecd8e8"/><path d="M10.5 21.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#d6dbe6"/><path d="M7.0 24.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M10.5 28.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M7.0 31.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#dfe3ec"/><path d="M10.5 35.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#c9e2e6"/><path d="M7.0 38.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#ecd8e8"/><path d="M10.5 42.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#d6dbe6"/><path d="M7.0 45.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M10.5 49.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M14.0 -3.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M17.5 0.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M14.0 3.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#cfc6f3"/><path d="M17.5 7.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#cfc6f3"/><path d="M14.0 10.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M17.5 14.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#d6dbe6"/><path d="M14.0 17.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#d6dbe6"/><path d="M17.5 21.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M14.0 24.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#dfe3ec"/><path d="M17.5 28.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#c9e2e6"/><path d="M14.0 31.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#ecd8e8"/><path d="M17.5 35.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M14.0 38.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M17.5 42.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#dfe3ec"/><path d="M14.0 45.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#cfc6f3"/><path d="M17.5 49.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#cfc6f3"/><path d="M21.0 -3.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#dfe3ec"/><path d="M24.5 0.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#cfc6f3"/><path d="M21.0 3.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#ecd8e8"/><path d="M24.5 7.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#ecd8e8"/><path d="M21.0 10.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M24.5 14.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#dfe3ec"/><path d="M21.0 17.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M24.5 21.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#cfc6f3"/><path d="M21.0 24.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#c9e2e6"/><path d="M24.5 28.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#ecd8e8"/><path d="M21.0 31.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#d6dbe6"/><path d="M24.5 35.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M21.0 38.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#dfe3ec"/><path d="M24.5 42.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M21.0 45.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#c9e2e6"/><path d="M24.5 49.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#ecd8e8"/><path d="M28.0 -3.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#c9e2e6"/><path d="M31.5 0.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M28.0 3.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M31.5 7.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#dfe3ec"/><path d="M28.0 10.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#dfe3ec"/><path d="M31.5 14.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#c9e2e6"/><path d="M28.0 17.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#c9e2e6"/><path d="M31.5 21.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#d6dbe6"/><path d="M28.0 24.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M31.5 28.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#dfe3ec"/><path d="M28.0 31.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#dfe3ec"/><path d="M31.5 35.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#cfc6f3"/><path d="M28.0 38.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#ecd8e8"/><path d="M31.5 42.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#ecd8e8"/><path d="M28.0 45.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#d6dbe6"/><path d="M31.5 49.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M35.0 -3.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M38.5 0.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M35.0 3.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#dfe3ec"/><path d="M38.5 7.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M35.0 10.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#c9e2e6"/><path d="M38.5 14.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#ecd8e8"/><path d="M35.0 17.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M38.5 21.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M35.0 24.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#cfc6f3"/><path d="M38.5 28.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#c9e2e6"/><path d="M35.0 31.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M38.5 35.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#ecd8e8"/><path d="M35.0 38.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M38.5 42.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M35.0 45.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#dfe3ec"/><path d="M38.5 49.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#c9e2e6"/><path d="M42.0 -3.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#dfe3ec"/><path d="M45.5 0.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#cfc6f3"/><path d="M42.0 3.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#c9e2e6"/><path d="M45.5 7.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#ecd8e8"/><path d="M42.0 10.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M45.5 14.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M42.0 17.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#cfc6f3"/><path d="M45.5 21.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#cfc6f3"/><path d="M42.0 24.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#c9e2e6"/><path d="M45.5 28.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#d6dbe6"/><path d="M42.0 31.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#d6dbe6"/><path d="M45.5 35.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#dfe3ec"/><path d="M42.0 38.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M45.5 42.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#c9e2e6"/><path d="M42.0 45.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#ecd8e8"/><path d="M45.5 49.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#ecd8e8"/><path d="M49.0 -3.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M52.5 0.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#d6dbe6"/><path d="M49.0 3.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#d6dbe6"/><path d="M52.5 7.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M49.0 10.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#cfc6f3"/><path d="M52.5 14.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#c9e2e6"/><path d="M49.0 17.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#ecd8e8"/><path d="M52.5 21.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M49.0 24.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M52.5 28.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#dfe3ec"/><path d="M49.0 31.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#cfc6f3"/><path d="M52.5 35.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#cfc6f3"/><path d="M49.0 38.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#ecd8e8"/><path d="M52.5 42.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#d6dbe6"/><path d="M49.0 45.5l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/><path d="M52.5 49.0l3.5 3.5l-3.5 3.5l-3.5 -3.5z" fill="#e8e2cc"/></pattern></defs><g transform="translate(3 3) scale(.906)"><g filter="url(#i01-estampa)"><g transform="translate(0 0) scale(1.0000)"><path d="M10 24h24v32H10zM10 24l7-9h24l-7 9M41 15v32l-7 9M16 49l6-17 6 17M18.6 43h6.8M52 16h5M52 25h5M52 34h5M52 43h5" fill="none" stroke="url(#i01-gIc)" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/></g></g><g filter="url(#i01-estampa)"><g transform="translate(0 0) scale(1.0000)" fill="url(#i01-gIp)"><rect x="47" y="9" width="6" height="50" rx="1.5"/></g></g></g><metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo0ZmRiMDgzZi02NzQwLTRlNTktYjQwYS04NDVkMjUwYThjYTUAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaD5E/irUex77YWYriyUBdS0AAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDowOTQ5OGYxZC03NTExLTRiZjItYWU3My1hZGI3NTUyZGE1YmFscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoNtaV3I3UmSS1p+hgX3uBZgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggCk10pNeQBbUNQi6EfVMF8kWXjbvcb+G/YQyC2rAaSIekZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaMRph949ODxIgNaS7JWOZOYAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIFYXxwgv/Xf0HBDHM9ceDFs2WmpWym8zg3orTjBuDZ/WZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GcmVZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjRmZGIwODNmLTY3NDAtNGU1OS1iNDBhLTg0NWQyNTBhOGNhNS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjU1NzZkYjkzLTQ1YTQtNGRhZi05NDUwLTAwZTBjZTg5OWQzOXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAKTXSk15AFtQ1CLoR9UwXyRZeNu9xv4b9hDILasBpIh6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggEbUPJKBKzoTJl0HBOj36AOp3op8eGAShf4x86hUWZ46iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggLBKG2ScjE7PZDtDxTwQuqUGCXD26EAOXZhyajE2fW9p0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQGM4KUGtzwvbaEc2LIFG7qIAPlPsKfrC6XGcz+GEpVEecSl0A64BLRmQQZa9UqmTc98lpRgM2FbX+HdARnHk0VU=</c2pa:manifest></metadata></svg>
