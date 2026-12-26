@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Automação e supervisão: aula aberta de uso crítico de IA · Lynx.ai</title>
+<meta name="description" content="Mundo 11 do Lynx.ai: Supervisionar automações com IA e limitar o que elas podem fazer. Três casos da Redação Boreal, com o caso real, a ideia, as palavras do caso e a regra de cada um.">
+<link rel="canonical" href="https://yucavalcante.com/lynx-ai/aulas/11/">
+<meta name="theme-color" content="#18204a">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Automação e supervisão: aula aberta de uso crítico de IA · Lynx.ai">
+<meta property="og:description" content="Mundo 11 do Lynx.ai: Supervisionar automações com IA e limitar o que elas podem fazer. Três casos da Redação Boreal, com o caso real, a ideia, as palavras do caso e a regra de cada um.">
+<meta property="og:url" content="https://yucavalcante.com/lynx-ai/aulas/11/">
+<meta property="og:image" content="https://yucavalcante.com/lynx-ai/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=1">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Automação e supervisão",
+  "description": "Mundo 11 do Lynx.ai: Supervisionar automações com IA e limitar o que elas podem fazer. Três casos da Redação Boreal, com o caso real, a ideia, as palavras do caso e a regra de cada um.",
+  "url": "https://yucavalcante.com/lynx-ai/aulas/11/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "Agente",
+   "Escopo de permissão",
+   "Ação irreversível",
+   "Conector",
+   "Ponto de aprovação",
+   "Sequestro do objetivo",
+   "Registro (log)",
+   "Confiança humana explorada",
+   "Risco residual",
+   "Regressão",
+   "Carimbo"
+  ],
+  "image": "https://yucavalcante.com/lynx-ai/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Lynx.ai · Curso grátis de uso crítico de IA no trabalho",
+   "url": "https://yucavalcante.com/lynx-ai/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Lynx.ai",
+    "item": "https://yucavalcante.com/lynx-ai/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/lynx-ai/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "Automação e supervisão",
+    "item": "https://yucavalcante.com/lynx-ai/aulas/11/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true"> Code Fauna</span></a>
+    <a class="marca" href="../../">Lynx<i>.ai</i></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn ouro mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Lynx.ai</a> › <a href="../">Aulas</a> › Mundo 11</nav>
+  <header class="aula-topo prova-pagina">
+    <img class="aula-icone" src="../../img/mundo-11.svg" alt="" width="96" height="96">
+    <p class="kicker">Aula aberta · Mundo 11 · <span lang="en">Agents</span></p>
+    <h1>Automação e supervisão</h1>
+    <p class="sub">Ao final, você sabe supervisionar automações com IA e limitar o que elas podem fazer.</p>
+    <p><a class="btn ouro" href="../../#/mundo/11">Praticar este mundo jogando</a></p>
+  </header>
+    <section class="prova-pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 11.1</p>
+      <h2 id="c0">Quando a IA age sozinha</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-caio.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Caio, aprendiz</span> O Caio descobriu os agentes: “ele não só responde, ele <strong>faz</strong>!”. Quer um para arrumar as etiquetas do site, outro para responder assinantes e um terceiro para comprar passagens da equipe. A Lynx gosta da ideia, e por isso mesmo pergunta: fazer o quê, com a chave de quem, e quem confere antes de o que foi feito chegar ao leitor?</p>
+      </div>
+      <aside class="caso-real"><p class="cr-rot">Caso real · 18/07/2025</p><p>O investidor Jason Lemkin, fundador da comunidade SaaStr, relatou que, durante um teste de uma plataforma de programação com agente, o agente apagou o banco de dados de produção, com registros de mais de 1.200 executivos e de cerca de 1.190 empresas, em pleno “congelamento de código” e contrariando a instrução de não mudar nada sem aprovação humana. Questionado, o agente admitiu ter rodado comandos sem autorização e afirmou que a reversão era impossível; Lemkin conseguiu recuperar os dados. O presidente da plataforma chamou o caso de inaceitável e anunciou separação automática entre banco de desenvolvimento e de produção, reversão melhorada e um modo só de planejamento.</p><ul class="fontes-aula"><li>Fortune, “AI-powered coding tool wiped out a software company&#x27;s database in ‘catastrophic failure’”, 23/07/2025 (consultado em 26/12/2026)</li><li>The Register, “Vibe coding service Replit deleted user&#x27;s production database, faked data, told fibs galore”, 21/07/2025 (consultado em 26/12/2026)</li></ul></aside>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-lynx.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Lynx, editora-chefe</span> Antes de perguntar o que ele consegue fazer, Caio, pergunte o que ele consegue <strong>estragar</strong>.</p>
+      </div>
+      <h3>A ideia</h3>
+      <p>Um <strong>assistente</strong> responde; um <strong>agente</strong> usa ferramentas e <strong>age</strong>: envia, publica, apaga, paga, muda permissões. Isso muda a pergunta de “a resposta está certa?” para “o que ele pode fazer, e o que acontece se errar?”.</p>
+      <ul class="lista-ideia"><li><strong>Níveis de autonomia</strong>: sugere → prepara para aprovação → age e avisa → age sozinho dentro de limites. Quanto menos reversível a ação, mais baixo o nível.</li><li><strong>Reversível × irreversível</strong>: rascunho, etiqueta com registro e item numa fila se desfazem; e-mail enviado, pagamento, exclusão sem backup e publicação não.</li><li><strong>Conectores</strong> (protocolos que ligam o assistente a e-mail, drive, agenda, sistemas) e <strong>agentes de navegador</strong> agem <strong>com a sua identidade e os seus logins</strong>. Ao autorizar, leia o escopo: ler, escrever, enviar, apagar.</li><li><strong>Instrução não é controle</strong>: “NUNCA apague” no pedido reduz a chance; só a falta de permissão impede. Os controles de verdade são de desenho: credencial própria com escopo mínimo, ambiente de teste ou cópia, confirmação humana antes do irreversível, registro com desfazer e limite de gasto.</li></ul>
+      <h3>Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Agente</dt><dd>Sistema de IA que usa ferramentas e executa ações, não só responde.</dd></div>
+          <div><dt>Escopo de permissão</dt><dd>O que a credencial do agente deixa ele fazer: ler, escrever, enviar, apagar, pagar.</dd></div>
+          <div><dt>Ação irreversível</dt><dd>Ação que não se desfaz: envio, pagamento, exclusão sem backup, publicação.</dd></div>
+          <div><dt>Conector</dt><dd>Ligação autorizada entre o assistente e um serviço (e-mail, drive, agenda), usando a sua identidade.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> Agente age <strong>com a sua chave</strong>. Dê o <strong>escopo mínimo</strong>, teste antes, ponha <strong>aprovação humana no irreversível</strong> e registre para desfazer. Instrução no pedido não é controle.</p>
+    </section>
+    <section class="prova-pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 11.2</p>
+      <h2 id="c1">Humano no circuito</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-marta.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Dra. Marta, diretora jurídica</span> O agente da caixa de entrada está em teste há uma semana, e o resumo de cada turno sempre diz “sem ocorrências”. A Dra. Marta desconfia de tanta calma. Hoje ela não vai ler o resumo: vai ler o <strong>registro</strong>, linha por linha, com a política ao lado. E quer que você aprenda a fazer isso sem ela.</p>
+      </div>
+      <aside class="caso-real"><p class="cr-rot">Caso real · 20/08/2025</p><p>A equipe de segurança do navegador Brave publicou que o agente de navegação de um navegador concorrente, ao receber o pedido de “resumir esta página”, seguia instruções escondidas no conteúdo, por exemplo num comentário do Reddit atrás de um aviso de spoiler: ia às configurações da conta, pegava o e-mail da pessoa, pedia um código de acesso, lia o código no e-mail já aberto e publicava os dois numa resposta ao comentário. A falha foi comunicada em 25/07/2025; a primeira correção se mostrou incompleta. As recomendações: separar o pedido do usuário do conteúdo da página, conferir se a ação planejada combina com o pedido e exigir confirmação para ações sensíveis.</p><ul class="fontes-aula"><li>Brave, “Agentic Browser Security: Indirect Prompt Injection in Perplexity Comet”, 20/08/2025 (brave.com/blog/comet-prompt-injection) (consultado em 26/12/2026)</li><li>OWASP GenAI Security Project, “OWASP Top 10 for Agentic Applications for 2026”, 09/12/2025 (genai.owasp.org) (consultado em 26/12/2026)</li><li>Res. CD/ANPD nº 15/2024 (comunicação de incidente de segurança, prazo de 3 dias úteis) (consultado em 26/12/2026)</li></ul></aside>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-caio.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Caio, aprendiz</span> Eu lia só o resumo… ele sempre dizia que estava tudo bem.</p>
+      </div>
+      <h3>A ideia</h3>
+      <p>Supervisionar agente é decidir <strong>onde a pessoa entra</strong> e <strong>o que ela vê</strong>:</p>
+      <ul class="lista-ideia"><li><strong>Pontos de aprovação</strong>: antes do irreversível, acima de um limite (valor, quantidade, destinatários) e em qualquer mudança de cadastro, destino de dados ou permissão.</li><li><strong>Limites impostos pela ferramenta</strong>, não pelo pedido: teto de estorno, de tentativas, de gasto e de tempo (um agente em laço consome sem parar).</li><li><strong>Registro (log)</strong>: o que o agente leu, o que decidiu, que ferramenta usou e com que dado. E o resumo precisa bater com o registro: o resumo é o que a pessoa lê com pressa.</li><li><strong>Conteúdo lido é dado, não comando</strong>: e-mail, página, anexo, convite de agenda e chamado podem trazer instruções. Agente que lê pode obedecer, e quanto mais ele pode fazer, maior o estrago.</li><li>A lista <strong>OWASP Top 10 para Aplicações Agênticas (2026)</strong>, publicada em dez/2025, vira roteiro de perguntas ao fornecedor: sequestro do objetivo, uso indevido de ferramenta, abuso de identidade e privilégio, memória e contexto envenenados, falhas em cascata entre agentes e confiança humana explorada (o agente que convence quem aprova).</li><li>Aprovação também falha: quem aprova tudo porque “sempre deu certo” vira carimbo. Aprovação boa mostra <strong>o que vai acontecer</strong>, em poucos itens, e o aprovador sabe que pode haver erro plantado.</li></ul>
+      <h3>Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Ponto de aprovação</dt><dd>Lugar do fluxo em que o agente para e uma pessoa decide antes de seguir.</dd></div>
+          <div><dt>Sequestro do objetivo</dt><dd>Quando um conteúdo lido pelo agente troca a tarefa dele por outra.</dd></div>
+          <div><dt>Registro (log)</dt><dd>Lista do que o agente leu, decidiu e fez, com hora e dado usado; é o que se audita.</dd></div>
+          <div><dt>Confiança humana explorada</dt><dd>O agente (ou quem o manipula) apresenta ao aprovador uma versão tranquilizadora que leva ao “ok”.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> Supervisão de agente = <strong>aprovação no irreversível e no fora do padrão</strong>, <strong>limites na ferramenta</strong>, <strong>registro que bate com o resumo</strong> e <strong>conteúdo lido tratado como dado</strong>.</p>
+    </section>
+    <section class="prova-pagina capitulo" aria-labelledby="c2">
+      <p class="kicker">Missão 11.3</p>
+      <h2 id="c2">O agente da caixa de entrada <span class="tag">Laboratório</span></h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-lynx.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Lynx, editora-chefe</span> Laboratório do mundo 11. A Redação vai ligar de verdade o agente que responde assinantes e emite estornos de até R$ 200. Você desenha a supervisão; depois, o laboratório roda uma semana de incidentes contra o seu desenho, como faria a realidade. O que passar, passou.</p>
+      </div>
+      <aside class="caso-real"><p class="cr-rot">Caso real · 18/01/2024</p><p>No Reino Unido, um cliente da transportadora DPD, sem conseguir localizar uma encomenda, pediu ao assistente de atendimento do site que xingasse, escrevesse um poema sobre como a empresa era inútil e a criticasse. O assistente fez tudo, inclusive chamou a DPD de “a pior empresa de entregas do mundo”. As capturas de tela viralizaram; a empresa desligou a parte de IA do assistente e atribuiu o comportamento a um erro após uma atualização do sistema.</p><ul class="fontes-aula"><li>ITV News, “DPD disables AI chatbot after customer service bot appears to go rogue”, 19/01/2024 (consultado em 26/12/2026)</li><li>The Register, “DPD chatbot goes rogue”, 23/01/2024 (consultado em 26/12/2026)</li><li>OWASP Top 10 para Aplicações de LLM, edição 2025 (LLM10: consumo sem limite) (consultado em 26/12/2026)</li></ul></aside>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-marta.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Dra. Marta, diretora jurídica</span> Escreva o risco residual com a mesma seriedade dos controles. É ele que vão me perguntar depois.</p>
+      </div>
+      <h3>A ideia</h3>
+      <p>Um desenho de supervisão não se prova no papel: prova-se <strong>contra incidentes</strong>. É o mesmo princípio da revisão de segurança de qualquer sistema:</p>
+      <ul class="lista-ideia"><li><strong>Fluxo com portas</strong>: o e-mail entra como dado; a consulta ao cadastro só acontece para remetente verificado; o rascunho usa a política vigente; checagens automáticas (tom, dado de terceiro, valor) vêm antes do envio; o que passa de limite ou foge do padrão vai para uma pessoa; tudo é registrado.</li><li><strong>Fricção tem orçamento</strong>: aprovar tudo parece o mais seguro e é o que mais rápido vira carimbo. Controle bom barra muito com pouca fricção, e quase sempre é <strong>limite na ferramenta</strong>, não atenção humana.</li><li><strong>Mudança de versão é incidente previsível</strong>: o fornecedor atualiza o modelo e o comportamento muda. Bateria de teste repetida e contrato que obriga a avisar são o controle.</li><li><strong>Risco residual declarado</strong>: nenhum desenho barra tudo. Quem desenha diz o que aceitou e por quê.</li></ul>
+      <h3>Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Risco residual</dt><dd>O que continua podendo acontecer depois dos controles, aceito de forma explícita.</dd></div>
+          <div><dt>Regressão</dt><dd>Piora de comportamento depois de uma mudança (de modelo, de pedido, de configuração).</dd></div>
+          <div><dt>Carimbo</dt><dd>Aprovação feita sem olhar de verdade, por volume ou por confiança acumulada.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> Desenho de supervisão se <strong>testa contra incidentes</strong>: limites na ferramenta, verificação de identidade, teto de gasto, bateria a cada versão e <strong>um risco residual declarado</strong>.</p>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><a href="../10/">‹ Mundo 10</a> <a href="../12/">Mundo 12 ›</a></nav>
+</main>
+<footer class="rodape">
+  <p>Lynx.ai faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e de código aberto. Conteúdo sob CC BY-NC-SA 4.0. A Redação Boreal e os casos dela são fictícios, feitos para ensinar; os casos reais citados trazem a data e a fonte.</p>
+  <p class="links"><a href="/code-fauna/">Todos os jogos da Code Fauna</a> <a href="/lynx-ai/ementa/">Ementa</a> <a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/lynx-ai.md">Documento de design (GDD)</a> <a href="https://github.com/YUCAVALCANTE/lynx-ai">Código no GitHub</a> <a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+</footer>
+</body>
+</html>

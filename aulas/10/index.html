@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Escolha de ferramentas e custos: aula aberta de uso crítico de IA · Lynx.ai</title>
+<meta name="description" content="Mundo 10 do Lynx.ai: Comparar ferramentas de IA por tarefa, custo e risco. Três casos da Redação Boreal, com o caso real, a ideia, as palavras do caso e a regra de cada um.">
+<link rel="canonical" href="https://yucavalcante.com/lynx-ai/aulas/10/">
+<meta name="theme-color" content="#18204a">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Escolha de ferramentas e custos: aula aberta de uso crítico de IA · Lynx.ai">
+<meta property="og:description" content="Mundo 10 do Lynx.ai: Comparar ferramentas de IA por tarefa, custo e risco. Três casos da Redação Boreal, com o caso real, a ideia, as palavras do caso e a regra de cada um.">
+<meta property="og:url" content="https://yucavalcante.com/lynx-ai/aulas/10/">
+<meta property="og:image" content="https://yucavalcante.com/lynx-ai/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=1">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Escolha de ferramentas e custos",
+  "description": "Mundo 10 do Lynx.ai: Comparar ferramentas de IA por tarefa, custo e risco. Três casos da Redação Boreal, com o caso real, a ideia, as palavras do caso e a regra de cada um.",
+  "url": "https://yucavalcante.com/lynx-ai/aulas/10/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "IA embutida",
+   "IA paralela (shadow AI)",
+   "Permissão herdada",
+   "Retenção",
+   "Tokens de raciocínio",
+   "Custo esperado do erro",
+   "Limite de uso",
+   "Retrabalho",
+   "Matriz ponderada",
+   "Critério eliminatório",
+   "Viés de posição"
+  ],
+  "image": "https://yucavalcante.com/lynx-ai/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Lynx.ai · Curso grátis de uso crítico de IA no trabalho",
+   "url": "https://yucavalcante.com/lynx-ai/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Lynx.ai",
+    "item": "https://yucavalcante.com/lynx-ai/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/lynx-ai/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "Escolha de ferramentas e custos",
+    "item": "https://yucavalcante.com/lynx-ai/aulas/10/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true"> Code Fauna</span></a>
+    <a class="marca" href="../../">Lynx<i>.ai</i></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn ouro mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Lynx.ai</a> › <a href="../">Aulas</a> › Mundo 10</nav>
+  <header class="aula-topo prova-pagina">
+    <img class="aula-icone" src="../../img/mundo-10.svg" alt="" width="96" height="96">
+    <p class="kicker">Aula aberta · Mundo 10 · <span lang="en">Tools</span></p>
+    <h1>Escolha de ferramentas e custos</h1>
+    <p class="sub">Ao final, você sabe comparar ferramentas de IA por tarefa, custo e risco.</p>
+    <p><a class="btn ouro" href="../../#/mundo/10">Praticar este mundo jogando</a></p>
+  </header>
+    <section class="prova-pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 10.1</p>
+      <h2 id="c0">A IA que ninguém escolheu</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-lynx.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Lynx, editora-chefe</span> Segunda-feira, reunião de pauta. Um repórter conta que, na entrevista de sexta com uma fonte sigilosa, apareceu na chamada de vídeo um participante a mais: o assistente de notas que um colaborador tinha ligado à própria agenda. Ninguém escolheu aquela ferramenta para aquela conversa. Antes de discutir qual IA usar, a Lynx quer mapear <strong>quais já estão aqui dentro</strong>, e o que cada uma faz com o que lê.</p>
+      </div>
+      <aside class="caso-real"><p class="cr-rot">Caso real · 15/08/2025</p><p>Um usuário entrou com ação coletiva num tribunal federal da Califórnia (Brewer contra Otter.ai) contra uma empresa de transcrição: segundo a ação, o assistente de notas dela entrava sozinho em reuniões de vídeo quando ligado à agenda de alguém, não pedia permissão a todos os participantes e usava as gravações para treinar seus modelos de reconhecimento de fala sem consentimento informado. A empresa respondeu que pede permissão explícita a quem marca a opção e que tira a identificação dos áudios antes do treino; a ação contesta que isso baste.</p><ul class="fontes-aula"><li>NPR, “Class-action suit claims Otter AI secretly records private work conversations”, 15/08/2025 (consultado em 26/12/2026)</li><li>Brewer v. Otter.ai, Inc., Tribunal Distrital dos EUA para o Distrito Norte da Califórnia, petição inicial (ago/2025) (consultado em 26/12/2026)</li><li>NIST AI 600-1, “Artificial Intelligence Risk Management Framework: Generative AI Profile”, 26/07/2024 (segurança da informação e privacidade de dados) (consultado em 26/12/2026)</li></ul></aside>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-caio.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Caio, aprendiz</span> Mas eu só liguei o assistente na agenda para não perder reunião… ele entra em todas?</p>
+      </div>
+      <h3>A ideia</h3>
+      <p>Escolher ferramenta começa por saber <strong>que tipos existem</strong> e <strong>onde o dado vai parar</strong> em cada um:</p>
+      <ul class="lista-ideia"><li><strong>Assistente de chat</strong> (corporativo ou pessoal), <strong>assistente com busca</strong>, <strong>IA dentro da ferramenta</strong> que você já usa (editor, planilha, e-mail, reunião), <strong>ferramenta especializada</strong> (transcrição, tradução, leitura de imagem) e, muitas vezes, <strong>nenhuma IA</strong>: comparador de versões, fórmula, busca no acervo fazem a tarefa de forma exata e repetível.</li><li>A <strong>IA embutida</strong> costuma vir ligada por padrão, com um botão novo no programa de sempre. Ninguém a escolheu, e ela também lê o que você abre.</li><li>A <strong>IA paralela</strong> (shadow AI) é a conta pessoal usada para trabalho. É o problema nº 1 de governança: proibir tudo empurra o uso para o celular; a resposta é oferecer uma ferramenta aprovada e dizer que dado pode ir em cada uma.</li><li><strong>Permissões herdadas</strong>: um assistente ligado ao drive ou ao e-mail vê tudo o que a sua conta vê. Se uma pasta está compartilhada demais, a IA só torna isso fácil de achar.</li><li>Critérios: qualidade <strong>para esta tarefa</strong>, onde o dado fica e quem pode ver (conta, plano, retenção, uso para treino, região), integração, custo e se dá para auditar depois.</li><li>“Treina com meus dados?” muda por plano e por versão dos termos. Não decore o que cada fornecedor faz: saiba <strong>onde olhar</strong> (termos vigentes, configuração do administrador, contrato e anexo de proteção de dados) e o que perguntar à TI.</li></ul>
+      <h3>Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>IA embutida</dt><dd>Função de IA que chega dentro de um programa que você já usa, muitas vezes ligada por padrão.</dd></div>
+          <div><dt>IA paralela (shadow AI)</dt><dd>Uso de ferramenta ou conta pessoal de IA para trabalho, fora do que a empresa aprovou.</dd></div>
+          <div><dt>Permissão herdada</dt><dd>O assistente conectado age e lê com os acessos da sua conta: vê o que você vê.</dd></div>
+          <div><dt>Retenção</dt><dd>Por quanto tempo o fornecedor guarda o que você enviou, e quem pode mudar esse prazo.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> Antes de escolher a IA, descubra <strong>qual já está ligada</strong> e <strong>onde o dado vai parar</strong>: termos vigentes, plano, retenção, região e o que a conta conectada enxerga.</p>
+    </section>
+    <section class="prova-pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 10.2</p>
+      <h2 id="c1">O barato que sai caro</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-marta.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Dra. Marta, diretora jurídica</span> A diretoria quer trocar o modelo que rascunha as respostas aos assinantes por um mais barato: “a fatura da IA caiu 95% na simulação”. A Dra. Marta pede a conta inteira antes de assinar qualquer coisa: o que a ferramenta cobra, o que as pessoas gastam revisando e refazendo, e quanto custa um erro que chega ao assinante.</p>
+      </div>
+      <aside class="caso-real"><p class="cr-rot">Caso real · 21/08/2025</p><p>O Commonwealth Bank of Australia, maior banco do país, voltou atrás na demissão de 45 atendentes que tinha anunciado em julho, ao lançar um robô de voz. O banco dizia que o robô reduzira as ligações em 2.000 por semana; o sindicato do setor financeiro levou o caso ao tribunal trabalhista e mostrou que o volume estava subindo, com horas extras e líderes de equipe atendendo telefone. O banco admitiu que não tinha considerado adequadamente todos os fatores do negócio e pediu desculpas aos funcionários.</p><ul class="fontes-aula"><li>Bloomberg, “Australia&#x27;s Biggest Bank Reverses Plan to Replace Jobs With AI”, 21/08/2025 (consultado em 26/12/2026)</li><li>Finance Sector Union, “WIN: CBA backflips on customer service job cuts, admits they got it wrong”, ago/2025 (fsunion.org.au) (consultado em 26/12/2026)</li></ul></aside>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-caio.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Caio, aprendiz</span> Mas a fatura caiu de 35 para 2 reais! Como isso pode sair mais caro?</p>
+      </div>
+      <h3>A ideia</h3>
+      <p>O custo de usar IA tem quatro parcelas, e a fatura da ferramenta costuma ser a menor:</p>
+      <ul class="lista-ideia"><li><strong>Ferramenta</strong>: no uso por API, paga-se por token de <strong>entrada</strong>, de <strong>saída</strong> e, nos modelos de raciocínio, pelos <strong>tokens de raciocínio</strong> (cobrados como saída e invisíveis na resposta), que podem multiplicar o custo. Na assinatura por pessoa, há <strong>limites de uso</strong>: o “ilimitado” tem teto, e estourá-lo significa fila, modelo pior ou plano maior.</li><li><strong>Revisão humana</strong>: minutos por resposta × volume × custo da hora.</li><li><strong>Retrabalho</strong>: a fração que precisa ser refeita, e quanto tempo leva.</li><li><strong>Custo esperado do erro</strong>: probabilidade × impacto (estorno, cancelamento, multa, reputação). Um risco raro e caro entra na conta como valor esperado <strong>e</strong> como risco a reduzir.</li></ul>
+      <p>Também são critérios legítimos o custo de integrar e manter, e o <strong>custo ambiental</strong> (energia e água): os números variam muito e caducam rápido, mas a regra prática fica, que é usar o modelo menor quando ele basta. Aqui os preços são <strong>fictícios e explícitos</strong>: os reais mudam a cada trimestre; o método não.</p>
+      <h3>Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Tokens de raciocínio</dt><dd>Tokens que o modelo de raciocínio gera antes de responder; não aparecem, mas são cobrados como saída.</dd></div>
+          <div><dt>Custo esperado do erro</dt><dd>Probabilidade do erro × impacto em dinheiro. Soma-se aos outros custos por período.</dd></div>
+          <div><dt>Limite de uso</dt><dd>Teto de mensagens ou de processamento de uma assinatura, mesmo a chamada de ilimitada.</dd></div>
+          <div><dt>Retrabalho</dt><dd>Parte das saídas que precisa ser refeita por uma pessoa, medida em fração e em tempo.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> O custo de verdade é <strong>ferramenta + revisão + retrabalho + custo esperado do erro</strong>. A fatura da IA costuma ser a menor parcela, e os tokens de raciocínio entram nela.</p>
+    </section>
+    <section class="prova-pagina capitulo" aria-labelledby="c2">
+      <p class="kicker">Missão 10.3</p>
+      <h2 id="c2">A matriz que virou <span class="tag">Laboratório</span></h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-caio.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Caio, aprendiz</span> O Caio ficou encarregado de escolher a ferramenta de transcrição da Redação. Montou uma matriz de critérios, a opção grátis ganhou, ele comemorou. Na quinta, a editoria de Saúde avisou que vai transcrever entrevistas com pacientes. As ferramentas são as mesmas. A resposta continua a mesma?</p>
+      </div>
+      <aside class="caso-real"><p class="cr-rot">Caso real · 30/01/2025</p><p>A autoridade italiana de proteção de dados (Garante) mandou bloquear com urgência, na Itália, o aplicativo de um assistente de IA chinês recém-lançado, depois de a empresa responder que não atuava no país e que a lei europeia não se aplicava a ela. Faltavam respostas sobre que dados coletava, com que base legal e onde os guardava (em servidores na China). Nos dias seguintes, outros governos restringiram o uso do mesmo assistente em aparelhos oficiais. O desempenho do assistente era elogiado; o que pesou foi onde o dado ia parar.</p><ul class="fontes-aula"><li>Garante per la protezione dei dati personali, “Intelligenza artificiale: il Garante privacy blocca DeepSeek”, comunicado e provvedimento de 30/01/2025 (garanteprivacy.it, doc. 10097450 e 10098477) (consultado em 26/12/2026)</li><li>Euronews, “DeepSeek AI blocked by Italian authorities as other member states open probes”, 31/01/2025 (consultado em 26/12/2026)</li><li>Zheng et al., “Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena”, NeurIPS 2023 (viés de posição e de verbosidade do juiz automático) (consultado em 26/12/2026)</li></ul></aside>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-lynx.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Lynx, editora-chefe</span> A matriz não estava errada, Caio. O cenário é que mudou. Refaça a conta, mas comece pelo que não pode entrar.</p>
+      </div>
+      <h3>A ideia</h3>
+      <p>Uma <strong>matriz ponderada</strong> transforma uma escolha em conta: cada critério tem um <strong>peso</strong> (que vem do cenário, não do gosto), cada opção tem uma <strong>nota</strong> por critério (que vem de teste e de documento), e a nota final é a soma de nota × peso.</p>
+      <ul class="lista-ideia"><li><strong>Antes da soma vem o eliminatório</strong>: uma opção que não pode receber aquele tipo de dado (sem contrato, região desconhecida, retenção longa) <strong>sai da matriz</strong>, por maior que seja a nota. Peso não conserta proibição.</li><li><strong>Os pesos mudam com o requisito.</strong> Dado sensível, cliente na UE, volume grande ou exigência de auditoria mudam o que importa, e a escolha pode se inverter com as mesmas ferramentas.</li><li><strong>Quem dá as notas?</strong> Pedir à IA que preencha a matriz traz os vieses de juiz automático: prefere o primeiro listado, se deixa levar por adjetivos e concorda com quem pergunta. A nota vem de teste com o seu material e do contrato.</li><li>Defender a escolha é dizer o requisito, os pesos, as evidências das notas e <strong>o que inverteria a decisão</strong>.</li></ul>
+      <h3>Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Matriz ponderada</dt><dd>Tabela de critérios com pesos; a nota final de cada opção é a soma de nota × peso.</dd></div>
+          <div><dt>Critério eliminatório</dt><dd>Requisito que tira a opção da disputa antes da soma, qualquer que seja a nota dela no resto.</dd></div>
+          <div><dt>Viés de posição</dt><dd>Tendência do avaliador automático a favorecer a opção que aparece primeiro.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> Escolha de ferramenta se defende com <strong>eliminatórios antes da soma</strong>, <strong>pesos que vêm do requisito</strong> e <strong>notas que vêm de teste e de contrato</strong>. Mudou o requisito, refaça a conta.</p>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><a href="../09/">‹ Mundo 09</a> <a href="../11/">Mundo 11 ›</a></nav>
+</main>
+<footer class="rodape">
+  <p>Lynx.ai faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e de código aberto. Conteúdo sob CC BY-NC-SA 4.0. A Redação Boreal e os casos dela são fictícios, feitos para ensinar; os casos reais citados trazem a data e a fonte.</p>
+  <p class="links"><a href="/code-fauna/">Todos os jogos da Code Fauna</a> <a href="/lynx-ai/ementa/">Ementa</a> <a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/lynx-ai.md">Documento de design (GDD)</a> <a href="https://github.com/YUCAVALCANTE/lynx-ai">Código no GitHub</a> <a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+</footer>
+</body>
+</html>
