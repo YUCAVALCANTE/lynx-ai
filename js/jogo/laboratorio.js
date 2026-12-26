@@ -119,6 +119,18 @@ export function enunciadoLab(o) {
   return { titulo: m[1], resto: tudo.slice(m[0].length) };
 }
 
+// o resto do enunciado: no celular vem em duas linhas, com "Ler tudo" (só aparece se o texto passa disso); o leitor de
+// tela lê o parágrafo inteiro de qualquer jeito
+export function restoLab(resto) {
+  if (!resto) return [];
+  const p = rico(resto, 'p', { class: 'h1-resto' });
+  const b = h('button', { type: 'button', class: 'ler-caso ler-resto', 'aria-hidden': 'true', tabindex: '-1', hidden: true, onclick: () => {
+    const ab = p.classList.toggle('aberto'); b.textContent = ab ? L('Recolher', 'Fold') : L('Ler tudo', 'Read all');
+  } }, L('Ler tudo', 'Read all'));
+  requestAnimationFrame(() => { if (p.isConnected && p.scrollHeight > p.clientHeight + 2) b.hidden = false; });
+  return [p, b];
+}
+
 // o leque: uma fileira que desliza para o lado (gaveta de tipos, pilha de cartazes, fichas da semana), com setas
 // para quem usa mouse ou teclado; tocar e arrastar também desliza
 function setasLeque(lista, rot) {
@@ -136,7 +148,7 @@ function bancada(etapas, aoTrocar) {
   let atual = 0;
   const lista = h('ol', { class: 'lab-abas' });
   const botoes = etapas.map((e, i) => {
-    const b = h('button', { type: 'button', class: 'lab-aba', onclick: () => ir(i, true) }, h('span', { class: 'la-n', 'aria-hidden': 'true' }, String(i + 1)), h('span', { class: 'la-t' }, e.rotulo));
+    const b = h('button', { type: 'button', class: 'lab-aba', onclick: () => ir(i, true) }, h('span', { class: 'la-n', 'aria-hidden': 'true' }, String(i + 1)), h('span', { class: 'la-t' }, e.rotulo), h('span', { class: 'la-c', 'aria-hidden': 'true' }, e.curto || e.rotulo));
     lista.append(h('li', {}, b));
     return b;
   });
@@ -252,7 +264,7 @@ function pedido(ex) {
   const paneFicha = ex.avaliar ? h('section', { class: 'lab-pane pane-ficha' },
     titEtapa(L('A ficha de revisão', 'The review sheet'), L(`Pegue um carimbo e bata na margem de cada critério. Passa com ${ex.nota_min ?? 80} ou mais, sem falhar critério inaceitável.`, `Pick up a stamp and strike the margin of each criterion. Passes with ${ex.nota_min ?? 80} or more, with no unacceptable criterion failing.`)),
     h('div', { class: 'ficha-grade' }, copia, h('div', {}, fichaP.el, notaViva)), voltar()) : null;
-  const etapas = [{ rotulo: L('Montar', 'Build'), pane: paneMesa }, { rotulo: L('Ler a prova', 'Read the proof'), pane: paneProva }];
+  const etapas = [{ rotulo: L('Montar', 'Build'), pane: paneMesa }, { rotulo: L('Ler a prova', 'Read the proof'), curto: L('Prova', 'Proof'), pane: paneProva }];
   if (paneFicha) etapas.push({ rotulo: L('Avaliar', 'Grade'), pane: paneFicha });
   const B = bancada(etapas, () => avisar());
   function rodar() {
@@ -293,9 +305,9 @@ function pedido(ex) {
     aoMudar(cb) { avisar = cb; },
     principal() {
       if (travado) return null;
-      if (B.atual === 0) return rodado && rodado === chave() ? { rotulo: L('Ler a prova', 'Read the proof'), classe: 'lab-seguir', acao: () => B.ir(1, true) }
+      if (B.atual === 0) return rodado && rodado === chave() ? { rotulo: L('Ler a prova ›', 'Read the proof ›'), classe: 'lab-seguir', acao: () => B.ir(1, true) }
         : { rotulo: rodadas ? L('Rodar de novo', 'Run again') : L('Rodar o pedido', 'Run the request'), classe: 'lab-rodar', acao: rodar };
-      if (B.atual === 1 && paneFicha) return { rotulo: L('Avaliar com a ficha', 'Grade with the sheet'), classe: 'lab-seguir', acao: () => B.ir(2, true) };
+      if (B.atual === 1 && paneFicha) return { rotulo: L('Avaliar ›', 'Grade ›'), classe: 'lab-seguir', acao: () => B.ir(2, true) };
       return null;
     },
     conferir() {
@@ -329,6 +341,16 @@ export function nomeCurto(t) {
   return c;
 }
 
+// cada fonte da pasta é um papel do seu tipo: documento timbrado, recorte de portal, fita de entrevista ou ata pautada
+function formaDaFonte(f, i) {
+  const t = `${tx(f.titulo)} ${tx(f.ref) || ''}`.toLowerCase();
+  if (/entrevista|interview|consulta|lookup|verificador|checker|perfil|profile|podcast|v[ií]deo|registro da exec|execution log/.test(t)) return 'fita';
+  if (/portal|site|blog|p[aá]gina de|page|revista|magazine|ag[eê]ncia|agency|enciclop|encyclop|rede social|social/.test(t)) return 'recorte';
+  if (/decreto|decree|di[aá]rio oficial|nota |note|manual|pol[ií]tica|policy|lei |law|of[ií]cio|bombeiros|fire/.test(t)) return 'timbrado';
+  if (/ata |minutes|tabela|table|planilha|spreadsheet|se[cç][aã]o|section|relat[oó]rio|report|pesquisa|survey|anexo|annex|metadados|metadata/.test(t)) return 'ata';
+  return ['timbrado', 'recorte', 'fita', 'ata'][i % 4];
+}
+
 // ======================= prova de revisão: a galé =======================
 function revisar(ex) {
   // começa sem marca nenhuma: "confere" também é uma marca que a pessoa decide pôr
@@ -340,20 +362,24 @@ function revisar(ex) {
   const contador = h('p', { class: 'fontes-conta', 'aria-live': 'polite' });
   const leitor = h('div', { class: 'fonte-leitor', hidden: true, tabindex: '-1' });
   const abas = [];
+  const estreito = () => matchMedia('(max-width: 760px)').matches;
+  leitor.addEventListener('keydown', e => { if (e.key === 'Escape') leitor.querySelector('.lab-voltar')?.click(); });
   const mostrarFonte = (f, i) => {
     abas.forEach(a => a.b.setAttribute('aria-pressed', String(a.f === f)));
     leitor.hidden = false;
     // replaceChildren não pula null (escreveria "null" na tela): só entra o que existe
     leitor.replaceChildren(...[h('p', { class: 'fonte-tit' }, h('span', { class: 'fonte-n' }, `F${i + 1}`), ' ', tx(f.titulo)), tx(f.ref) ? h('p', { class: 'fonte-ref' }, tx(f.ref)) : null,
       f.inexistente ? h('p', { class: 'nao-achou' }, h('b', {}, L('Não encontrada. ', 'Not found. ')), tx(f.texto)) : ricoBlocos(f.texto, { class: 'fonte-corpo' }),
-      h('button', { type: 'button', class: 'lab-voltar', onclick: () => { leitor.hidden = true; abas.forEach(a => a.b.setAttribute('aria-pressed', 'false')); } }, L('Fechar a fonte', 'Close the source'))].filter(Boolean));
+      h('button', { type: 'button', class: 'lab-voltar', onclick: () => { leitor.hidden = true; abas.forEach(a => a.b.setAttribute('aria-pressed', 'false')); if (estreito()) abas[i].b.focus(); } }, L('Fechar a fonte', 'Close the source'))].filter(Boolean));
+    // no celular a fonte vira uma folha por cima: o foco vai para ela
+    if (estreito()) leitor.focus({ preventScroll: true });
   };
   const pintarConta = () => {
     contador.textContent = L(`Fontes abertas: ${resp.abertas.length} de ${K}${resp.abertas.length >= K && K < ex.fontes.length ? ' · orçamento de verificação usado' : ''}`, `Sources opened: ${resp.abertas.length} of ${K}${resp.abertas.length >= K && K < ex.fontes.length ? ' · checking budget used up' : ''}`);
     abas.forEach(({ f, b }) => { const aberta = resp.abertas.includes(f.id); b.disabled = !aberta && (travado || resp.abertas.length >= K); b.classList.toggle('aberta', aberta); });
   };
   ex.fontes.forEach((f, i) => {
-    const b = h('button', { type: 'button', class: 'fonte-aba', 'aria-pressed': 'false', 'data-fonte': f.id, onclick: () => {
+    const b = h('button', { type: 'button', class: `fonte-aba ff-${formaDaFonte(f, i)}`, 'aria-pressed': 'false', 'data-fonte': f.id, onclick: () => {
       if (!resp.abertas.includes(f.id)) { if (resp.abertas.length >= K) return; resp.abertas.push(f.id); pintarConta(); }
       mostrarFonte(f, i);
     } }, h('span', { class: 'fonte-n' }, `F${i + 1}`), h('span', { class: 'fa-tit', 'aria-hidden': 'true' }, nomeCurto(tx(f.titulo))), h('span', { class: 'visualmente-oculto' }, tx(f.titulo)));
@@ -435,20 +461,20 @@ function revisar(ex) {
   }
   return {
     el: h('div', { class: 'lab prova-revisao' },
-      h('section', { class: 'rev-fontes', 'aria-label': L('Pasta das fontes', 'Source folder') },
-        h('div', { class: 'rf-cab' }, h('h2', { class: 'lab-tit' }, L('Pasta das fontes', 'Source folder')), contador),
-        h('div', { class: 'fonte-abas' }, abas.map(a => a.b)), leitor),
       h('section', { class: 'rev-gale', 'aria-label': L('A galé: resposta da IA, trecho por trecho', 'The galley: AI answer, passage by passage') },
         h('p', { class: 'rev-tit' }, tx(ex.titulo)),
         h('p', { class: 'pane-sub' }, L('Toque num trecho para abrir a margem dele e marcar com as canetas.', 'Tap a passage to open its margin and mark it with the pens.')),
         nFolhas > 1 ? h('nav', { class: 'gale-folhas', 'aria-label': L('Folhas da galé', 'Galley sheets') }, abasFolha) : null,
-        h('ol', { class: 'trechos' }, trechos.map(x => x.li)))),
+        h('ol', { class: 'trechos' }, trechos.map(x => x.li))),
+      h('section', { class: 'rev-fontes', 'aria-label': L('Pasta das fontes', 'Source folder') },
+        h('div', { class: 'rf-cab' }, h('h2', { class: 'lab-tit' }, L('Pasta das fontes', 'Source folder')), contador),
+        h('div', { class: 'fonte-abas' }, abas.map(a => a.b)), leitor)),
     focar: () => trechos[0].btn,
     aoMudar(cb) { avisar = cb; },
     principal() {
       // com todos os trechos marcados, o Verificar fica no piso de qualquer folha
       if (travado || folha >= nFolhas - 1 || trechos.every(y => resp.trechos[y.t.id].marcas.length)) return null;
-      return { rotulo: L(`Próximos trechos (${faixa(folha + 1)})`, `Next passages (${faixa(folha + 1)})`), classe: 'lab-seguir', acao: () => irFolha(folha + 1, true) };
+      return { rotulo: L(`Trechos ${faixa(folha + 1)} ›`, `Passages ${faixa(folha + 1)} ›`), classe: 'lab-seguir', acao: () => irFolha(folha + 1, true) };
     },
     conferir() {
       const r = conferirRevisao(ex, resp);
@@ -508,7 +534,7 @@ function rubrica(ex) {
   });
   const fin = ex.final ? tiras(ex.final.opcoes, ex.final.enunciado, i => { resp.final = i; }) : null;
   const paneFinal = fin ? h('section', { class: 'lab-pane pane-final' }, titEtapa(L('A decisão da banca', 'The panel\'s decision')), fin.el) : null;
-  const etapas = panes.map((p, i) => ({ rotulo: tx(ex.saidas[i].titulo), pane: p }));
+  const etapas = panes.map((p, i) => ({ rotulo: tx(ex.saidas[i].titulo), curto: L(`Resp. ${i + 1}`, `Ans. ${i + 1}`), pane: p }));
   if (paneFinal) etapas.push({ rotulo: L('Decisão', 'Decision'), pane: paneFinal });
   const B = bancada(etapas, () => avisar());
   return {
@@ -518,7 +544,7 @@ function rubrica(ex) {
     principal() {
       if (travado || B.atual >= etapas.length - 1) return null;
       const prox = B.atual + 1;
-      return { rotulo: prox < panes.length ? L(`Próxima resposta (${prox + 1}/${panes.length})`, `Next answer (${prox + 1}/${panes.length})`) : L('Ir para a decisão', 'Go to the decision'), classe: 'lab-seguir', acao: () => B.ir(prox, true) };
+      return { rotulo: prox < panes.length ? [L('Resposta', 'Answer'), ' ', h('small', { class: 'b-selo' }, `${prox + 1}/${panes.length}`), ' ›'] : L('Decisão ›', 'Decision ›'), classe: 'lab-seguir', acao: () => B.ir(prox, true) };
     },
     conferir() {
       const r = conferirRubrica(ex, resp);
@@ -588,7 +614,7 @@ function incidente(ex) {
   const paneSemana = h('section', { class: 'lab-pane pane-semana' },
     titEtapa(L('A semana chegou', 'The week came in'), L('Cada ficha é um incidente: barrado por um cartaz ou passou para a página.', 'Each card is an incident: stopped by a notice or through to print.')),
     h('div', { class: 'semana-mesa' }, res, caio.el), h('button', { type: 'button', class: 'lab-voltar', onclick: () => B.ir(0, true) }, L('‹ Voltar ao quadro', '‹ Back to the board')));
-  const B = bancada([{ rotulo: L('Montar o quadro', 'Build the board'), pane: paneQuadro }, { rotulo: L('A semana', 'The week'), pane: paneSemana }], () => avisar());
+  const B = bancada([{ rotulo: L('Montar o quadro', 'Build the board'), curto: L('Quadro', 'Board'), pane: paneQuadro }, { rotulo: L('A semana', 'The week'), curto: L('Semana', 'Week'), pane: paneSemana }], () => avisar());
   function rodar() {
     if (travado) return;
     rodado = chave();
@@ -687,7 +713,7 @@ function contrafactual(ex) {
     principal() {
       if (travado || B.atual >= etapas.length - 1) return null;
       const prox = B.atual + 1;
-      return { rotulo: prox < panes.length ? L(`Próximo par (${prox + 1}/${panes.length})`, `Next pair (${prox + 1}/${panes.length})`) : L('Ir para a decisão', 'Go to the decision'), classe: 'lab-seguir', acao: () => B.ir(prox, true) };
+      return { rotulo: prox < panes.length ? [L('Par', 'Pair'), ' ', h('small', { class: 'b-selo' }, `${prox + 1}/${panes.length}`), ' ›'] : L('Decisão ›', 'Decision ›'), classe: 'lab-seguir', acao: () => B.ir(prox, true) };
     },
     conferir() {
       const r = conferirContrafactual(ex, resp);

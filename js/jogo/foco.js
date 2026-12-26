@@ -57,11 +57,13 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
     const minis = [bichoVivo({ quem, classe: 'no-piso' })];
     if (com) { grandes.push(bichoVivo({ quem: com, classe: 'no-palco segundo' })); minis.push(bichoVivo({ quem: com, classe: 'no-piso segundo' })); }
     const balao = h('div', { class: 'balao', role: 'status' });
-    const balaoCel = h('div', { class: 'balao balao-piso', role: 'status' });
+    // o balão do piso recebe foco: num celular estreito ele pode rolar e precisa ser alcançável pelo teclado
+    const balaoCel = h('div', { class: 'balao balao-piso', role: 'status', tabindex: '0' });
     const base = h('div', { class: `lado-base${com ? ' em-dupla' : ''}` }, balao, h('div', { class: 'lado-bichos' }, grandes.map(b => b.el)), h('span', { class: 'pilha-provas', 'aria-hidden': 'true' }));
     lado.append(base);
-    // o balão do celular entra no próprio piso, acima dos botões: o piso cresce com ele e a página reserva essa altura
-    piso.parentElement.prepend(balaoCel);
+    // o balão do celular entra no próprio piso, ao lado da mascote e acima dos botões: o piso cresce com ele e a página
+    // reserva essa altura
+    piso.insertBefore(balaoCel, botoes);
     limpar(pisoMascote).append(h('button', { type: 'button', class: `piso-bichos${com ? ' em-dupla' : ''}`, 'aria-label': L('Ouvir a Lynx de novo', 'Hear Lynx again'), onclick: () => mostrar() }, minis.map(b => b.el)));
     piso.classList.add('com-mascote');
     let tempo = null;

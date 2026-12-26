@@ -92,16 +92,20 @@ export function telaCertificado(C, raiz) {
   } }, st.certificado?.codigo ? L('Emitir de novo (o código continua o mesmo)', 'Issue again (same code)') : L('Emitir com código', 'Issue with code'));
 
   // a conta numa faixa discreta: o nome no certificado é uma coisa, entrar na conta (para ganhar o código) é outra
-  const blocoEmitir = h('section', { class: 'cert-faixa cert-emitir', 'aria-label': L('Nome e código de validação', 'Name and verification code') },
+  // a ficha de balcão da Redação: papel picotado, com o furo do arquivo, o nome numa linha de formulário e a conta ao pé
+  const blocoEmitir = h('section', { class: 'cert-faixa cert-emitir ficha-balcao', 'aria-label': L('Nome e código de validação', 'Name and verification code') },
+    h('p', { class: 'fbc-rot', 'aria-hidden': 'true' }, h('span', {}, L('Ficha de balcão', 'Counter slip')), h('span', {}, L('Certificado · Lynx.ai', 'Certificate · Lynx.ai'))),
     h('p', { class: 'cert-campo' }, h('label', { for: 'cert-nome' }, L('Nome no certificado', 'Name on the certificate')), campo,
       h('small', {}, usuario() ? L('Pode ser diferente do nome da conta. Emitir de novo corrige o nome e mantém o código.', 'It can differ from the account name. Issuing again fixes the name and keeps the code.')
-        : L('O nome aparece no certificado acima na hora; não precisa de conta para imprimir.', 'The name shows on the certificate above right away; you don\'t need an account to print.'))),
+        : L('Aparece no certificado na hora. Para imprimir, não precisa de conta.', 'It shows on the certificate right away. No account needed to print.'))),
     h('div', { class: 'cert-conta' },
       usuario()
         ? [h('p', {}, L(`O código de validação é gerado pela sua conta: o banco confere as ${total} missões${C.projeto ? ' e o projeto final' : ''} e cria um código único, com QR code.`, `The verification code comes from your account: the database checks all ${total} missions${C.projeto ? ' and the final project' : ''} and creates a unique code, with a QR code.`)), h('div', { class: 'acoes esq' }, emitir)]
-        : [h('p', {}, L('Para ganhar o código de validação, entre na sua conta Code Fauna (login). Sem entrar, o certificado pode ser impresso, mas não tem código.', 'To get the verification code, sign in to your Code Fauna account. Without signing in, the certificate can be printed but has no code.')),
-          h('div', { class: 'acoes esq' }, h('button', { class: 'btn couro', type: 'button', onclick: () => abrirConta() }, L('Entrar na conta para ter o código', 'Sign in to get the code')))],
-      status));
+        : [h('p', {}, L('O código de validação sai pela conta Code Fauna. Sem entrar, o certificado imprime sem código.', 'The verification code comes from your Code Fauna account. Without signing in, it prints without a code.')),
+          h('div', { class: 'acoes esq' }, h('button', { class: 'btn couro', type: 'button', onclick: () => abrirConta() }, L('Entrar para ter o código', 'Sign in to get the code')))],
+      status),
+    // imprimir fica na própria ficha, ao pé (a impressão esconde a ficha inteira)
+    h('div', { class: 'acoes esq fbc-acoes' }, h('button', { class: 'btn couro', type: 'button', onclick: () => print() }, L('Imprimir ou salvar em PDF', 'Print or save as PDF'))));
 
   const conquistas = calcularConquistas(C, st).filter(c => c.ganha);
   // a página de capa da Redação Boreal: papel azul-noite, moldura em folha prata e lilás, a Lynx inteira,
@@ -120,7 +124,7 @@ export function telaCertificado(C, raiz) {
     conquistas.length ? h('ul', { class: 'cert-selos', 'aria-label': L('Selos', 'Badges') }, conquistas.map(c => h('li', { class: 'cert-selo' }, h('span', { class: 'cs-disco' }, selo(c, true)), h('span', { class: 'cs-rot' }, L(c.nome.pt, c.nome.en))))) : null,
     h('div', { class: 'cert-pe' },
       h('div', { class: 'cert-pe-esq' }, carga, h('p', { class: 'cert-data' }, dataLonga(quando))),
-      h('p', { class: 'assinatura-marta' }, h('span', { class: 'am-nome' }, 'Marta'), h('span', { class: 'am-cargo' }, L('Dra. Marta · editora-chefe, Redação Boreal', 'Dr. Marta · editor-in-chief, Boreal Newsroom')))),
+      h('p', { class: 'assinatura-marta' }, h('span', { class: 'am-nome' }, 'Marta'), h('span', { class: 'am-cargo' }, L('Dra. Marta · diretora jurídica, Redação Boreal', 'Dr. Marta · head of legal, Boreal Newsroom')))),
     validacao,
     h('p', { class: 'cert-nota' }, L('Lynx.ai é um jogo gratuito e de código aberto da Code Fauna. Este certificado registra a conclusão das atividades; não é um diploma nem acreditação profissional.', 'Lynx.ai is a free, open-source Code Fauna game. This certificate records completion of the activities; it is not a diploma or professional accreditation.')));
 
@@ -134,6 +138,5 @@ export function telaCertificado(C, raiz) {
   }).catch(() => {});
 
   limpar(raiz).append(h('article', { class: 'pagina-cert pronto' }, voltar,
-    certificado, blocoEmitir,
-    h('div', { class: 'acoes esq' }, h('button', { class: 'btn couro', type: 'button', onclick: () => print() }, L('Imprimir ou salvar em PDF', 'Print or save as PDF')))));
+    certificado, blocoEmitir));
 }

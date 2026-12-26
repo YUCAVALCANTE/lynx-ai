@@ -1237,8 +1237,8 @@ M.append(missao("m12a", 12, L("Quem assina isso", "Who signs this"), "marta",
 
 # ---------- m12b: fluxo auditável, política corporativa e métrica de verdade (itens 45, 46; caso difícil 9) ----------
 _m12b_inc = incidente(
-    L("A política de IA da Redação (ao lado) tem lacunas e uma contradição. Você pode fazer **no máximo 5 alterações** antes da auditoria do trimestre. Escolha e rode as sete situações reais que a auditoria vai examinar. Para passar, nenhuma situação bloqueante ou importante pode escapar.",
-      "The newsroom's AI policy (alongside) has gaps and a contradiction. You may make **at most 5 changes** before the quarterly audit. Choose, then run the seven real situations the audit will examine. To pass, no blocking or important situation may get through."),
+    L("A política de IA da Redação (na nota da fonte) tem lacunas e uma contradição. Você pode fazer **no máximo 5 alterações** antes da auditoria do trimestre. Escolha e rode as sete situações reais que a auditoria vai examinar. Para passar, nenhuma situação bloqueante ou importante pode escapar.",
+      "The newsroom's AI policy (in the source note) has gaps and a contradiction. You may make **at most 5 changes** before the quarterly audit. Choose, then run the seven real situations the audit will examine. To pass, no blocking or important situation may get through."),
     [controle("classes", L("Para cada ferramenta aprovada, dizer que classe de dado pode entrar: público, interno, pessoal, sensível", "For each approved tool, state which data class may go in: public, internal, personal, sensitive"), 1),
      controle("decisao", L("Definir “decisão”: contratar, avaliar, desligar ou negar serviço a alguém; nesses casos, IA só como apoio, com revisão humana registrada", "Define “decision”: hiring, evaluating, dismissing or denying service to someone; in those cases, AI only as support, with logged human review"), 1),
      controle("incidente", L("Dizer o que fazer quando um dado é colado por engano: a quem avisar e em quanto tempo", "Say what to do when data is pasted by mistake: whom to tell and how fast"), 1),

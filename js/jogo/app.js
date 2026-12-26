@@ -268,7 +268,7 @@ function espelho() {
   const proxM = daVez >= 0 ? C.mundos[daVez] : null;
   const prox = proximaMissao(C);
   const cta = proxM && prox ? h('a', { class: 'btn ouro continuar-prova', href: `#/missao/${prox}` },
-    L(`Continuar a prova ${nn(proxM.numero)}`, `Continue proof ${nn(proxM.numero)}`), h('small', {}, ` · ${nomeMundo(proxM.numero)} · ${feitasNoMundo(proxM)}/${proxM.missoes.length}`))
+    L(`Continuar a prova ${nn(proxM.numero)}`, `Continue proof ${nn(proxM.numero)}`), h('span', { class: 'cp-sep' }, ' · '), h('small', {}, `${nomeMundo(proxM.numero)} · ${feitasNoMundo(proxM)}/${proxM.missoes.length}`))
     : C.projeto && feitosTodos && !E.estado().missoes[C.projeto.id]?.concluida ? h('a', { class: 'btn ouro continuar-prova', href: '#/projeto' }, t('projeto')) : null;
 
   return h('section', { class: 'mapa-sec', 'aria-labelledby': 'mapa-t' },
@@ -279,7 +279,7 @@ function espelho() {
     h('div', { class: 'mapa' },
       h('picture', {}, h('source', { media: '(max-width: 760px)', srcset: 'img/cena-fundo-cel-limpa.webp', width: 900, height: 2040 }),
         h('img', { class: 'mapa-fundo', src: 'img/cena-fundo-limpa.webp', width: 1600, height: 900, alt: L('A Redação Boreal à noite: pela janela entra a luz da aurora, que corre pelo espelho da edição ligando doze provas de página, em quatro atos. A lince Lynx aponta a prova da vez, o pica-pau Caio se agarra ao montante e a alce Dra. Marta confere uma prova perto da mesa.', 'The Boreal Newsroom at night: aurora light comes in through the window and runs across the edition board, linking twelve page proofs in four acts. Lynx the lynx points at the current proof, Caio the woodpecker clings to the upright and Dr. Marta the moose checks a proof near the desk.') })),
-      rotulos, numeros, luz('pc', ate), luz('cel', ate), bichos, prateleira,
+      numeros, luz('pc', ate), luz('cel', ate), rotulos, bichos, prateleira,
       recem ? naCena(h('span', { class: 'marta-diz', 'aria-hidden': 'true' }, L(`Prova ${nn(recem)} carimbada!`, `Proof ${nn(recem)} stamped!`)), { x: 19, y: 60, xc: 34, yc: 83.2 }) : null,
       recem ? h('p', { class: 'visualmente-oculto', role: 'status' }, L(`A prova ${nn(recem)} acabou de ganhar o carimbo: a Dra. Marta aprovou e o Caio comemora.`, `Proof ${nn(recem)} just got its stamp: Dr. Marta approved and Caio is cheering.`)) : null,
       h('ol', { class: 'mapa-provas' }, itens), lynx),

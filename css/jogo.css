@@ -1643,3 +1643,449 @@ html:has(body.em-foco) { scroll-padding-bottom: calc(var(--piso-real, var(--piso
 .inc-lista.leque:focus-visible { outline: 3px solid var(--revisor); outline-offset: 2px; }
 .gale-folhas > .gale-folha { flex: 1 1 0; min-width: 0; padding: 0 .5rem; white-space: nowrap; }
 @media (max-width: 360px) { .gale-folha { font-size: .8rem; padding: 0 .3rem; } }
+
+/* =================== rodada 5: acabamento (crítica r3) =================== */
+/* R1: a borda serrilhada dos papéis em px, não em %: num papel alto ela comia o título */
+.tira-gale, .nota-papel, .ficha-cat, .conversa, .recibos, .fluxo, .resposta-ia {
+  clip-path: polygon(0 7px, 4% 0, 9% 7px, 15% 0, 22% 5px, 30% 0, 38% 7px, 47% 0, 55% 5px, 63% 0, 71% 7px, 79% 0, 87% 5px, 94% 0, 100% 7px, 100% calc(100% - 7px), 95% 100%, 88% calc(100% - 7px), 80% 100%, 71% calc(100% - 5px), 62% 100%, 53% calc(100% - 7px), 44% 100%, 35% calc(100% - 5px), 26% 100%, 17% calc(100% - 7px), 8% 100%, 0 calc(100% - 7px));
+  padding-top: 16px;
+}
+/* R4: palavras do caso na coluna: etiquetas inteiras, a primeira aberta e as outras dobradas; sem degradê */
+.foco-lado .etiquetas { -webkit-mask: none; mask: none; overflow: visible; padding-bottom: 6px; }
+.etiqueta-dobra { padding: 0; }
+.etiqueta-dobra > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: .6rem; min-height: 48px; padding: 14px 18px 10px; font: 600 1.2rem var(--titulo); color: var(--noite); }
+.etiqueta-dobra > summary::-webkit-details-marker { display: none; }
+.etiqueta-dobra > summary::after { content: '›'; margin-left: auto; font: 600 1.4rem var(--rotulo); color: var(--revisor); transition: rotate .2s; }
+.etiqueta-dobra[open] > summary { padding-bottom: .3rem; margin: 0 18px .4rem; padding-left: 0; padding-right: 0; border-bottom: 1.5px solid var(--revisor); }
+.etiqueta-dobra[open] > summary::after { rotate: 90deg; }
+.etiqueta-dobra > .et-d { padding: 0 18px 12px; font-size: 1.0625rem; }
+.etiqueta-dobra > summary:focus-visible { outline: 3px solid var(--revisor); outline-offset: -3px; }
+.etiquetas .nota-termos { gap: 18px; }
+/* R1/R3: o anexo como documento. A fita "?" sai (o carimbo URGENTE já diz), o título começa abaixo do carimbo,
+   as linhas do PDF ficam em linhas próprias e, antes da UV, as marcas não deixam folga; o trecho em letra branca é uma
+   faixa em branco desenhada (papel com pauta pontilhada tênue), do tamanho do texto escondido */
+.env-anexo { padding-top: 46px; }
+.env-anexo .anexo-doc::after { content: none; }
+.env-anexo .anexo-doc figcaption { padding-right: 0; margin-bottom: .6rem; }
+.env-anexo .anexo-doc .gale-tx p { margin: 0 0 .5rem; }
+.env-anexo .anexo-doc .gale-tx p:last-child { margin-bottom: 0; }
+.env-anexo:not(.uv) mark.circulo { padding: 0; margin: 0; border: 0; border-radius: 0; }
+.env-anexo:not(.uv) mark.tinta-branca { color: transparent; border-radius: 2px;
+  background: repeating-linear-gradient(90deg, rgba(120, 95, 55, .28) 0 3px, transparent 3px 7px) 0 calc(100% - 3px) / 100% 1px no-repeat, rgba(255, 252, 240, .55);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+@media (max-width: 760px) {
+  .env-anexo { padding: 44px 10px 6px; margin-top: .8rem; }
+  .env-anexo .tira-gale { padding: 16px 12px 10px; }
+  .env-anexo .gale-tx { font-size: .9rem; line-height: 1.5; }
+  .env-urgente { font-size: .95rem; top: 8px; }
+}
+/* R5: no celular o fio da aurora passa por trás dos rótulos do quadro (os rótulos têm o fundo da cortiça azul) */
+@media (max-width: 760px) {
+  .mapa-rotulos { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  .mapa-rotulos > .mr-ato, .mapa-rotulos > .mr-tit { padding: 3px 8px 4px; margin-left: -8px; background: #2b3066; border-radius: 3px; box-shadow: 0 0 6px 3px #2b3066; translate: 0 -3px; }
+  .continuar-prova .cp-sep { display: none; }
+}
+/* R6: no celular, o veredito vem depois das duas provas (lê A, lê B, julga) */
+.mesa-luz { grid-template-areas: 'a' 'b' 'm'; }
+@container (min-width: 700px) { .mesa-luz { grid-template-areas: 'a b' 'm m'; } }
+/* R11 / ponto 14: no computador a ficha de avaliação fica mais larga que a resposta; critérios, peças, cartazes e
+   fichas em 17 px; o "peso" em tinta escura (≥ 7:1 no creme) */
+.fl-tx .peso, .peso { color: #3b3f63; }
+@container (min-width: 720px) {
+  .rub-mesa { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+  .ficha-grade { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
+}
+@media (min-width: 1021px) {
+  .pt-tx, .componedor .pt-tx, .cz-tx, .quadro-cortica .cz-tx, .inc-tx, .inc-por, .fl-tx { font-size: 1.0625rem; }
+  .fl-tx .peso { font-size: 1rem; }
+  .rub-mesa .cbb-lista { flex-wrap: nowrap; }
+}
+/* R10: a peça de ferramenta tem papel próprio: etiqueta creme com a tira de folha prata e o ilhós, também no componedor */
+.peca-tipo.f-chave, .componedor .peca-tipo.f-chave { padding-left: 40px; color: var(--noite);
+  background: linear-gradient(90deg, #c3c9d7 0 6px, #e8ebf1 6px 12px, #aab1c2 12px 18px, #d9dde6 18px 26px, #8f96aa 26px 27.5px, #f6f1e4 27.5px);
+  border: 1.5px solid #8f96aa; box-shadow: 2px 3px 0 rgba(24, 32, 74, .25); }
+.peca-tipo.f-chave::before, .componedor .peca-tipo.f-chave::before { left: 7px; width: 12px; height: 12px; background: #f6f1e4; box-shadow: 0 0 0 2.5px #5d6378, inset 1px 1px 0 rgba(0, 0, 0, .25); }
+/* N11: abas da bancada no celular com nome curto (não só "2."); a etapa feita leva o ✓ */
+.la-c { display: none; }
+@media (max-width: 760px) {
+  .lab-aba:not([aria-current='step']) .la-n { display: none; }
+  .lab-aba:not([aria-current='step']) .la-c { display: inline; }
+  .lab-aba.feita:not([aria-current='step']) .la-c::before { content: '✓ '; color: var(--revisor); font-style: normal; }
+  .lab-aba:not([aria-current='step']) { padding: 4px .7rem 0; }
+}
+/* N11: as folhas da galé como abas de pasta (papel em trapézio preso à galé), no mesmo idioma das abas da bancada */
+.gale-folhas { gap: 2px; margin: 0; padding: 0 0 0 8px; border-bottom: 0; }
+.gale-folhas > .gale-folha { flex: 0 1 auto; min-height: 40px; padding: 4px 1.2rem 0; border: 0; color: #4a4568; font: italic 600 1.05rem/1 var(--titulo);
+  background: linear-gradient(#cdbf9b, #c2b38e); clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 100%, 0 100%); }
+.gale-folhas > .gale-folha[aria-current='page'] { color: var(--noite); background: linear-gradient(180deg, #b49cf0 0 3px, #e8ebf1 3px 5px, #e3d7ba 5px); }
+.gale-folhas > .gale-folha.vista::before { font-style: normal; }
+.gale-folhas + .trechos { margin-top: 0; padding: 8px 8px 8px; background: #e3d7ba; box-shadow: 2px 3px 0 rgba(24, 32, 74, .18); }
+@media (max-width: 760px) { .gale-folhas > .gale-folha { flex: 1 1 0; padding: 4px .5rem 0; font-size: 1rem; } }
+/* R7: os botões do piso numa linha só; o contador vai num selo pequeno */
+.piso-botoes .btn { white-space: nowrap; }
+.piso-botoes .b-dica span:last-child { white-space: nowrap; }
+.b-selo { display: inline-block; margin: 0 .1em; padding: .1em .4em; font: 600 .78rem/1.2 var(--rotulo); letter-spacing: .04em; vertical-align: .15em; border: 1.5px solid currentColor; border-radius: 3px; }
+/* ---- ponto 6: rolagem no celular ≤ 1,5 tela (844 px × 1,5) ---- */
+.ver-outras { display: none; }
+@media (max-width: 760px) {
+  /* folha: título da pergunta menor, sem o nome da missão no kicker, pé mais baixo, menos ar entre blocos */
+  .prova-pagina h1 { font-size: 1.36rem; line-height: 1.22; }
+  .prova-pagina h1.h1-lab { font-size: 1.22rem; }
+  .foco .prova-pagina { padding: 18px 14px 40px; }
+  .prova-pe { bottom: 12px; }
+  .foco-corpo .kk-tit { display: none; }
+  .foco { padding-bottom: calc(var(--piso-real, var(--piso-h)) + 10px); }
+  .foco-topo { margin-bottom: 10px; }
+  .tira-gale, .nota-papel, .ficha-cat, .conversa, .recibos, .fluxo, .resposta-ia { margin: .9rem 0; padding: 14px 14px 10px; }
+  .gale-tx, .resposta-ia .ri-tx, .resposta-ia p { font-size: .95rem; line-height: 1.55; }
+  .folha-n { margin-top: 1rem; }
+  /* depois de verificar: só a opção escolhida e o carimbo de certeza batido */
+  .fichas.recolhida > .ficha:not(:has(input:checked)) { display: none; }
+  .certeza.recolhida { margin: .5rem 0 .3rem; }
+  .certeza.recolhida > legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .certeza.recolhida .cz:not(:has(input:checked)) { display: none; }
+  .ver-outras { display: inline-flex; align-items: center; min-height: 40px; margin: .3rem 0 0; padding: 0 .2rem; cursor: pointer; font: 600 .95rem var(--rotulo); color: var(--revisor); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; }
+  .ver-outras[hidden] { display: none; }
+  /* legenda das marcas numa linha só, sem título */
+  .legenda-prova { margin: 1rem 0 0; padding-top: .6rem; gap: .3rem 1rem; font-size: .85rem; }
+  .legenda-prova > span:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .retorno .small { display: none; }
+}
+/* R15: no celular a mascote fica maior, numa coluna própria à esquerda do piso; o balão fala ao lado dela, acima dos
+   botões (a ponta do balão aponta para a mascote) */
+@media (max-width: 1020px) {
+  .piso { padding-top: 10px; }
+  .piso-dentro { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'm b' 'm p'; align-items: end; column-gap: 10px; padding: 0 12px 12px; }
+  .piso-mascote { grid-area: m; align-self: end; }
+  .piso-dentro > .balao-piso { grid-area: b; position: relative; inset: auto; margin: 0 0 10px; max-height: 26vh; }
+  .piso-dentro > .balao-piso::after { left: -13px; right: auto; bottom: 12px; width: 14px; height: 20px; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+  .piso-botoes { grid-area: p; }
+  .piso-bichos { width: 96px; height: 112px; }
+  .piso-bichos .bicho-vivo { width: 96px; }
+  .piso-bichos.em-dupla { width: 118px; height: 112px; }
+  .piso-bichos.em-dupla .bicho-marta { width: 92px; }
+  .piso-bichos.em-dupla .bicho-lynx { width: 44px; margin-left: -18px; }
+}
+@media (max-width: 360px) {
+  .piso-bichos { width: 72px; height: 92px; } .piso-bichos .bicho-vivo { width: 72px; }
+  .piso-bichos.em-dupla { width: 92px; } .piso-bichos.em-dupla .bicho-marta { width: 72px; } .piso-bichos.em-dupla .bicho-lynx { width: 36px; }
+}
+@media (max-width: 760px) {
+  .foco-topo { padding: 8px 0 10px; margin-bottom: 0; }
+  .h1-resto { font-size: .95rem; line-height: 1.45; margin-bottom: .6rem; }
+  /* instruções de toque que o balão já diz */
+  .pane-mesa .pane-sub, .pane-quadro .pane-sub { display: none; }
+  .pane-sub { font-size: .95rem; line-height: 1.4; }
+  .lab-bancada { margin-bottom: .6rem; }
+  .lab-aba, .gale-folhas > .gale-folha { min-height: 38px; }
+  /* gaveta de tipos: rótulo e "deslize" numa linha; peças mais baixas */
+  .gaveta-tipos .gv-rot { flex-wrap: nowrap; white-space: nowrap; font-size: .8rem; letter-spacing: .06em; margin-bottom: 0; }
+  .gaveta-tipos .leque-dica { font-size: .8rem; }
+  .gaveta-tipos { padding: 8px 10px 6px; }
+  .gv-lista { padding: 10px 4px 10px; }
+  .gv-lista .peca-tipo, .gv-lista.leque > .peca-tipo { flex-basis: 62%; padding: 10px 10px 8px; row-gap: 4px; }
+  .gv-lista .peca-tipo.f-timbrado { padding-top: 16px; }
+  .pt-tx { font-size: .95rem; line-height: 1.35; }
+  /* componedor: peças em duas colunas internas (texto | tokens), régua numa linha */
+  .componedor .peca-tipo { grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; column-gap: 8px; padding: 6px 8px; }
+  .componedor .pt-custo { grid-column: 3; grid-row: 1; font-size: .75rem; padding: 1px 4px; }
+  .componedor .peca-tipo.f-chave { padding-left: 34px; }
+  .componedor .comp-vazio { min-height: 32px; font-size: .85rem; }
+  .componedor > .gv-rot { margin-bottom: .3rem; font-size: .8rem; }
+  .regua-diag { grid-template-columns: auto auto; justify-content: start; column-gap: 12px; margin-top: 6px; }
+  .regua-diag .rg-linha { font-size: .78rem; }
+  .regua-diag .regua-paicas { grid-column: 1 / -1; }
+  /* depois de aprovado: some o que só servia para mexer (carimbeira, "voltar à mesa", instruções) */
+  .lab.travado .carimbeira, .lab.travado .lab-voltar, .lab.travado .pane-sub, .lab.travado .leque-dica { display: none; }
+  /* contrafactual: variável numa linha; provas mais densas */
+  .cf-variavel { flex-wrap: nowrap; }
+  .cv-rot { font-size: .72rem; letter-spacing: .06em; padding: .2em .5em; }
+  .cv-val { padding: .2em .6em .45em; font-size: .95rem; }
+  .cf-prova { padding: 10px 10px; }
+  .cf-rot { margin-bottom: .3rem; }
+  .cf-ent { font-size: .95rem; line-height: 1.5; margin-bottom: .4rem; }
+  .cf-saida p, .cf-saida { font-size: .9rem; line-height: 1.5; }
+}
+/* R13: a pasta das fontes com papéis de formatos diferentes (não uma grade de caixas iguais) */
+.fonte-aba { border: 0; border-radius: 0; box-shadow: 2px 3px 0 rgba(24, 32, 74, .3); }
+.fonte-aba.ff-timbrado { background: linear-gradient(var(--revisor), var(--revisor)) 0 0 / 100% 5px no-repeat, linear-gradient(rgba(90, 63, 184, .3), rgba(90, 63, 184, .3)) right 10px top 10px / 22px 2px no-repeat, #f8f3e6; padding-top: .6rem; }
+.fonte-aba.ff-recorte { background: #ebe5d6; rotate: -.6deg; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), 92% 100%, 84% calc(100% - 4px), 75% 100%, 66% calc(100% - 5px), 57% 100%, 48% calc(100% - 4px), 39% 100%, 30% calc(100% - 5px), 21% 100%, 12% calc(100% - 4px), 4% 100%, 0 calc(100% - 5px)); padding-bottom: .7rem; }
+.fonte-aba.ff-fita { background: linear-gradient(90deg, #3a3f5c 0 6px, transparent 6px) , repeating-linear-gradient(180deg, transparent 0 5px, rgba(24, 32, 74, .05) 5px 6px), #efe9f7; padding-left: 1rem; }
+.fonte-aba.ff-fita::after { content: ''; position: absolute; top: -6px; right: 14px; width: 38px; height: 12px; rotate: 4deg; background: rgba(211, 216, 226, .9); }
+.fonte-aba.ff-ata { background: linear-gradient(90deg, transparent 30px, rgba(166, 56, 40, .5) 30px 31.5px, transparent 31.5px), repeating-linear-gradient(180deg, transparent 0 calc(1.25em - 1px), rgba(24, 32, 74, .14) calc(1.25em - 1px) 1.25em) 0 .45rem, #fbf7ec; rotate: .5deg; }
+.fonte-aba { position: relative; }
+.fonte-aba[aria-pressed='true'] { color: var(--creme); background: var(--noite); rotate: 0deg; }
+.fonte-aba.aberta:not([aria-pressed='true']) { box-shadow: inset 0 -4px 0 var(--revisor), 2px 3px 0 rgba(24, 32, 74, .3); }
+@media (max-width: 760px) {
+  .fonte-abas { gap: 10px 8px; }
+  .fonte-aba { font-size: .85rem; line-height: 1.2; min-height: 44px; padding: .4rem .5rem; gap: .35rem; }
+  .fonte-aba.ff-fita { padding-left: .8rem; }
+  .rf-cab { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+  .fontes-conta { margin: 0 0 .5rem; font-size: .8rem; }
+  .rev-gale .pane-sub { display: none; }
+  .trechos .gale-tx, .trecho-tx .tt { font-size: .9rem; line-height: 1.45; }
+  .foco-corpo .kk-nome { display: none; }
+  .kicker-missao { font-size: .8rem; letter-spacing: .1em; }
+}
+@media (max-width: 760px) {
+  .trecho-tx { font-size: .9rem; line-height: 1.45; grid-template-columns: 26px minmax(0, 1fr) 24px; gap: 8px; padding: 6px 0 6px 2px; min-height: 44px; }
+  .trecho-n { width: 24px; height: 24px; font-size: .8rem; }
+  .rev-tit { font-size: .85rem; margin-bottom: .5rem; }
+}
+@media (max-width: 760px) {
+  /* no celular a fonte abre como uma folha por cima da galé (não empurra a página); "Fechar a fonte" volta */
+  .fonte-leitor:not([hidden]) { position: fixed; z-index: 9; left: 10px; right: 10px; top: 12px; max-height: calc(100vh - var(--piso-real, 120px) - 24px); margin: 0; overflow: auto; overscroll-behavior: contain;
+    box-shadow: 0 0 0 100vmax rgba(8, 10, 31, .55), 4px 6px 0 rgba(8, 10, 31, .5); }
+}
+/* R13: gavetas do celular como etiquetas de fichário presas à folha (aba em trapézio sobre a linha da pasta),
+   não retângulos de borda dura */
+.nota-pal.no-pe { border-top: 2px solid rgba(24, 32, 74, .35); margin-top: 1.4rem; }
+.nota-pal.no-pe > summary, .rub-fonte > summary { display: inline-flex; width: auto; gap: .5rem; min-height: 40px; margin-top: -2px; padding: 0 1.1rem 0 1rem; border: 0; border-radius: 0;
+  background: linear-gradient(180deg, #b49cf0 0 3px, #e8ebf1 3px 5px, #e3d7ba 5px); clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 10px 100%); box-shadow: none;
+  font: 600 .85rem var(--rotulo); letter-spacing: .1em; text-transform: uppercase; color: var(--noite); }
+.nota-pal.no-pe > summary .nota-tit { font-size: .85rem; letter-spacing: .1em; }
+.nota-pal.no-pe > summary::after, .rub-fonte > summary::after { margin-left: .4rem; font-size: 1.2rem; }
+.rub-fonte { border-top: 2px solid rgba(24, 32, 74, .35); rotate: 0deg; }
+.rub-fonte > summary { font-size: .85rem; }
+@media (max-width: 760px) {
+  /* abas da bancada: o nome curto em todas (a atual realçada), cabem todas sem rolar */
+  .lab-abas { overflow: visible; }
+  .lab-aba .la-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .lab-aba .la-n { display: none; }
+  .lab-aba .la-c, .lab-aba[aria-current='step'] .la-c { display: inline; }
+  .lab-aba, .lab-aba:not([aria-current='step']) { padding: 4px .75rem 0; font-size: .95rem; }
+  .lab-abas li { flex: 0 1 auto; min-width: 0; }
+  /* ficha carimbada mais baixa */
+  .ficha-linha { grid-template-columns: 74px minmax(0, 1fr); column-gap: 13px; min-height: 52px; padding: 4px 0; }
+  .ficha-linhas { background: linear-gradient(90deg, transparent 80px, rgba(166, 56, 40, .6) 80px 82px, transparent 82px); }
+  .fl-margem { min-height: 44px; }
+  .fl-tx { font-size: .95rem; line-height: 1.35; }
+  .fl-tx .peso { font-size: .8rem; }
+  .cbb-cabo { width: 22px; height: 16px; }
+  .carimbeira > legend { font-size: .75rem; }
+  .rub-mesa { gap: 10px; }
+  .resposta-ia p, .resposta-ia .ri-tx, blockquote.resposta-ia { font-size: .9rem; line-height: 1.5; }
+}
+/* R12: nome e conta numa ficha de balcão (papel picotado, furo do arquivo, linha de formulário), não uma caixa lisa */
+.ficha-balcao { position: relative; padding: 22px 22px 16px 46px; background: repeating-linear-gradient(90deg, transparent 0 8px, rgba(24, 32, 74, .28) 8px 12px) 0 6px / 100% 2px no-repeat, #f4ecd8; rotate: -.4deg;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 96% calc(100% - 4px), 92% 100%, 88% calc(100% - 4px), 84% 100%, 80% calc(100% - 4px), 76% 100%, 72% calc(100% - 4px), 68% 100%, 64% calc(100% - 4px), 60% 100%, 56% calc(100% - 4px), 52% 100%, 48% calc(100% - 4px), 44% 100%, 40% calc(100% - 4px), 36% 100%, 32% calc(100% - 4px), 28% 100%, 24% calc(100% - 4px), 20% 100%, 16% calc(100% - 4px), 12% 100%, 8% calc(100% - 4px), 4% 100%, 0 calc(100% - 4px)); }
+.ficha-balcao::before { content: ''; position: absolute; left: 16px; top: 50%; width: 14px; height: 14px; translate: 0 -50%; border-radius: 50%; background: var(--noite); box-shadow: inset 1px 1px 0 rgba(0, 0, 0, .5), 0 0 0 2px #c9bf9f; }
+.ficha-balcao::after { content: ''; position: absolute; left: 36px; top: 0; bottom: 0; width: 1.5px; background: rgba(166, 56, 40, .45); }
+.fbc-rot { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 1rem; margin: 0 0 .2rem; font: 600 .78rem var(--rotulo); letter-spacing: .14em; text-transform: uppercase; color: #4a4568; }
+.ficha-balcao #cert-nome { min-height: 44px; padding: 0 .2rem; font: italic 600 1.3rem var(--titulo); background: none; border: 0; border-bottom: 2px solid var(--noite); }
+.ficha-balcao #cert-nome:focus-visible { outline: 3px solid var(--revisor); outline-offset: 2px; }
+.ficha-balcao .cert-campo label { font: 600 .85rem var(--rotulo); letter-spacing: .1em; text-transform: uppercase; }
+/* R12: os selos do certificado centralizados no computador */
+.cert-selos { justify-content: center; grid-template-columns: repeat(auto-fit, minmax(104px, 128px)); }
+/* ponto 6: certificado no celular perto de 1,5 tela */
+@media (max-width: 760px) {
+  .pagina-cert.pronto { padding: 4px 10px 16px; }
+  .pagina-cert.pronto > .voltar { display: inline-block; margin: 0 0 .2rem; font-size: .9rem; }
+  .certificado { margin: .4rem 0 .8rem; padding: 16px 12px; }
+  .cert-marca { font-size: .7rem; letter-spacing: .1em; margin-bottom: .3rem; }
+  .certificado h1 { font-size: 1.7rem; }
+  .cert-lynx { width: 70px; }
+  .cert-texto { margin: .6rem 0 .6rem; font-size: .88rem; line-height: 1.45; }
+  .cert-nome { font-size: 1.6rem; }
+  .cert-provas { margin: .6rem 0; padding: 8px 4px 4px; gap: 5px; }
+  .cert-projeto { font-size: .95rem; margin: .4rem 0; }
+  .cert-selos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 6px; margin: .6rem 0; }
+  .cert-selo { gap: 3px; }
+  .cert-selo .cs-disco { width: 50px; height: 50px; padding: 4px; }
+  .cert-selo .cs-disco svg, .cert-selo .cs-disco img { width: 100%; height: 100%; }
+  .cert-selo .cs-rot { font-size: .75rem; letter-spacing: 0; line-height: 1.2; }
+  .cert-pe { margin-top: .4rem; gap: .4rem 1rem; flex-wrap: nowrap; align-items: flex-end; }
+  .cert-data { font-size: .8rem; }
+  .certificado .assinatura-marta .am-nome { font-size: 1.5rem; }
+  .certificado .am-cargo { font-size: .7rem; }
+  .cert-nota { margin-top: .5rem; font-size: .75rem; line-height: 1.35; }
+  .ficha-balcao { padding: 14px 12px 12px 40px; gap: 6px; }
+  .ficha-balcao::after { left: 30px; } .ficha-balcao::before { left: 10px; }
+  .cert-faixa small { font-size: .8rem; }
+  .cert-conta p { font-size: .85rem; line-height: 1.4; margin-bottom: .4rem; }
+  .ficha-balcao .btn { min-height: 44px; font-size: 1rem; }
+  .pagina-cert.pronto > .acoes .btn { min-height: 44px; font-size: 1rem; }
+  .pagina-cert.pronto > .acoes { margin: 0; }
+}
+@media (max-width: 760px) {
+  /* fichas de escolha: letra menor, papel mais largo, texto mais denso */
+  .fichas { gap: 12px; margin: 1rem 0; }
+  .ficha { grid-template-columns: 36px minmax(0, 1fr) auto; column-gap: 8px; min-height: 52px; }
+  .ficha .l { width: 34px; height: 34px; font-size: 1.1rem; }
+  .ficha .ft { padding: 10px 2px 10px 12px; font-size: .95rem; line-height: 1.4; }
+  .ficha .marc { padding-right: 12px; }
+  .ficha::after { width: 40px; height: 12px; }
+  /* kicker do projeto numa linha */
+  .foco-projeto .foco-corpo > .kicker { font-size: .78rem; letter-spacing: .08em; }
+  /* assinatura: linhas de 1,75 rem; pé da ficha numa linha */
+  .ficha-assinatura { padding: 12px 12px 8px; }
+  .ficha-assinatura label { font-size: .95rem; }
+  .ficha-assinatura .lim-texto { min-height: 5.25rem; font-size: .92rem; line-height: 1.75rem; background: repeating-linear-gradient(180deg, transparent 0 calc(1.75rem - 1px), rgba(24, 32, 74, .3) calc(1.75rem - 1px) 1.75rem); }
+  .ass-linha { margin: .4rem 0 .1rem; } .ass-linha span { font-size: .72rem; }
+  .lim-conta { margin: 0; font-size: .8rem; }
+}
+.ler-caso { display: none; }
+@media (max-width: 760px) {
+  /* abertura do projeto: o caso da Marta em três linhas + "Ler o caso inteiro"; a mesa em duas colunas */
+  .cenario:not(.aberto) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+  .ler-caso { display: inline-flex; align-items: center; min-height: 40px; margin: 0 0 .3rem; padding: 0; cursor: pointer; font: 600 .95rem var(--rotulo); color: var(--revisor); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; }
+  .materiais { margin: .8rem 0; }
+  .materiais h2 { font-size: 1.15rem; margin-bottom: .4rem; }
+  .mesa-docs { grid-template-columns: 1fr 1fr; gap: 10px 8px; padding: 4px 2px; }
+  .mesa-docs .doc { padding: 30px 8px 8px; }
+  .mesa-docs .doc b { font-size: .9rem; line-height: 1.25; }
+  .mesa-docs .doc span:not(.doc-papel) { font-size: .75rem; line-height: 1.3; }
+  .doc-papel { left: 8px; right: 8px; top: 7px; height: 18px; }
+  .doc-ata .doc-papel { right: 36px; }
+}
+@media (max-width: 760px) { .doc-ata::after { width: 22px; height: 22px; top: 5px; right: 8px; } }
+@media (max-width: 760px) {
+  /* laboratório aprovado: o enunciado longo e a pasta das fontes recolhem; ficam a galé, o resultado e o bilhete */
+  .foco-corpo.resolvida .h1-resto, .lab.travado .fonte-abas { display: none; }
+  .lab.travado .rev-fontes::before { display: none; }
+  .lab.travado .fontes-conta { margin: 0; }
+}
+@media (max-width: 760px) {
+  .tira-gale.tarefa { padding: 12px 12px 8px; margin-bottom: .7rem; }
+  .tira-gale.tarefa .gale-tx { font-size: .9rem; line-height: 1.45; }
+  .gv-lista .pt-ic { transform: scale(.8); transform-origin: 0 0; margin-bottom: -4px; }
+  .componedor .peca-tipo { grid-template-columns: minmax(0, 1fr) auto; }
+  .componedor .peca-tipo .pt-ic { display: none; }
+  .componedor .pt-custo { grid-column: 2; }
+  .componedor .pt-tx { font-size: .88rem; line-height: 1.3; }
+  .componedor .peca-tipo.f-chave { padding-left: 30px; }
+  .regua-diag .rg-linha { font-size: .72rem; letter-spacing: 0; }
+  .lab-contra .pane-sub { font-size: .9rem; }
+}
+@media (max-width: 760px) {
+  /* contrafactual: a pergunta do par já está no balão */
+  .lab-contra .pane-sub { display: none; }
+  .mesa-luz { padding: 8px; gap: 8px; }
+  /* falas com retrato menor: o texto ganha largura */
+  .fala { grid-template-columns: 52px minmax(0, 1fr); gap: 10px; }
+  .fala-retrato { width: 52px; height: 52px; }
+  .fala-tira { padding: 10px 12px 4px; }
+  .fala-tira p { font-size: .95rem; line-height: 1.5; }
+  /* parecer: as quatro casas da banca em duas colunas; selo novo deitado */
+  .dims-nota { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+  .dims-nota .dim { padding: 4px 0; }
+  .novas { margin-top: .8rem; padding-top: .6rem; }
+  .novas li { grid-auto-flow: column; align-items: center; gap: .6rem; }
+  .novas .selo { width: 60px; height: 60px; }
+  .novas .retorno-tit { margin-bottom: .3rem; }
+  .parecer-folha .nota-carimbo .nota-num b { font-size: 2.8rem; }
+}
+@media (max-width: 760px) {
+  .fbc-rot span:last-child { display: none; }
+  .fbc-rot { margin: 0; font-size: .72rem; }
+  .ficha-balcao .cert-campo { gap: .1rem; margin: 0; }
+  .ficha-balcao #cert-nome { min-height: 40px; font-size: 1.15rem; }
+  .ficha-balcao .cert-campo label { font-size: .75rem; }
+  .pagina-cert.pronto > .voltar { margin: 0; }
+  .certificado h1 { font-size: 1.55rem; }
+  .cert-marca { font-size: .65rem; }
+  .cert-texto { font-size: .85rem; line-height: 1.42; }
+  .cert-nota { font-size: .72rem; }
+  .cert-projeto { font-size: .9rem; }
+}
+.fbc-acoes { grid-column: 1 / -1; margin: .2rem 0 0; }
+@media (max-width: 760px) {
+  .cert-marca { font-size: .6rem; letter-spacing: .08em; white-space: nowrap; }
+  .cert-selos { gap: 4px 6px; }
+  .ficha-balcao .acoes { margin: 0; }
+}
+@media (max-width: 760px) {
+  .ficha-balcao .cert-campo small { display: none; }
+  .pagina-cert.pronto > .voltar { min-height: 36px; }
+}
+@media (max-width: 760px) {
+  .foco .prova-pagina { padding-bottom: 34px; }
+  .prova-pe { bottom: 10px; }
+  .nota-pal.no-pe { margin-top: 1rem; }
+  .lab-contra .cf-variavel { display: none; }
+  .cf-saida p, .cf-saida { font-size: .88rem; line-height: 1.45; }
+  /* "ver as outras opções" na mesma linha do carimbo de certeza */
+  .ver-outras { float: right; margin-top: .55rem; }
+  .fichas.recolhida { margin-bottom: .4rem; }
+  /* reviravolta */
+  .uv-linha { margin-top: .2rem; }
+  .env-anexo { margin-bottom: .4rem; }
+}
+@media (max-width: 760px) {
+  .env-anexo .gale-tx { font-size: .85rem; line-height: 1.45; }
+  .foco-projeto .foco-corpo > .kicker-alerta:has(+ h1) { margin-bottom: .1rem; }
+  .fl-tx { font-size: .9rem; }
+  .carimbeira { padding: 4px 8px 8px; }
+  .cbb-cabo { width: 20px; height: 12px; }
+}
+@media (min-width: 1021px) {
+  /* a coluna cabe a etiqueta aberta, as tiras dobradas, o balão e a mascote; se houver muitas palavras, a lista rola
+     (sem degradê por cima) */
+  .foco-lado .etiquetas { overflow: auto; min-height: 0; flex: 0 1 auto; }
+  .etiqueta-dobra > summary { min-height: 40px; padding: 10px 16px 6px; font-size: 1.1rem; }
+  .etiqueta-dobra[open] > summary { margin: 0 16px .3rem; }
+  .etiqueta-dobra > .et-d { padding: 0 16px 10px; }
+  .etiquetas .nota-termos { gap: 16px; padding-top: 8px; }
+  .foco-lado:has(.etiqueta-dobra) .lado-base:not(.em-dupla) .lado-bichos .bicho-vivo { width: 160px; }
+  .foco-lado:has(.etiqueta-dobra) .lado-base:not(.em-dupla) .pilha-provas { width: 200px; }
+}
+/* a ficha pautada da gaveta: pauta tênue sobre o papel (antes a pauta deixava ver o fundo azul e riscava o texto) */
+.peca-tipo.f-ficha { background: linear-gradient(90deg, transparent 16px, rgba(166, 56, 40, .5) 16px 18px, transparent 18px), repeating-linear-gradient(180deg, transparent 0 21px, rgba(90, 63, 184, .12) 21px 22px), var(--creme-3); }
+@media (min-width: 1021px) { .componedor .pt-tx { font-size: 1rem; } }
+/* as instruções de toque da mesa e do quadro já estão no balão da Lynx */
+.pane-mesa .pane-sub, .pane-quadro .pane-sub { display: none; }
+.cert-selos { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 8px; }
+.cert-selos > .cert-selo { flex: 0 0 120px; }
+@media (max-width: 760px) { .cert-selos { gap: 4px 6px; } .cert-selos > .cert-selo { flex: 0 0 calc((100% - 12px) / 3); } }
+@media (min-width: 1021px) {
+  .tira-gale.tarefa { padding: 12px 18px 10px; }
+  .tira-gale.tarefa .gale-tx { line-height: 1.5; }
+  .pane-mesa .pane-cab { margin-bottom: .5rem; }
+}
+/* R14: o pica-pau sai da faixa do carrossel (fica no alto, ao lado do título da semana); as fichas cabem inteiras
+   (três por vez no computador) e cada uma tem a altura do próprio texto */
+.pane-semana { position: relative; }
+.semana-mesa { grid-template-columns: minmax(0, 1fr) !important; }
+.inc-lista.leque { align-items: flex-start; }
+@media (min-width: 761px) {
+  .bicho-vivo.no-quadro { position: absolute; top: -6px; right: 4px; width: 62px; z-index: 1; }
+  .pane-semana .pane-cab { padding-right: 80px; }
+  .inc-lista.leque > .ficha-inc { flex: 0 0 calc((100% - 24px) / 3); }
+}
+@media (min-width: 761px) { .pane-semana .semana-placar .leque-setas { margin-right: 72px; } }
+/* depois de aprovado (também no computador): sem a carimbeira e sem "voltar à mesa/ao quadro" */
+.lab.travado .carimbeira, .lab.travado .lab-voltar { display: none; }
+.balao-piso:focus-visible { outline: 3px solid var(--lilas); outline-offset: 2px; }
+@media (max-width: 360px) {
+  .piso-dentro { column-gap: 8px; padding: 0 8px 10px; }
+  .piso-bichos.em-dupla { width: 76px; height: 92px; } .piso-bichos.em-dupla .bicho-marta { width: 60px; } .piso-bichos.em-dupla .bicho-lynx { width: 30px; margin-left: -14px; }
+  .piso-botoes { gap: 6px; }
+  .piso-botoes .btn { font-size: .92rem; padding: .4em .45em; min-width: 0; }
+  /* "Pedir dica" vira só a lâmpada (o nome continua para o leitor de tela) e o selo do contador */
+  .piso-botoes .b-dica > span:last-child { font-size: 0; }
+  .piso-botoes .b-dica > span:last-child .b-selo { font-size: .72rem; }
+  .piso-botoes .btn { white-space: normal; }
+}
+@media (max-width: 360px) {
+  .gaveta-tipos .gv-rot { flex-wrap: wrap; white-space: normal; }
+  .parecer-folha .nota-placa { padding: 12px 10px; }
+  .parecer-folha .nota-carimbo { max-width: 100%; box-sizing: border-box; rotate: -2deg; padding-left: 8px; padding-right: 8px; }
+  .parecer-folha .assinatura-marta .am-nome { font-size: 1.4rem; }
+  .dims-nota { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .h1-resto:not(.aberto) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; margin-bottom: 0; }
+  .ler-resto { min-height: 28px; margin: 0 0 .3rem; font-size: .85rem; }
+  .ler-resto[hidden] { display: none; }
+  .foco-corpo.resolvida .ler-resto { display: none; }
+  /* no celular a galé vem antes da pasta: o trecho 1 aparece na primeira tela; a fonte abre por cima, como folha */
+  .rev-fontes { margin-top: 18px; }
+  .rf-cab .lab-tit { font-size: 1rem; }
+}
+@media (max-width: 760px) { .foco-projeto .foco-corpo > .kicker { font-size: .72rem; letter-spacing: .05em; } }
+@media (max-width: 760px) {
+  .piso-botoes .b-dica .dica-pre { display: none; }
+  .piso-botoes .b-dica .dica-n { display: inline-block; }
+  .piso-botoes .b-dica .dica-n::first-letter { text-transform: uppercase; }
+  .piso-botoes .btn { padding-left: .5em; padding-right: .5em; }
+}

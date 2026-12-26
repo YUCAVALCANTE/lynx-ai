@@ -206,8 +206,8 @@ _crit_leit = [
     criterio("origem", L("Diz de onde veio a lista (curadoria e uso de IA)", "Says where the list came from (curation and AI use)"), 20),
 ]
 _m02b_rub = rubrica(
-    L("A Redação Boreal vai publicar um roteiro de leituras de férias. Três versões chegaram à mesa. Avalie cada uma com a rubrica (Cumpre / Em parte / Não cumpre), usando o catálogo da biblioteca ao lado como fonte.",
-      "The Boreal Newsroom will publish a holiday reading guide. Three versions reached the desk. Grade each with the rubric (Meets / Partly / Doesn't), using the library catalog alongside as the source."),
+    L("A Redação Boreal vai publicar um roteiro de leituras de férias. Três versões chegaram à mesa. Avalie cada uma com a rubrica (Cumpre / Em parte / Não cumpre), usando como fonte o catálogo da biblioteca, na nota da fonte.",
+      "The Boreal Newsroom will publish a holiday reading guide. Three versions reached the desk. Grade each with the rubric (Meets / Partly / Doesn't), using the library catalog in the source note as the source."),
     _crit_leit,
     [saida("v1", L("Versão 1", "Version 1"),
            L("**O Farol de Inverno** (Ana Ribas, 2019): uma faroleira guarda, por décadas, as cartas de um naufrágio que mudou a vila. Um romance sobre memória, culpa e o mar que devolve o que leva, ideal para ler devagar nas tardes quentes de janeiro, de preferência perto da janela.\n"

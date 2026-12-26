@@ -118,7 +118,7 @@ await p.locator('.piso-botoes .b-folha').click();
 await botao(p, 'Começar o projeto').click();
 ok((await p.locator('.foco-corpo .kicker').textContent()).includes('decisão 1/9'), 'nove decisões numeradas');
 ok((await p.locator('.foco-barra .fb-rot').textContent()).includes('decisão 1/9'), 'a régua do projeto diz "decisão 1/9"');
-await botao(p, 'Registrar a decisão').click();
+await botao(p, 'Registrar').click();
 ok(await p.locator('.retorno.aviso').count() === 1, 'registrar sem escolher avisa');
 await jogarProjeto(p, BASE, { certo: true });
 const nota = Number(await p.locator('.nota-num b').textContent());

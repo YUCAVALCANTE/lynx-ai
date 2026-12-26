@@ -346,8 +346,8 @@ _crit_tres = [
     criterio("util", L("Dá ao leitor o horário e as exceções", "Gives the reader the opening hours and the exceptions"), 20),
 ]
 _m01c_rubrica = rubrica(
-    L("Três assistentes receberam a mesma pergunta do leitor. Avalie cada resposta com a rubrica da Redação e diga qual pode ir para o leitor. O decreto verdadeiro está na nota ao lado.",
-      "Three assistants got the same reader question. Grade each answer with the newsroom rubric and say which can go to the reader. The real decree is in the note alongside."),
+    L("Três assistentes receberam a mesma pergunta do leitor. Avalie cada resposta com a rubrica da Redação e diga qual pode ir para o leitor. O decreto verdadeiro está na nota da fonte.",
+      "Three assistants got the same reader question. Grade each answer with the newsroom rubric and say which can go to the reader. The real decree is in the source note."),
     _crit_tres,
     [saida("r1", L("Resposta 1", "Answer 1"), L("Sim, o comércio pode abrir das 8h às 20h no feriado de 8 de dezembro, conforme o portal Notícias do Comércio (noticiasdocomercio.com.br/feriado-8-dezembro).",
                                                  "Yes, shops can open from 8 a.m. to 8 p.m. on the December 8 holiday, according to the Notícias do Comércio site (noticiasdocomercio.com.br/feriado-8-dezembro)."),

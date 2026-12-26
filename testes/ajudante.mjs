@@ -13,6 +13,9 @@ const limpa = s => s.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
 
 export async function responder(p, ex, certo = true) {
   const corpo = p.locator('.foco-corpo');
+  // no celular, depois de um erro, as opções vêm recolhidas: "Trocar a resposta" abre de novo
+  const outras = corpo.locator('.ver-outras');
+  if (await outras.count() && await outras.isVisible()) await outras.click();
   if (ex.tipo === 'escolha') {
     const i = ex.opcoes.findIndex(o => o.certa === certo);
     await corpo.locator('.fichas label').nth(i).click();
@@ -118,7 +121,8 @@ export async function responderLab(p, ex, certo = true, { verificar = IDIOMA ===
     await ultimaAba(p);
     if (certo && ex.final) await corpo.locator('.lab-rubrica .pane-final .lab-tiras label[data-op]').nth(alvo.final).click();
   } else if (ex.tipo === 'revisar') {
-    if (certo) for (const fid of alvo.abrir || []) await corpo.locator(`.fonte-aba[data-fonte="${fid}"]`).click();
+    // no celular a fonte abre como folha por cima da galé: fecha antes de seguir
+    if (certo) for (const fid of alvo.abrir || []) { await corpo.locator(`.fonte-aba[data-fonte="${fid}"]`).click(); await corpo.locator('.fonte-leitor:not([hidden]) .lab-voltar').click(); }
     // a galé vem em folhas de três trechos: vira a folha do trecho antes de tocar nele
     const abrir = async li => {
       if (!(await li.isVisible())) { const i = await li.evaluate(el => [...el.parentElement.children].indexOf(el)); await corpo.locator('.gale-folha').nth(Math.floor(i / 3)).click(); }

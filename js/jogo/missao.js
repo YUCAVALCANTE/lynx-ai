@@ -6,7 +6,7 @@ import { h, rico, ricoBlocos, fala, anunciar, limpar } from './ui.js';
 import * as E from './estado.js';
 import { abrirFoco } from './foco.js';
 import { montarExercicio, contexto } from './exercicios.js';
-import { enunciadoLab } from './laboratorio.js';
+import { enunciadoLab, restoLab } from './laboratorio.js';
 import { som } from './sons.js';
 import { ev } from './metricas.js';
 import { dominio, liberada } from './progresso.js';
@@ -25,10 +25,16 @@ export function bilhete(tipo, carimbo, titulo, ...resto) {
 export function gavetaPalavras(lista, { aberta = false, noPe = false } = {}) {
   if (!lista?.length) return null;
   const ficha = tm => h('div', { class: 'etiqueta' }, h('dt', {}, tx(tm.t)), h('dd', {}, rico(tm.d, 'span')));
-  const vistas = noPe ? lista : lista.slice(0, 2), resto = noPe ? [] : lista.slice(2);
-  const corpo = h('div', { class: 'nota-corpo' }, h('dl', { class: 'nota-termos' }, vistas.map(ficha)),
-    resto.length ? h('details', { class: 'nota-mais' }, h('summary', {}, `+${resto.length} ${L(resto.length > 1 ? 'palavras' : 'palavra', resto.length > 1 ? 'words' : 'word')}`), h('dl', { class: 'nota-termos' }, resto.map(ficha))) : null);
-  const caixa = h('details', { class: `nota-pal${noPe ? ' no-pe' : ''}` }, h('summary', { class: 'nota-tit aba-papel' }, L('Palavras do caso', 'Words in this case'), h('span', { class: 'nota-n' }, ` · ${lista.length}`)), corpo);
+  // na coluna do lado, cada palavra é uma etiqueta inteira: a primeira aberta, as outras dobradas (só o nome, como uma
+  // tira de papel presa); abrir uma dobra as outras. Nada fica cortado nem sob degradê.
+  const dobra = (tm, k) => {
+    const d = h('details', { class: 'etiqueta etiqueta-dobra' }, h('summary', { class: 'et-t' }, tx(tm.t)), h('div', { class: 'et-d' }, rico(tm.d, 'span')));
+    d.open = k === 0;
+    d.addEventListener('toggle', () => { if (d.open) d.parentElement?.querySelectorAll('details.etiqueta-dobra').forEach(o => { if (o !== d) o.open = false; }); });
+    return d;
+  };
+  const corpo = h('div', { class: 'nota-corpo' }, noPe ? h('dl', { class: 'nota-termos' }, lista.map(ficha)) : h('div', { class: 'nota-termos' }, lista.map(dobra)));
+  const caixa = h('details', { class: `nota-pal${noPe ? ' no-pe' : ''}` }, h('summary', { class: 'nota-tit aba-papel' }, L('Palavras do caso', 'Words in this case'), h('span', { class: 'nota-n' }, `\u00a0·\u00a0${lista.length}`)), corpo);
   caixa.open = aberta;
   return caixa;
 }
@@ -84,6 +90,7 @@ export function telaMissao(C, raiz, id) {
 
   function ir(n) {
     passo = n;
+    F.corpo.classList.remove('resolvida');
     E.salvarPasso(id, Math.min(passo, total - 1));
     F.progresso(passo / total, { atual: passo + 1, total });
     som.pagina();
@@ -130,6 +137,7 @@ export function telaMissao(C, raiz, id) {
 
   function exercicio(ex, transf, indice) {
     reagir(null);
+    F.corpo.classList.remove('resolvida');
     const x = montarExercicio(ex);
     const retorno = h('div', { class: 'retorno bilhete', hidden: true });
     let pista = 0, demo = false, resolvido = false, certeza = null;
@@ -138,14 +146,29 @@ export function telaMissao(C, raiz, id) {
     // três batidas de carimbo de borracha; a escolhida fica batida (forte, inclinada) também depois de verificar
     const certezaEl = !x.semCerteza ? h('fieldset', { class: 'certeza' }, h('legend', {}, t('certeza')),
       ...[1, 2, 3].map(n => { const idc = `cz-${n}`; const r = h('input', { type: 'radio', name: 'certeza', id: idc, value: String(n), class: 'visualmente-oculto', onchange: () => { certeza = n; } }); return h('label', { for: idc, class: `cz cz-${n}` }, r, h('span', {}, t(`certeza${n}`))); })) : null;
+    // depois de verificar, no celular, as opções não escolhidas e os outros carimbos de certeza se recolhem (a folha
+    // não rola à toa); "Trocar a resposta" (no erro) ou "Ver as outras opções" (no acerto) abre tudo de novo
+    const fichasEl = lab ? null : x.el.classList?.contains('fichas') ? x.el : x.el.querySelector?.('.fichas');
+    const outras = fichasEl ? h('button', { type: 'button', class: 'ver-outras', hidden: true, onclick: () => abrirOpcoes() }, '') : null;
+    function recolher(ok) {
+      if (!fichasEl) return;
+      fichasEl.classList.add('recolhida'); certezaEl?.classList.add('recolhida');
+      outras.textContent = ok ? L('Ver as outras opções', 'See the other options') : L('Trocar a resposta', 'Change the answer');
+      outras.hidden = false;
+    }
+    function abrirOpcoes() {
+      fichasEl.classList.remove('recolhida'); certezaEl?.classList.remove('recolhida'); outras.hidden = true;
+      (fichasEl.querySelector('input:checked:not(:disabled)') || fichasEl.querySelector('input:not(:disabled)'))?.focus({ preventScroll: true });
+    }
+    fichasEl?.addEventListener('change', () => { if (outras && !outras.hidden && !resolvido) { fichasEl.classList.remove('recolhida'); } });
     limpar(F.corpo).append(
       transf ? h('p', { class: 'kicker' }, t('casoNovo')) : kicker(),
-      ...(lab ? (() => { const e = enunciadoLab(ex.enunciado); return [rico(e.titulo, 'h1', { tabindex: '-1', class: 'h1-lab' }), e.resto ? rico(e.resto, 'p', { class: 'h1-resto' }) : null]; })()
+      ...(lab ? (() => { const e = enunciadoLab(ex.enunciado); return [rico(e.titulo, 'h1', { tabindex: '-1', class: 'h1-lab' }), ...restoLab(e.resto)]; })()
         : [rico(ex.enunciado, 'h1', { tabindex: '-1' })]),
       transf ? h('p', { class: 'sub' }, t('casoNovoTx')) : null,
       ex.apoio ? rico(ex.apoio, 'p', { class: 'apoio' }) : null,
       lab && ex.tipo === 'rubrica' ? null : (ex.contexto || []).map(contexto),
-      x.el, certezaEl, retorno,
+      x.el, outras, certezaEl, retorno,
       lab ? null : h('p', { class: 'legenda-prova', 'aria-hidden': 'true' }, h('span', {}, L('Marcas de revisão', 'Review marks')), h('span', { class: 'lp-circ' }, L('afirmação a conferir', 'claim to check')), h('span', { class: 'lp-visto' }, L('sua escolha', 'your choice'))));
     notaTermos(termosDe(ex));
     const FALAS = {
@@ -164,7 +187,7 @@ export function telaMissao(C, raiz, id) {
       if (pista < npistas) {
         pista++;
         dizer(ex.pistas[pista - 1]);
-        bDica.lastChild.textContent = pista < npistas ? `${t('pedirDica')} (${pista + 1}/${npistas + 1})` : t('exemplo');
+        rotularDica();
         reagir('pensa');
       } else {
         demo = true;
@@ -173,7 +196,12 @@ export function telaMissao(C, raiz, id) {
       }
       anunciar(M.balao.textContent);
     });
+    // o contador da dica vai num selo pequeno: o rótulo cabe numa linha
+    // no celular o verbo sai ("Dica", "Hint"): o nome inteiro continua no texto do botão
+    const rotDica = () => { const tx0 = t('pedirDica'), k = tx0.lastIndexOf(' '); return k < 0 ? [tx0] : [h('span', { class: 'dica-pre' }, tx0.slice(0, k + 1)), h('span', { class: 'dica-n' }, tx0.slice(k + 1))]; };
+    function rotularDica() { bDica.lastChild.replaceChildren(...(pista < npistas ? [...rotDica(), ...(pista ? [' ', h('small', { class: 'b-selo' }, `${pista + 1}/${npistas + 1}`)] : [])] : [t('exemplo')])); }
     const bVer = botao(t('verificar'), 'ouro b-verificar', conferir);
+    rotularDica();
     // no laboratório o piso segue as etapas da bancada (rodar, próximo par, avaliar...); na última, Verificar
     const montarPiso = () => {
       if (resolvido) return;
@@ -203,6 +231,8 @@ export function telaMissao(C, raiz, id) {
       if (r.ok) {
         resolvido = true;
         x.travar();
+        x.el.classList?.add('travado');
+        F.corpo.classList.add('resolvida');
         if (certezaEl) { if (certeza) { certezaEl.classList.add('batida'); certezaEl.querySelectorAll('input').forEach(i => { i.disabled = true; }); } else certezaEl.hidden = true; }
         const primeira = transf ? !reg.transf : !reg.etapas[indice];
         E.registrarEtapa(id, indice, { pista, demo, transf });
@@ -217,6 +247,7 @@ export function telaMissao(C, raiz, id) {
           lab ? porQue : [r.extra || null, ricoBlocos(ex.explica, { class: 'explica' })]));
         dizer(ex.falaOk || (lab ? L('Aprovada. O porquê de cada item está dobrado no bilhete.', 'Approved. The reason for each item is folded in the note.') : L('Mais uma afirmação conferida.', 'One more claim checked.')));
         reagir('feliz'); som.certo();
+        recolher(true);
         limpar(F.botoes).append(botao(t('seguir'), 'ouro', () => ir(passo + 1)));
         F.botoes.querySelector('button').focus();
         mostrarRetorno(retorno);
@@ -229,9 +260,10 @@ export function telaMissao(C, raiz, id) {
           r.porque ? rico(r.porque) : null, r.msg ? h('p', {}, r.msg) : null,
           h('p', { class: 'small' }, L('Ajuste e verifique de novo, ou peça uma dica.', 'Adjust and check again, or get a hint.'))));
         reagir('murcha'); som.erro();
+        recolher(false);
         mostrarRetorno(retorno);
         if (!(pista === 0 && npistas)) dizer(L('Hmm. Releia o bilhete com calma e tente de novo.', 'Hmm. Reread the note calmly and try again.'));
-        if (pista === 0 && npistas) { dizer(ex.pistas[0]); pista = 1; bDica.lastChild.textContent = pista < npistas ? `${t('pedirDica')} (${pista + 1}/${npistas + 1})` : t('exemplo'); }
+        if (pista === 0 && npistas) { dizer(ex.pistas[0]); pista = 1; rotularDica(); }
         reagir('murcha');
       }
     }
@@ -267,7 +299,7 @@ export function telaMissao(C, raiz, id) {
     const mundoFeito = feitasMundo === mundo.missoes.length;
     const nn = String(mundo.numero).padStart(2, '0');
     if (mundoFeito && primeira) marcarCarimbo(mundo.numero);
-    F.progresso(1, { atual: total, total, fim: true, palavra: mundoFeito ? L(`Mundo ${nn} fechado`, `World ${nn} closed`) : undefined });
+    F.progresso(1, { atual: total, total, fim: true, palavra: mundoFeito ? L(`Mundo ${nn}`, `World ${nn}`) : undefined });
     const proxMundo = C.mundos[mundo.numero];
     // a cerimônia no espelho: a prova do mundo voa para a cortiça e leva o carimbo; a luz da aurora acende até a próxima
     // (com movimento reduzido, a cena já aparece no estado final: selo batido, faíscas paradas, luz acesa até a próxima)
@@ -304,8 +336,8 @@ export function telaMissao(C, raiz, id) {
     dizer(falaFim);
     reagir('feliz');
     limpar(F.botoes).append(
-      botao(t('paraEstante'), 'segundo', () => { location.hash = '#/'; }),
-      prox ? botao(t('proxima'), 'ouro', () => { location.hash = `#/missao/${prox}`; }) : projetoAberto ? botao(t('projeto'), 'ouro', () => { location.hash = '#/projeto'; }) : null);
+      botao(L('‹ Espelho', '‹ Board'), 'segundo', () => { location.hash = '#/'; }, { 'aria-label': t('paraEstante') }),
+      prox ? botao(mundoFeito ? (() => { const np = String(C.mundos.find(w => w.missoes.includes(prox)).numero).padStart(2, '0'); return L(`Prova ${np} ›`, `Proof ${np} ›`); })() : t('proxima'), 'ouro', () => { location.hash = `#/missao/${prox}`; }) : projetoAberto ? botao(t('projeto'), 'ouro', () => { location.hash = '#/projeto'; }) : null);
     focarTitulo();
     anunciar(`${F.corpo.querySelector('h1').textContent}. ${xpGanho ? t('fimXp', { n: xpGanho }) : ''}`);
   }

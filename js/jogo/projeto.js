@@ -6,12 +6,12 @@
 // Aprova com P.minimo, sem escolha crítica e com as decisões essenciais em pontos cheios (inclui a limitação explicada).
 // Aprovado, entra em missoes['projeto-final'] = { concluida, nota, limitacao } (o banco confere no certificado).
 import { t, tx, L } from './i18n.js';
-import { h, rico, fala, anunciar, limpar, rodape } from './ui.js';
+import { h, rico, ricoBlocos, fala, anunciar, limpar, rodape } from './ui.js';
 import * as E from './estado.js';
 import { abrirFoco } from './foco.js';
 import { contexto, montarExercicio } from './exercicios.js';
 import { bilhete } from './missao.js';
-import { enunciadoLab } from './laboratorio.js';
+import { enunciadoLab, restoLab } from './laboratorio.js';
 import { som } from './sons.js';
 import { ev } from './metricas.js';
 import { totalFeitas, proximaMissao } from './progresso.js';
@@ -85,7 +85,9 @@ export function telaProjeto(C, raiz) {
     const melhor = E.estado().missoes[P.id]?.nota;
     if (folha === 1) {
       limpar(F.corpo).append(h('p', { class: 'kicker' }, t('projeto')), h('h1', { tabindex: '-1' }, tx(P.titulo)),
-        fala('marta', rico(P.cenario)),
+        fala('marta', rico(P.cenario, 'p', { class: 'cenario', id: 'cenario-proj' }),
+          // no celular o caso vem em três linhas; o resto abre aqui (o leitor de tela lê tudo de qualquer jeito)
+          h('button', { type: 'button', class: 'ler-caso', 'aria-hidden': 'true', tabindex: '-1', onclick: e => { const c = F.corpo.querySelector('.cenario'); const ab = c.classList.toggle('aberto'); e.currentTarget.textContent = ab ? L('Recolher o caso', 'Fold the case') : L('Ler o caso inteiro', 'Read the whole case'); } }, L('Ler o caso inteiro', 'Read the whole case'))),
         h('section', { class: 'materiais' }, h('h2', {}, L('Na mesa', 'On the desk')), mesaDocs(P)),
         h('p', { class: 'folha-n', 'aria-hidden': 'true' }, L('Folha 1 de 2 · o caso', 'Sheet 1 of 2 · the case')));
       dizer(L('Este é o caso. Olhe o que está na mesa: nem tudo pode ir para a ferramenta.', 'This is the case. Look at what is on the desk: not everything can go into the tool.'));
@@ -116,7 +118,9 @@ export function telaProjeto(C, raiz) {
     vivo.reagir('pensa');
     const env = h('div', { class: 'env-anexo chegando' },
       h('span', { class: 'env-urgente', 'aria-hidden': 'true' }, L('Urgente', 'Urgent')),
-      (A.contexto || []).map(contexto), h('span', { class: 'env-revelado', 'aria-hidden': 'true' }, L('Revelado sob UV', 'Revealed under UV')));
+      // o anexo como documento: cada linha do PDF numa linha própria (página 1, página 2, propriedades)
+      (A.contexto || []).map(c => (c.tipo === 'trecho' ? h('figure', { class: 'tira-gale anexo-doc' }, h('figcaption', {}, tx(c.titulo)), ricoBlocos(c.texto, { class: 'gale-tx' })) : contexto(c))),
+      h('span', { class: 'env-revelado', 'aria-hidden': 'true' }, L('Revelado sob UV', 'Revealed under UV')));
     // o que está em letra branca não aparece (nem para o leitor de tela) até a luz UV passar
     // (é o trecho circulado logo depois de "em letra branca…:" no anexo)
     const brancas = [...env.querySelectorAll('mark')].filter(m => { const a = m.previousSibling; return a && a.nodeType === 3 && /(letra branca|white text|white-font)[^)]*\)?\s*:?\s*$/i.test(a.textContent); });
@@ -132,7 +136,7 @@ export function telaProjeto(C, raiz) {
     limpar(F.corpo).append(h('p', { class: 'kicker kicker-alerta' }, ROT[i]), h('h1', { tabindex: '-1' }, tx(A.titulo)),
       fala(A.quem || 'caio', rico(A.fala)), env, h('p', { class: 'uv-linha' }, uv));
     dizer(A.marta);
-    limpar(F.botoes).append(botao(L('Testar o fluxo contra o anexo', 'Test the workflow against the attachment'), 'ouro', () => { d._visto = true; decisao(d); }));
+    limpar(F.botoes).append(botao(L('Testar o fluxo', 'Test the workflow'), 'ouro', () => { d._visto = true; decisao(d); }));
     focar();
     anunciar(tx(A.titulo));
   }
@@ -154,7 +158,7 @@ export function telaProjeto(C, raiz) {
     const crescer = () => { campo.style.setProperty('height', 'auto'); campo.style.setProperty('height', `${campo.scrollHeight + 4}px`); campo.scrollTop = 0; };
     if (campo) { campo.addEventListener('input', () => { contar(); crescer(); }); contar(); requestAnimationFrame(crescer); }
     limpar(F.corpo).append(h('p', { class: `kicker${d.revisa ? ' kicker-alerta' : ''}` }, `${t('projeto')} · ${ROT[i]} · ${tx(d.tema)}`),
-      ...(lab ? (() => { const e = enunciadoLab(d.enunciado); return [rico(e.titulo, 'h1', { tabindex: '-1', class: 'h1-lab' }), e.resto ? rico(e.resto, 'p', { class: 'h1-resto' }) : null]; })() : [rico(d.enunciado, 'h1', { tabindex: '-1' })]),
+      ...(lab ? (() => { const e = enunciadoLab(d.enunciado); return [rico(e.titulo, 'h1', { tabindex: '-1', class: 'h1-lab' }), ...restoLab(e.resto)]; })() : [rico(d.enunciado, 'h1', { tabindex: '-1' })]),
       antes ? h('div', { class: 'nota-papel antes-escolha' }, h('p', { class: 'nota-tit' }, L('Antes do anexo, você escolheu:', 'Before the attachment, you chose:')), rico(antes)) : null,
       (d.contexto || []).map(contexto), x.el,
       campo ? h('div', { class: 'lim-caixa ficha-assinatura' }, h('label', { for: id }, rico(d.pede_texto, 'span')), campo,
@@ -169,7 +173,7 @@ export function telaProjeto(C, raiz) {
           : L('Pense no que o consórcio vai perguntar quando der errado.', 'Think about what the consortium will ask when it goes wrong.'));
     const avisar = msg => { aviso.hidden = false; limpar(aviso).append(...bilheteAviso(msg)); anunciar(msg); aviso.scrollIntoView({ block: 'nearest' }); };
     const ultima = i === N - 1;
-    const bOk = botao(ultima ? L('Assinar e entregar', 'Sign and hand in') : lab ? L('Registrar a prova', 'Record the proof') : L('Registrar a decisão', 'Record the decision'), 'ouro b-registrar', () => {
+    const bOk = botao(ultima ? L('Assinar', 'Sign') : lab ? L('Registrar a prova', 'Record the proof') : L('Registrar', 'Record'), 'ouro b-registrar', () => {
       if (lab) {
         const r = x.conferir();
         if (r.vazio) { avisar(r.vazio); if (r.fase2) aviso.classList.add('fase2'); montarPiso(); return; }
@@ -226,7 +230,7 @@ export function telaProjeto(C, raiz) {
           return h('li', { class: `dim${d.pontos === d.peso ? ' cheio' : ''}` }, h('span', { class: 'dim-nome' }, tx(d.nome)), h('span', { class: 'dim-peso' }, `${d.pontos}/${d.peso}`),
             h('span', { class: 'dim-barra', 'aria-hidden': 'true' }, barra));
         })),
-        A.aprovado ? h('p', { class: 'assinatura-marta' }, h('span', { class: 'am-nome' }, 'Marta'), h('span', { class: 'am-cargo' }, L('Dra. Marta · editora-chefe, Redação Boreal', 'Dr. Marta · editor-in-chief, Boreal Newsroom'))) : null),
+        A.aprovado ? h('p', { class: 'assinatura-marta' }, h('span', { class: 'am-nome' }, 'Marta'), h('span', { class: 'am-cargo' }, L('Dra. Marta · diretora jurídica, Redação Boreal', 'Dr. Marta · head of legal, Boreal Newsroom'))) : null),
       motivos.length ? h('div', { class: 'retorno bilhete nao' }, ...bilheteNao(L('Ainda não assino, por isto:', 'I won\'t sign yet, because:'), h('ul', {}, motivos.map(m => h('li', {}, m))))) : null,
       avisoNovas(novas),
       lim >= 0 ? h('div', { class: 'nota-papel lim-sua' }, h('p', { class: 'nota-tit' }, L('A limitação, com as suas palavras', 'The limitation, in your words')), h('p', {}, escolhas[lim].texto)) : null,
@@ -243,7 +247,7 @@ export function telaProjeto(C, raiz) {
     if (!A.aprovado) F.corpo.querySelector('.parecer-dobra').open = true;
     dizer(A.aprovado ? L('Critério, contexto com origem, pedido testado, revisão contra a fonte, dados protegidos, quem assina, o que se declara ao leitor e um limite honesto. Assino.', 'Criteria, sourced context, a tested request, review against the source, protected data, who signs, what is declared to readers and an honest limit. I sign.')
       : L('Leia o porquê de cada passo e refaça. Vale a melhor nota.', 'Read the reason behind each step and redo it. Your best score counts.'));
-    limpar(F.botoes).append(botao(L('Refazer o projeto', 'Redo the project'), A.aprovado ? 'couro' : 'ouro', () => { escolhas.length = 0; P.decisoes.forEach(d => { delete d._visto; }); abertura(); }),
+    limpar(F.botoes).append(botao(L('Refazer', 'Redo'), A.aprovado ? 'couro' : 'ouro', () => { escolhas.length = 0; P.decisoes.forEach(d => { delete d._visto; }); abertura(); }),
       E.estado().missoes[P.id]?.concluida ? h('a', { class: `btn ${A.aprovado ? 'ouro' : 'couro'}`, href: '#/certificado' }, t('certificado')) : null);
     focar();
     anunciar(`${F.corpo.querySelector('h1').textContent}. ${A.nota}/100`);
