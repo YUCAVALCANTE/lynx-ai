@@ -51,17 +51,23 @@ grant execute on function public.apagar_minha_conta() to authenticated;
 -- 3. Certificado com código (base comum do hub, docs/certificados.md). As tabelas e funções já existem
 --    (code-fauna-tudo.sql). O Lynx.ai guarda as missões como objeto { id: { concluida: true, ... } }
 --    em dados.missoes; o curso fecha com as 36 missões (12 mundos × 3) e o projeto final aprovado, que entra em
---    dados.missoes como "projeto-final": { concluida: true, nota }. Mínimo = 36 + 1 = 37. Enquanto parte dos mundos
---    não está publicada, ninguém alcança o mínimo: o certificado só sai com o curso inteiro.
+--    dados.missoes como "projeto-final": { concluida: true, nota, limitacao }. Mínimo = 36 + 1 = 37: com 36 itens
+--    (as missões sem o projeto, ou o projeto com uma missão faltando) o banco recusa com curso_incompleto.
 --    Missão pulada no "Já sei um pouco" não conta: precisa ser jogada (concluida = true).
 ------------------------------------------------------------------------------------------
--- O check de certificado_cursos.tabela só aceita tabelas conhecidas. A lista é refeita somando progresso_ai
--- às tabelas já cadastradas, para nunca derrubar a linha de outro jogo.
+-- O check de certificado_cursos.tabela só aceita tabelas conhecidas. A lista é refeita com todas as tabelas de
+-- progresso da coleção (a mesma de code-fauna-oito-jogos.sql), mais progresso_ai e as já cadastradas, para nunca
+-- derrubar a linha de outro jogo.
 do $$
 declare lista text;
 begin
   select string_agg(quote_literal(t), ', ' order by t) into lista from (
-    select 'progresso_ai' as t
+    select unnest(array['progresso', 'progresso_web', 'progresso_sepia', 'progresso_rs', 'progresso_sql', 'progresso_flow',
+                        'progresso_sec', 'progresso_net', 'progresso_sh', 'progresso_math', 'progresso_ux', 'progresso_stat',
+                        'progresso_alg', 'progresso_sys', 'progresso_money', 'progresso_fin', 'progresso_sheet', 'progresso_bi',
+                        'progresso_cicd', 'progresso_gov', 'progresso_geo', 'progresso_cloud', 'progresso_ino', 'progresso_chain',
+                        'progresso_ml', 'progresso_dl', 'progresso_hub', 'progresso_ts', 'progresso_bot', 'progresso_app',
+                        'progresso_arch', 'progresso_test', 'progresso_api', 'progresso_mlops', 'progresso_ai']) as t
     union select tabela from public.certificado_cursos) x;
   alter table public.certificado_cursos drop constraint if exists certificado_cursos_tabela_check;
   execute format('alter table public.certificado_cursos add constraint certificado_cursos_tabela_check check (tabela in (%s))', lista);
@@ -77,16 +83,19 @@ on conflict (jogo) do update set sigla = excluded.sigla, curso_pt = excluded.cur
 -- 4. Métricas anônimas: a tabela eventos (code-fauna-tudo.sql) passa a aceitar jogo = 'ai', sem perder os
 --    jogos que já gravam nela. Nunca se grava o que a pessoa digita, só eventos (missão aberta, etapa concluída).
 ------------------------------------------------------------------------------------------
+-- A trava é lida com qualquer caractere entre aspas (não só letras): 'koala-app' tem hífen e não pode cair.
 do $$
 declare lista text;
 begin
   select string_agg(quote_literal(j), ', ' order by j) into lista from (
-    select 'ai' as j
-    union select unnest(array['py', 'web', 'lab', 'rs', 'sql', 'flow', 'sec', 'net', 'sh', 'math', 'ux', 'stat', 'alg', 'sys', 'money', 'fin', 'sheet', 'bi',
-                              'cicd', 'cloud', 'ino', 'chain', 'gov', 'geo', 'ml', 'test'])
+    select unnest(array['py', 'web', 'lab', 'rs', 'sql', 'flow', 'sec', 'net', 'sh', 'math', 'ux', 'stat', 'alg', 'sys',
+                        'money', 'fin', 'sheet', 'bi', 'cicd', 'cloud', 'ino', 'chain', 'gov', 'geo', 'ml', 'dl',
+                        'hub', 'ts', 'bot', 'koala-app', 'arch', 'test', 'api', 'mlops', 'ai']) as j
     -- e todos os jogos que a trava atual já aceita, mesmo sem eventos gravados
-    union select (regexp_matches(coalesce((select pg_get_constraintdef(oid) from pg_constraint where conname = 'eventos_jogo' and conrelid = 'public.eventos'::regclass), ''), '''(\w+)''', 'g'))[1]
-    union select distinct jogo from public.eventos) x;
+    union select (regexp_matches(pg_get_constraintdef(oid), '''([^'']+)''', 'g'))[1] from pg_constraint
+      where conrelid = 'public.eventos'::regclass and conname in ('eventos_jogo', 'eventos_jogo_check')
+    union select distinct jogo from public.eventos) x
+  where j is not null;
   alter table public.eventos drop constraint if exists eventos_jogo;
   alter table public.eventos drop constraint if exists eventos_jogo_check;
   execute format('alter table public.eventos add constraint eventos_jogo check (jogo in (%s))', lista);

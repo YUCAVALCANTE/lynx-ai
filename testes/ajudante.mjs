@@ -4,7 +4,10 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 export const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const C = JSON.parse(fs.readFileSync(path.join(RAIZ, 'conteudo/jogo.json'), 'utf8'));
-const tx = (o, l = 'pt') => typeof o === 'string' ? o : o[l];
+let IDIOMA = 'pt';
+// o idioma do texto que a interface mostra (o ordenar compara os textos)
+export const usarIdioma = l => { IDIOMA = l; };
+const tx = (o, l = IDIOMA) => typeof o === 'string' ? o : o[l];
 export const LAB = ['pedido', 'revisar', 'rubrica', 'incidente', 'contrafactual'];
 const limpa = s => s.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
 
@@ -67,7 +70,7 @@ async function deixar(loc, quero) {
 }
 
 // Laboratório pela interface: com certo = true usa a solução do conteúdo; com certo = false, o estado inicial (que não passa)
-export async function responderLab(p, ex, certo = true) {
+export async function responderLab(p, ex, certo = true, { verificar = IDIOMA === 'en' ? 'Check' : 'Verificar' } = {}) {
   const corpo = p.locator('.foco-corpo');
   const alvo = certo ? ex.solucao : ex.inicial;
   if (ex.tipo === 'pedido' || ex.tipo === 'incidente') {
@@ -104,7 +107,7 @@ export async function responderLab(p, ex, certo = true) {
     }
     if (certo) {
       // fase 1 conferida: a prova pede as correções dos trechos com problema
-      await p.locator('.piso-botoes .btn', { hasText: 'Verificar' }).click();
+      await p.locator('.piso-botoes .btn', { hasText: verificar }).click();
       await p.locator('.retorno.fase2').waitFor({ timeout: 3000 });
       for (const t of ex.trechos) {
         const quer = alvo.trechos?.[t.id];
@@ -122,4 +125,27 @@ export async function responderLab(p, ex, certo = true) {
     }
     if (certo && alvo.decisao != null) await corpo.locator('.lab-contra > .lab-tiras label[data-op]').nth(alvo.decisao).click();
   }
+}
+
+// Projeto final pela interface. certo = true: a melhor opção de cada escolha e a solução de cada laboratório;
+// certo = false: a primeira opção crítica que houver (ou a pior), com os laboratórios certos. Devolve a página no parecer.
+export async function jogarProjeto(p, base, { certo = true, lang = 'pt', texto } = {}) {
+  const P = C.projeto;
+  const R = lang === 'en' ? { comecar: 'Start the project', testar: 'Test the workflow', verificar: 'Record the proof' } : { comecar: 'Começar o projeto', testar: 'Testar o fluxo', verificar: 'Registrar a prova' };
+  await p.goto(`${base}?p=${Date.now()}#/projeto`);
+  await botao(p, R.comecar).click();
+  for (const d of P.decisoes) {
+    if (d.antes) { await p.locator('.foco-corpo h1').waitFor(); await botao(p, R.testar).click(); }
+    await p.locator('.foco-corpo h1').waitFor();
+    if (d.lab) await responderLab(p, d.lab, true, { verificar: R.verificar });
+    else {
+      const pts = d.opcoes.map(o => o.pontos);
+      let k = certo ? pts.indexOf(Math.max(...pts)) : d.opcoes.findIndex(o => o.critica);
+      if (k < 0) k = pts.indexOf(Math.min(...pts));
+      await p.locator('.foco-corpo .fichas label').nth(k).click();
+      if (d.texto_min) await p.locator('.foco-corpo textarea.lim-texto').fill(texto || 'O conjunto de teste não cobre crises novas; nesse caso a editora confere a edição inteira contra a fonte.');
+    }
+    await p.locator('.piso-botoes .b-registrar').click();
+  }
+  await p.locator('.nota-placa').waitFor({ timeout: 5000 });
 }

@@ -1,9 +1,9 @@
 // Joga o Lynx.ai inteiro pela interface, no Chromium: as missões escritas em ordem (com cada tipo de exercício, inclusive
 // os laboratórios: pedido, revisão, rubrica, incidente e contrafactual), erra de propósito para ver o retorno, usa as dicas,
-// confere o espelho da edição (12 provas; as não escritas "em breve"), o mundo, o caderno, os selos, a revisão,
-// "Já sei um pouco", o projeto final (ainda fechado), o certificado e o celular. Uso: node testes/jogo.mjs http://localhost:8765/
+// confere o espelho da edição (12 provas), o mundo, o caderno, os selos, a revisão, "Já sei um pouco", o projeto final
+// (fechado, reprovado e aprovado, com a reviravolta e os laboratórios), o certificado, o inglês e o celular. Uso: node testes/jogo.mjs http://localhost:8765/
 import { createRequire } from 'module';
-import { C, jogarMissao, responder, botao, LAB } from './ajudante.mjs';
+import { C, jogarMissao, jogarProjeto, responder, botao, LAB } from './ajudante.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const BASE = (process.argv[2] || 'http://localhost:8765/').replace(/\/?$/, '/');
 const CHAVE = 'lynx-ai:v1';
@@ -30,12 +30,15 @@ ok(await p.locator('.prova-pos.estado-embreve a').count() === 0, 'prova "em brev
 ok(await p.locator('.luz-pc .luz-fita').count() === 1, 'caminho de luz desenhado');
 ok(await p.locator('.voltar-cf[href="/code-fauna/"]').count() === 1, 'botão de voltar à Code Fauna no topo');
 ok(await p.locator('a[href="/code-fauna/privacidade/"]').count() === 1, 'link de privacidade no rodapé');
+ok(emBreve.length === 0, 'nenhum mundo "em breve": os 12 estão escritos');
 await p.goto(`${BASE}#/mundo/2`);
 await p.waitForTimeout(200);
-ok(!/mundo\/2/.test(p.url()), 'mundo "em breve" não abre pelo endereço');
+ok(!/mundo\/2/.test(p.url()), 'mundo ainda travado não abre pelo endereço');
 await p.goto(`${BASE}#/projeto`);
 await p.locator('.volume h1').waitFor();
-ok((await p.locator('.volume').textContent()).includes(String(C.total_previsto)), 'o projeto final fechado diz quantas missões pede');
+ok((await p.locator('.volume').textContent()).includes(String(C.ordem.length)), 'o projeto final fechado diz quantas missões pede');
+ok(await p.locator('.dossie .mat').count() === C.projeto.materiais.length, 'o dossiê fechado mostra os materiais do caso');
+ok(await p.locator('.piso-botoes').count() === 0, 'o projeto fechado não abre as decisões');
 
 // primeira missão: errar, pedir dica, depois acertar
 const m1 = C.missoes[C.ordem[0]];
@@ -96,6 +99,54 @@ ok(await p.locator('.selos li.ganho').count() >= 1, 'selo da primeira prova ganh
 await p.goto(`${BASE}#/certificado`);
 await p.locator('.pagina-cert h1').waitFor();
 ok(await p.locator('.certificado').count() === 0 && (await p.locator('.pagina-cert').textContent()).includes(String(C.total_previsto)), 'certificado só com o curso inteiro');
+
+// projeto final: aberto com as missões feitas; reprova com uma escolha crítica, aprova com o fluxo inteiro
+await jogarProjeto(p, BASE, { certo: false });
+ok(await p.locator('.nota-placa.nao').count() === 1, 'escolha crítica reprova o projeto');
+ok(await p.locator('.parecer > li').count() === C.projeto.decisoes.length, 'o parecer comenta cada passo');
+ok(await p.locator('.parecer > li.critica').count() >= 1, 'o parecer marca a escolha crítica');
+ok(await p.locator('.piso-botoes a[href="#/certificado"]').count() === 0, 'reprovado: sem botão de certificado');
+// a reviravolta aparece depois da decisão 5, com o anexo
+await p.goto(`${BASE}?r=1#/projeto`);
+await botao(p, 'Começar o projeto').click();
+ok((await p.locator('.foco-corpo .kicker').textContent()).includes('decisão 1/9'), 'nove decisões numeradas');
+await botao(p, 'Registrar a decisão').click();
+ok(await p.locator('.retorno.aviso').count() === 1, 'registrar sem escolher avisa');
+await jogarProjeto(p, BASE, { certo: true });
+const nota = Number(await p.locator('.nota-num b').textContent());
+ok(await p.locator('.nota-placa.ok').count() === 1 && nota >= C.projeto.minimo, `projeto aprovado (nota ${nota})`);
+ok(await p.locator('.dims-nota .dim').count() === 4, 'nota nas quatro dimensões da rubrica');
+ok(await p.locator('.lim-sua').count() === 1, 'a limitação escrita aparece no parecer');
+const st2 = await p.evaluate(c => JSON.parse(localStorage.getItem(c)), CHAVE);
+ok(st2.missoes['projeto-final']?.concluida && st2.missoes['projeto-final'].nota === nota && st2.missoes['projeto-final'].limitacao?.length >= 40, 'projeto salvo com nota e limitação');
+await p.goto(`${BASE}#/certificado`);
+await p.locator('.pagina-cert h1').waitFor();
+ok(await p.locator('.certificado').count() === 1, 'certificado aparece depois do projeto aprovado');
+ok((await p.locator('.certificado').textContent()).includes(String(nota)), 'o certificado traz a nota do projeto');
+
+// inglês: ?lang=en, guardado em code-fauna-idioma; o botão de idioma volta para o português
+await p.goto(`${BASE}?lang=en#/`);
+await p.locator('.capa h1').waitFor();
+ok(await p.evaluate(() => document.documentElement.lang) === 'en', 'lang="en" com ?lang=en');
+await p.goto(BASE);
+await p.locator('.capa h1').waitFor();
+ok(await p.evaluate(() => document.documentElement.lang) === 'pt-BR', '?lang= vale só para aquela visita');
+await p.locator('.b-idioma').click();
+await p.locator('.capa h1').waitFor();
+ok(await p.evaluate(() => localStorage.getItem('code-fauna-idioma')) === 'en' && await p.evaluate(() => document.documentElement.lang) === 'en', 'o botão de idioma troca e guarda na chave comum');
+ok(!/Missão|missões|Começar/.test(await p.locator('main, #app').first().textContent()), 'capa em inglês sem português');
+await p.evaluate(([c, m]) => { const e = JSON.parse(localStorage.getItem(c)); e.missoes[m].passo = 0; localStorage.setItem(c, JSON.stringify(e)); }, [CHAVE, C.ordem[0]]);
+await p.goto(`${BASE}?en=1#/missao/${C.ordem[0]}`);
+await botao(p, 'Start the mission').click();
+{ const e = C.missoes[C.ordem[0]].etapas[0].enunciado; const h1 = (await p.locator('.foco-corpo h1').textContent()).trim(); ok(h1.slice(0, 20) === e.en.replace(/[*`=]/g, '').slice(0, 20) && h1 !== e.pt, 'missão em inglês'); }
+await p.locator('.foco-fechar').click().catch(() => {});
+await p.locator('dialog.sair-dialogo[open] .btn.couro').click().catch(() => {});
+await jogarProjeto(p, BASE, { certo: true, lang: 'en', texto: 'The test set misses brand-new crises; then the editor checks the whole issue against the source.' });
+ok((await p.locator('.foco-corpo h1').textContent()).includes('signed off'), 'projeto em inglês aprovado');
+await p.goto(`${BASE}#/`);
+await p.locator('.b-idioma').click();
+await p.locator('.capa h1').waitFor();
+ok(await p.evaluate(() => document.documentElement.lang) === 'pt-BR', 'botão de idioma volta ao português');
 
 // revisão (fichas vencidas: volta a data de conclusão em 2 dias)
 await p.evaluate(c => { const e = JSON.parse(localStorage.getItem(c)); for (const m of Object.values(e.missoes)) m.concluidaEm -= 2 * 86400000; localStorage.setItem(c, JSON.stringify(e)); }, CHAVE);

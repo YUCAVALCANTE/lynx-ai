@@ -1,6 +1,6 @@
 // Lynx.ai: abertura do jogo, rotas e telas da Redação Boreal (capa, espelho da edição, mundo, caderno, selos).
 // Rotas: #/  #/mundo/N  #/missao/ID  #/revisao  #/diagnostico[/N]  #/projeto  #/diario  #/conquistas  #/certificado
-import { t, tx, setLang, idiomaInicial, nomeMundo } from './i18n.js';
+import { t, tx, L, getLang, setLang, idiomaInicial, nomeMundo } from './i18n.js';
 import { h, s, rico, fala, anunciar, limpar, rodape } from './ui.js';
 import * as E from './estado.js';
 import { bichoVivo } from './mascote.js';
@@ -49,6 +49,8 @@ function abrirAjustes() {
   } }, t('apagar'));
   const dlg = h('dialog', { class: 'ajustes', 'aria-labelledby': 'aj-t' },
     h('div', { class: 'aj-cab' }, h('h2', { id: 'aj-t' }, t('ajustes')), h('button', { type: 'button', class: 'botao-icone', 'aria-label': t('fechar'), onclick: fechar }, '✕')),
+    h('div', { class: 'aj-linha' }, h('span', { id: 'aj-idioma' }, t('idioma')),
+      h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'aj-idioma' }, ['pt', 'en'].map(l => h('button', { type: 'button', lang: l, 'aria-pressed': String(getLang() === l), onclick: () => { fechar(); if (getLang() !== l) trocarIdioma(l); } }, l === 'pt' ? 'Português' : 'English')))),
     alternar('textoMaior', t('textoMaior')), alternar('contraste', t('contraste')), alternar('animacoes', t('animacoes')), alternar('sons', t('sons')),
     alternar('metricas', t('metricas'), t('metricasTx')), h('hr'), apagar);
   dlg.addEventListener('cancel', e => { e.preventDefault(); fechar(); });
@@ -56,14 +58,29 @@ function abrirAjustes() {
   dlg.showModal();
 }
 
-// ---------- topo: "‹ Code Fauna" em folha prata, a marca e os atalhos ----------
+// trocar o idioma no meio do jogo: guarda na chave comum da Code Fauna e redesenha a tela (a missão volta ao mesmo passo)
+function trocarIdioma(l) {
+  setLang(l, true);
+  document.title = t('titulo');
+  const u = new URL(location.href); u.searchParams.delete('lang'); history.replaceState(null, '', u);
+  rota();
+}
+
+// ---------- topo: "‹ Code Fauna" em folha prata, a marca, o idioma e os atalhos ----------
 function montarTopo() {
   limpar(topo).append(h('div', { class: 'topo-in' },
     h('a', { class: 'voltar-cf', href: '/code-fauna/', 'aria-label': t('voltarCf') }, h('span', { 'aria-hidden': 'true' }, '‹'), h('span', { class: 'vt', 'aria-hidden': 'true' }, ' Code Fauna')),
     h('a', { class: 'marca', href: '#/' }, 'Lynx', h('i', {}, '.ai')),
-    h('nav', { class: 'topo-acoes', 'aria-label': 'Atalhos' },
+    h('nav', { class: 'topo-acoes', 'aria-label': L('Atalhos', 'Shortcuts') },
+      botaoIdioma(),
       h('button', { type: 'button', class: 'botao-icone', 'aria-label': t('ajustes'), onclick: abrirAjustes }, icone('engrenagem')),
       botaoConta())));
+}
+
+// o botão do topo mostra o outro idioma (EN no português, PT no inglês), com o nome inteiro para o leitor de tela
+export function botaoIdioma(aoTrocar = trocarIdioma) {
+  const o = getLang() === 'pt' ? 'en' : 'pt';
+  return h('button', { type: 'button', class: 'botao-icone b-idioma', lang: o, 'aria-label': o === 'en' ? 'EN, English' : 'PT, Português', onclick: () => aoTrocar(o) }, o.toUpperCase());
 }
 
 // ---------- capa: a Lynx viva sobre a redação desfocada, a chamada e o placar ----------
@@ -75,18 +92,21 @@ function telaInicio() {
   const proxDef = prox && C.missoes[prox];
   const lynx = bichoVivo({ quem: 'lynx', classe: 'na-capa' });
   const falaCapa = novo
-    ? 'Aqui nada vai para a página sem passar pela prova. Vem comigo: a primeira leva poucos minutos.'
-    : proxDef ? `Você parou em “${tx(proxDef.titulo)}”. A prova está na mesa.` : 'Tudo o que está no espelho já passou pela prova. Os próximos mundos chegam em breve.';
+    ? L('Aqui nada vai para a página sem passar pela prova. Vem comigo: a primeira leva poucos minutos.', 'Here nothing goes to print without passing the proof. Come with me: the first one takes a few minutes.')
+    : proxDef ? L(`Você parou em “${tx(proxDef.titulo)}”. A prova está na mesa.`, `You stopped at “${tx(proxDef.titulo)}”. The proof is on the desk.`)
+      : C.projeto && !E.estado().missoes[C.projeto.id]?.concluida ? L('As 12 provas estão carimbadas. Falta o projeto final: o fluxo que se defende.', 'All 12 proofs are stamped. The final project is left: the workflow that defends itself.')
+        : L('Tudo passou pela prova, até o projeto final. O certificado está na gaveta.', 'Everything passed the proof, even the final project. The certificate is in the drawer.');
   const capa = h('section', { class: 'capa', 'aria-labelledby': 'titulo' },
     h('div', { class: 'capa-tx' },
-      h('p', { class: 'kicker' }, 'Uso crítico de IA no trabalho'),
+      h('p', { class: 'kicker' }, L('Uso crítico de IA no trabalho', 'Critical use of AI at work')),
       h('h1', { id: 'titulo', tabindex: '-1' }, 'Lynx', h('i', {}, '.ai')),
-      h('p', { class: 'slogan' }, 'Pense com a IA. Decida por você.'),
+      h('p', { class: 'slogan' }, L('Pense com a IA. Decida por você.', 'Think with AI. Decide for yourself.')),
       h('p', { class: 'lead' }, t('lead')),
       proxDef && !novo ? h('p', { class: 'proxima-missao' }, h('span', {}, t('proximaMissao')), ' ', tx(proxDef.titulo)) : null,
       h('div', { class: 'capa-acoes' },
         proxDef ? h('a', { class: 'btn ouro grande', href: `#/missao/${prox}` }, novo ? t('comecar') : t('continuar'))
-          : h('button', { type: 'button', class: 'btn ouro grande', onclick: () => { const m = document.getElementById('mapa-t'); m?.scrollIntoView({ behavior: 'smooth' }); m?.focus({ preventScroll: true }); } }, 'Ver o espelho'),
+          : C.projeto && !E.estado().missoes[C.projeto.id]?.concluida ? h('a', { class: 'btn ouro grande', href: '#/projeto' }, t('projeto'))
+          : h('button', { type: 'button', class: 'btn ouro grande', onclick: () => { const m = document.getElementById('mapa-t'); m?.scrollIntoView({ behavior: 'smooth' }); m?.focus({ preventScroll: true }); } }, L('Ver o espelho', 'See the board')),
         h('a', { class: 'btn segundo', href: '#/diagnostico' }, t('jaSei')))),
     h('div', { class: 'capa-lynx' },
       h('div', { class: 'balao balao-capa' }, h('p', {}, falaCapa)),
@@ -97,17 +117,17 @@ function telaInicio() {
   const nivelFrac = nv.prox ? Math.max(0, Math.min(1, ((st.xp || 0) - nv.atual) / (nv.prox - nv.atual))) : 1;
   const nivelBarra = h('i');
   nivelBarra.style.setProperty('--frac', (nivelFrac * 100).toFixed(0) + '%'); // pelo CSSOM: a CSP não deixa atributo style
-  const placar = h('section', { class: 'placar', 'aria-label': 'Seu placar' },
+  const placar = h('section', { class: 'placar', 'aria-label': L('Seu placar', 'Your scoreboard') },
     h('dl', {},
       h('div', {}, h('dt', {}, t('xp')), h('dd', {}, String(st.xp || 0))),
       h('div', {}, h('dt', {}, t('nivel')), h('dd', {}, `${nv.n}`, h('small', {}, t(`nivelNome${nv.n}`)))),
       h('div', {}, h('dt', {}, t('sequencia')), h('dd', {}, String(E.sequencia())))),
     h('div', { class: 'regua-bloco' },
-      h('p', { class: 'regua-rot', id: 'regua-rot' }, nv.prox ? `${(st.xp || 0) - nv.atual}/${nv.prox - nv.atual} XP · faltam ${nv.prox - (st.xp || 0)} para o nível ${nv.n + 1}` : 'Nível máximo'),
+      h('p', { class: 'regua-rot', id: 'regua-rot' }, nv.prox ? L(`${(st.xp || 0) - nv.atual}/${nv.prox - nv.atual} XP · faltam ${nv.prox - (st.xp || 0)} para o nível ${nv.n + 1}`, `${(st.xp || 0) - nv.atual}/${nv.prox - nv.atual} XP · ${nv.prox - (st.xp || 0)} to level ${nv.n + 1}`) : L('Nível máximo', 'Top level')),
       h('div', { class: 'regua-nivel', role: 'progressbar', 'aria-labelledby': 'regua-rot', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.round(nivelFrac * 100)) }, nivelBarra)),
-    h('div', { class: 'meta' }, h('span', { id: 'meta-rot' }, 'Meta da semana: quantos dias você quer estudar?'),
-      h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'meta-rot' }, [2, 3, 5].map(n => h('button', { type: 'button', 'aria-pressed': String(meta === n), onclick: () => { E.definirMeta(meta === n ? 0 : n); rota(); } }, `${n} dias`))),
-      h('p', { class: 'small' }, meta ? t('metaDias', { a: Math.min(E.diasNaSemana(), meta), b: meta }) : 'Nenhuma meta escolhida ainda.')));
+    h('div', { class: 'meta' }, h('span', { id: 'meta-rot' }, L('Meta da semana: quantos dias você quer estudar?', 'Weekly goal: how many days do you want to study?')),
+      h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'meta-rot' }, [2, 3, 5].map(n => h('button', { type: 'button', 'aria-pressed': String(meta === n), onclick: () => { E.definirMeta(meta === n ? 0 : n); rota(); } }, L(`${n} dias`, `${n} days`)))),
+      h('p', { class: 'small' }, meta ? t('metaDias', { a: Math.min(E.diasNaSemana(), meta), b: meta }) : L('Nenhuma meta escolhida ainda.', 'No goal chosen yet.'))));
   const dev = itensDevidos(C).length;
   const conq = calcularConquistas(C, st);
   const total = Math.max(C.ordem.length, C.total_previsto || 0);
@@ -117,7 +137,8 @@ function telaInicio() {
     gaveta('#/revisao', 'relogio', t('revisao'), dev ? t('revisaoTx', { n: dev }) : t('revisaoNada')),
     gaveta('#/diario', 'pena', t('diario'), t('diarioTx', { n: totalFeitas(C) })),
     gaveta('#/conquistas', 'escudo', t('conquistas'), t('conquistasTx', { a: conq.filter(c => c.ganha).length, b: conq.length })),
-    gaveta('#/certificado', 'folha', t('certificado'), t('certificadoTx', { a: totalFeitas(C), b: total }))));
+    C.projeto ? gaveta('#/projeto', 'lupa', t('projeto'), E.estado().missoes[C.projeto.id]?.concluida ? L(`Aprovado · nota ${E.estado().missoes[C.projeto.id].nota}`, `Passed · score ${E.estado().missoes[C.projeto.id].nota}`) : totalFeitas(C) >= C.ordem.length ? L('Aberto: a banca espera', 'Open: the panel is waiting') : L(`Abre com as ${C.ordem.length} missões`, `Opens after all ${C.ordem.length} missions`)) : null,
+    gaveta('#/certificado', 'folha', t('certificado'), t('certificadoTx', { a: totalFeitas(C) + (C.projeto && E.estado().missoes[C.projeto.id]?.concluida ? 1 : 0), b: total + (C.projeto ? 1 : 0) }))));
   limpar(raiz).append(h('div', { class: 'casa' }, capa, espelho(), h('div', { class: 'casa-base' }, placar, gaveteiro), rodape()));
 }
 
@@ -177,8 +198,8 @@ function espelho() {
     const li = h('li', { class: `prova-pos estado-${estado}`, 'data-mundo': m.numero });
     const p = posicao(i);
     for (const [k, v] of Object.entries({ '--x': `${p.x}%`, '--y': `${p.y}%`, '--xc': `${p.xc}%`, '--yc': `${p.yc}%` })) li.style.setProperty(k, v);
-    const sit = estado === 'embreve' ? `${t('emBreve')}: ainda sendo escrito.` : estado === 'travada' ? t('travado', { n: nn(m.numero - 1) })
-      : estado === 'concluida' ? `Concluído: ${t('missoesDe', { a: f, b: n })}.` : `Em revisão: ${t('missoesDe', { a: f, b: n })}.`;
+    const sit = estado === 'embreve' ? L(`${t('emBreve')}: ainda sendo escrito.`, `${t('emBreve')}: still being written.`) : estado === 'travada' ? t('travado', { n: nn(m.numero - 1) })
+      : estado === 'concluida' ? L(`Concluído: ${t('missoesDe', { a: f, b: n })}.`, `Done: ${t('missoesDe', { a: f, b: n })}.`) : L(`Em revisão: ${t('missoesDe', { a: f, b: n })}.`, `In review: ${t('missoesDe', { a: f, b: n })}.`);
     const ato = i % 3 === 0 ? `${t('ato', { n: m.ato })}, ${tx(C.atos[m.ato - 1].nome)}. ` : '';
     const corpo = [provaEl(m, estado, C, { conta: estado === 'disponivel' ? `${f}/${n}` : null }),
       h('span', { class: 'visualmente-oculto' }, `${ato}${t('mundo', { n: nn(m.numero) })}, ${nomeMundo(m.numero)}: ${tx(m.tema)}. ${sit}`)];
@@ -192,10 +213,10 @@ function espelho() {
     h('div', { class: 'mapa-cab' },
       h('h2', { id: 'mapa-t', tabindex: '-1' }, t('estante')),
       h('p', { class: 'sub' }, t('estanteTx')),
-      escritos < C.mundos.length ? h('p', { class: 'small aviso-embreve' }, `${escritos} de ${C.mundos.length} mundos já estão no espelho; os marcados “Em breve” ainda estão sendo escritos.`) : null),
+      escritos < C.mundos.length ? h('p', { class: 'small aviso-embreve' }, L(`${escritos} de ${C.mundos.length} mundos já estão no espelho; os marcados “Em breve” ainda estão sendo escritos.`, `${escritos} of ${C.mundos.length} worlds are on the board; those marked “Coming soon” are still being written.`)) : null),
     h('div', { class: 'mapa' },
       h('picture', {}, h('source', { media: '(max-width: 760px)', srcset: 'img/cena-fundo-cel.webp', width: 900, height: 2040 }),
-        h('img', { class: 'mapa-fundo', src: 'img/cena-fundo.webp', width: 1600, height: 900, alt: 'A Redação Boreal à noite: pela janela entra a luz da aurora, que corre pelo espelho da edição ligando doze provas de página, em quatro atos. A lince Lynx está sentada numa prateleira do quadro, o pica-pau Caio se agarra ao montante e a alce Dra. Marta confere uma prova perto da mesa.' })),
+        h('img', { class: 'mapa-fundo', src: 'img/cena-fundo.webp', width: 1600, height: 900, alt: L('A Redação Boreal à noite: pela janela entra a luz da aurora, que corre pelo espelho da edição ligando doze provas de página, em quatro atos. A lince Lynx aponta a prova da vez, o pica-pau Caio se agarra ao montante e a alce Dra. Marta confere uma prova perto da mesa.', 'The Boreal Newsroom at night: aurora light comes in through the window and runs across the edition board, linking twelve page proofs in four acts. Lynx the lynx points at the current proof, Caio the woodpecker clings to the upright and Dr. Marta the moose checks a proof near the desk.') })),
       luz('pc', ate), luz('cel', ate),
       h('ol', { class: 'mapa-provas' }, itens)));
 }
@@ -217,7 +238,7 @@ function telaMundo(n) {
           h('div', { class: 'mundo-tit' },
             h('p', { class: 'kicker' }, `${t('ato', { n: ROMANO[m.ato - 1] })} · ${tx(ato.nome)} · ${t('mundo', { n: nn(m.numero) })}`),
             h('h1', { tabindex: '-1' }, nomeMundo(m.numero), h('small', {}, tx(m.tema))))),
-        (() => { const ld = rico(m.missao, 'p', { class: 'lead' }); ld.prepend(h('b', {}, 'Objetivo: ')); return ld; })(),
+        (() => { const ld = rico(m.missao, 'p', { class: 'lead' }); ld.prepend(h('b', {}, L('Objetivo: ', 'Goal: '))); return ld; })(),
         h('h2', { id: 'sum-t', class: 'visualmente-oculto' }, t('sumario')),
         h('ol', { class: 'sumario', 'aria-labelledby': 'sum-t' }, m.missoes.map((id, i) => {
           const mi = C.missoes[id], sit = situacao(C, id);
@@ -229,14 +250,14 @@ function telaMundo(n) {
               h('div', { class: 'cap-tx' },
                 h('p', { class: 'cap-tit' }, tx(mi.titulo), mi.laboratorio ? h('span', { class: 'tag' }, t('laboratorio')) : null, mi.desafio ? h('span', { class: 'tag' }, t('desafioAto')) : null),
                 h('p', { class: 'cap-sit' }, t(sit === 'travada' ? 'nova' : sit),
-                  d ? h('span', { class: 'cap-dom' }, ' · ', h('span', { 'aria-hidden': 'true' }, '★'.repeat(d) + '☆'.repeat(3 - d)), h('span', { class: 'visualmente-oculto' }, `marca da missão ${d} de 3`)) : null)),
-              sit === 'travada' ? h('span', { class: 'cap-trava' }, 'Depois da anterior')
+                  d ? h('span', { class: 'cap-dom' }, ' · ', h('span', { 'aria-hidden': 'true' }, '★'.repeat(d) + '☆'.repeat(3 - d)), h('span', { class: 'visualmente-oculto' }, L(`marca da missão ${d} de 3`, `mission mark ${d} of 3`))) : null)),
+              sit === 'travada' ? h('span', { class: 'cap-trava' }, L('Depois da anterior', 'After the previous one'))
                 : h('a', { class: `btn ${sit === 'concluida' ? 'segundo' : 'ouro'} mini`, href: `#/missao/${id}`, 'aria-label': `${rotulo}: ${tx(mi.titulo)}` }, rotulo)));
         })),
         h('section', { class: 'mundo-sabe' }, h('h2', {}, t('vaiSaber')), rico(m.sabe)),
-        h('p', { class: 'prova-pe', 'aria-hidden': 'true' }, `Prova ${nn(m.numero)} · Redação Boreal`)),
+        h('p', { class: 'prova-pe', 'aria-hidden': 'true' }, L(`Prova ${nn(m.numero)} · Redação Boreal`, `Proof ${nn(m.numero)} · Boreal Newsroom`))),
       h('div', { class: 'mundo-lado' },
-        h('div', { class: 'balao' }, h('p', {}, quem === 'marta' ? 'Esta prova passa pela minha mesa. Três missões, e cada uma termina numa regra para o caderno.' : quem === 'caio' ? 'Eu também estou aprendendo esta. Vamos juntos?' : 'Três missões nesta prova. Cada uma deixa uma regra no caderno.')),
+        h('div', { class: 'balao' }, h('p', {}, quem === 'marta' ? L('Esta prova passa pela minha mesa. Três missões, e cada uma termina numa regra para o caderno.', 'This proof goes across my desk. Three missions, and each one ends in a rule for the notebook.') : quem === 'caio' ? L('Eu também estou aprendendo esta. Vamos juntos?', 'I\'m learning this one too. Shall we go together?') : L('Três missões nesta prova. Cada uma deixa uma regra no caderno.', 'Three missions in this proof. Each one leaves a rule in the notebook.'))),
         vivo.el)),
     rodape()));
   setTimeout(() => vivo.reagir('aponta'), 600);
@@ -250,11 +271,11 @@ function telaDiario() {
   limpar(raiz).append(h('div', { class: 'volume' },
     h('a', { class: 'voltar', href: '#/' }, '‹ ', t('voltarEstante')),
     h('article', { class: 'prova-pagina diario' }, h('h1', { tabindex: '-1' }, t('diario')),
-      h('p', { class: 'sub' }, 'Cada missão concluída deixa a sua regra no caderno.'),
+      h('p', { class: 'sub' }, L('Cada missão concluída deixa a sua regra no caderno.', 'Each completed mission leaves its rule in the notebook.')),
       feitas.length ? h('div', { class: 'placas' }, C.mundos.filter(m => m.missoes.some(id => feitas.includes(id))).map(m => h('section', { class: 'placa' },
         h('h2', {}, h('span', { class: 'placa-n' }, nn(m.numero)), ' ', nomeMundo(m.numero), h('small', {}, tx(m.tema))),
         h('ul', {}, m.missoes.filter(id => feitas.includes(id)).map(id => h('li', {}, h('b', {}, tx(C.missoes[id].titulo)), rico(C.missoes[id].regra, 'span')))))))
-        : h('div', { class: 'vazio' }, fala('caio', h('p', {}, 'O caderno ainda está vazio. Cada missão concluída deixa aqui a sua regra; eu copio todas!')))),
+        : h('div', { class: 'vazio' }, fala('caio', h('p', {}, L('O caderno ainda está vazio. Cada missão concluída deixa aqui a sua regra; eu copio todas!', 'The notebook is still empty. Each completed mission leaves its rule here; I copy them all!'))))),
     h('div', { class: 'chao-bicho' }, vivo.el),
     rodape()));
   observarChegada(vivo, feitas.length ? 'feliz' : 'pensa');
@@ -277,11 +298,11 @@ function telaConquistas() {
     h('article', { class: 'prova-pagina selos-pag' },
       h('div', { class: 'selos-cab' },
         h('div', {}, h('h1', { tabindex: '-1' }, t('conquistas')),
-          h('p', { class: 'sub' }, 'Carimbos por coisas que o jogo consegue ver você fazer. Não liberam nada: só marcam o papel.')),
-        h('p', { class: 'selos-conta' }, h('b', {}, `${n}/${lista.length}`), h('span', {}, 'selos ganhos'))),
+          h('p', { class: 'sub' }, L('Carimbos por coisas que o jogo consegue ver você fazer. Não liberam nada: só marcam o papel.', 'Stamps for things the game can see you do. They unlock nothing: they just mark the paper.'))),
+        h('p', { class: 'selos-conta' }, h('b', {}, `${n}/${lista.length}`), h('span', {}, L('selos ganhos', 'stamps earned')))),
       h('ul', { class: 'selos' }, lista.map(c => h('li', { class: c.ganha ? 'ganho' : '' }, selo(c, c.ganha),
         h('p', { class: 'selo-nome' }, tx(c.nome)), h('p', { class: 'small' }, tx(c.desc)),
-        h('p', { class: 'selo-prog' }, c.ganha ? 'Ganho' : `${c.a}/${c.b}`))))),
+        h('p', { class: 'selo-prog' }, c.ganha ? L('Ganho', 'Earned') : `${c.a}/${c.b}`))))),
     rodape()));
   raiz.querySelector('h1').focus();
 }

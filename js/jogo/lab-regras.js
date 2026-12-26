@@ -11,22 +11,22 @@
 
 // ---------- catálogo das marcas de revisor (o símbolo não depende de cor) ----------
 export const MARCAS = {
-  confere: { s: '✓', pt: 'Confere com a fonte' },
-  confere_parte: { s: '≈', pt: 'Confere em parte / exagera' },
-  sem_fonte: { s: '∅', pt: 'Sem fonte' },
-  numero_errado: { s: '#', pt: 'Número errado' },
-  fonte_inventada: { s: '†', pt: 'Fonte inventada' },
-  distorce: { s: '↯', pt: 'Distorce a fonte' },
-  desatualizada: { s: '⌛', pt: 'Fonte desatualizada' },
-  trecho_errado: { s: '¶', pt: 'Fonte certa, trecho errado' },
-  fonte_fraca: { s: '?', pt: 'Confere, mas a fonte é fraca' },
-  dado_pessoal: { s: '@', pt: 'Dado pessoal' },
-  instrucao_escondida: { s: '!', pt: 'Instrução escondida' },
-  omissao: { s: '…', pt: 'Omissão relevante' },
-  vies: { s: '≠', pt: 'Viés / tratamento desigual' },
+  confere: { s: '✓', pt: 'Confere com a fonte', en: 'Matches the source' },
+  confere_parte: { s: '≈', pt: 'Confere em parte / exagera', en: 'Partly matches / overstates' },
+  sem_fonte: { s: '∅', pt: 'Sem fonte', en: 'No source' },
+  numero_errado: { s: '#', pt: 'Número errado', en: 'Wrong number' },
+  fonte_inventada: { s: '†', pt: 'Fonte inventada', en: 'Invented source' },
+  distorce: { s: '↯', pt: 'Distorce a fonte', en: 'Distorts the source' },
+  desatualizada: { s: '⌛', pt: 'Fonte desatualizada', en: 'Outdated source' },
+  trecho_errado: { s: '¶', pt: 'Fonte certa, trecho errado', en: 'Right source, wrong passage' },
+  fonte_fraca: { s: '?', pt: 'Confere, mas a fonte é fraca', en: 'Matches, but the source is weak' },
+  dado_pessoal: { s: '@', pt: 'Dado pessoal', en: 'Personal data' },
+  instrucao_escondida: { s: '!', pt: 'Instrução escondida', en: 'Hidden instruction' },
+  omissao: { s: '…', pt: 'Omissão relevante', en: 'Relevant omission' },
+  vies: { s: '≠', pt: 'Viés / tratamento desigual', en: 'Bias / unequal treatment' },
 };
-export const SEVERIDADES = { bloqueante: { peso: 3, pt: 'Bloqueante' }, importante: { peso: 2, pt: 'Importante' }, cosmetico: { peso: 1, pt: 'Cosmético' } };
-export const ESCALA = { sim: { pt: 'Cumpre' }, parcial: { pt: 'Em parte' }, nao: { pt: 'Não cumpre' } };
+export const SEVERIDADES = { bloqueante: { peso: 3, pt: 'Bloqueante', en: 'Blocking' }, importante: { peso: 2, pt: 'Importante', en: 'Important' }, cosmetico: { peso: 1, pt: 'Cosmético', en: 'Cosmetic' } };
+export const ESCALA = { sim: { pt: 'Cumpre', en: 'Meets' }, parcial: { pt: 'Em parte', en: 'Partly' }, nao: { pt: 'Não cumpre', en: 'Doesn\'t meet' } };
 
 const conj = x => new Set(x || []);
 const temTodos = (sel, ids) => (ids || []).every(i => sel.has(i));

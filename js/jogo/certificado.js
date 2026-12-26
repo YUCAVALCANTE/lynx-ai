@@ -9,6 +9,7 @@ import { calcularConquistas, selo } from './conquistas.js';
 
 // O curso fecha com todas as missões e, se o conteúdo tiver projeto final, com ele aprovado (missoes['projeto-final'])
 export const cursoCompleto = C => C.ordem.length >= (C.total_previsto || 0) && C.ordem.every(id => E.estado().missoes[id]?.concluida) && (!C.projeto || !!E.estado().missoes[C.projeto.id]?.concluida);
+const CARGA_HORAS = 16;
 const dataLonga = ms => new Intl.DateTimeFormat(getLang() === 'en' ? 'en-GB' : 'pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(ms));
 
 const MOTIVOS = {
@@ -39,7 +40,7 @@ export function telaCertificado(C, raiz) {
     limpar(raiz).append(h('article', { class: 'pagina-cert envelope' }, voltar,
       h('p', { class: 'sobre' }, 'Lynx.ai'), h('h1', { tabindex: '-1' }, titulo),
       h('p', { class: 'lead' }, L(`Você concluiu ${feitas} de ${total} missões. O certificado sai quando as ${total} estiverem concluídas${C.projeto ? ' e o projeto final for aprovado' : ''}.`, `You have completed ${feitas} of ${total} missions. The certificate is available once all ${total} are complete${C.projeto ? ' and the final project is passed' : ''}.`)),
-      publicadas < total ? h('p', { class: 'small' }, `O curso ainda está sendo escrito: ${publicadas} de ${total} missões já estão no espelho; as outras chegam aos poucos.`) : null,
+      publicadas < total ? h('p', { class: 'small' }, L(`O curso ainda está sendo escrito: ${publicadas} de ${total} missões já estão no espelho; as outras chegam aos poucos.`, `The course is still being written: ${publicadas} of ${total} missions are on the board; the rest arrive bit by bit.`)) : null,
       h('p', { class: 'small' }, L('Com a conta Code Fauna, ele vem com um código e um QR code que qualquer pessoa pode conferir.', 'With a Code Fauna account, it comes with a code and a QR code anyone can verify.')),
       h('div', { class: 'acoes esq' }, h('a', { class: 'btn ouro', href: '#/' }, L('Seguir a jornada', 'Continue the journey')))));
     return;
@@ -109,18 +110,21 @@ export function telaCertificado(C, raiz) {
     h('p', { class: 'cert-marca' }, 'Code Fauna · Lynx.ai'),
     h('h2', { id: 'cert-h' }, L('Certificado de conclusão', 'Certificate of completion')),
     h('p', { class: 'cert-texto' }, L('Certificamos que', 'This certifies that'), ' ', nomeTxt, ' ',
-      L(`concluiu as ${total} missões dos ${C.mundos.length} mundos de Lynx.ai · Uso crítico de IA no trabalho: entender o que um modelo de linguagem faz e não faz, pedir com objetivo e critérios, dar contexto e fontes, verificar números e afirmações, proteger dados pessoais, escolher ferramentas, supervisionar automações e montar um fluxo que outra pessoa audita${C.projeto ? ', e teve aprovado o projeto final, um fluxo de trabalho com IA que se defende' : ''}.`)),
+      L(`concluiu as ${total} missões dos ${C.mundos.length} mundos de Lynx.ai · Uso crítico de IA no trabalho: entender o que um modelo de linguagem faz e não faz, pedir com objetivo e critérios, dar contexto e fontes, verificar números e afirmações, proteger dados pessoais, escolher ferramentas, supervisionar automações e montar um fluxo que outra pessoa audita${C.projeto ? ', e teve aprovado o projeto final, um fluxo de trabalho com IA que se defende' : ''}.`,
+        `completed all ${total} missions across the ${C.mundos.length} worlds of Lynx.ai · Critical use of AI at work: understanding what a language model does and doesn't do, asking with a goal and criteria, giving context and sources, checking numbers and claims, protecting personal data, choosing tools, supervising automations and building a workflow someone else can audit${C.projeto ? ', and passed the final project, an AI workflow that defends itself' : ''}.`)),
     carga,
     conquistas.length ? h('div', { class: 'cert-selos' }, conquistas.map(c => h('span', { class: 'selo' }, selo(c, true), h('small', {}, L(c.nome.pt, c.nome.en))))) : null,
+    notaProjeto ? h('p', { class: 'cert-projeto' }, L(`Projeto final aprovado com ${notaProjeto} de 100 pela banca da Redação Boreal.`, `Final project passed with ${notaProjeto} out of 100 by the Boreal Newsroom panel.`)) : null,
     h('p', { class: 'cert-data' }, dataLonga(quando)),
     validacao,
     h('p', { class: 'cert-nota' }, L('Lynx.ai é um jogo gratuito e de código aberto da Code Fauna. Este certificado registra a conclusão das atividades; não é um diploma nem acreditação profissional.', 'Lynx.ai is a free, open-source Code Fauna game. This certificate records completion of the activities; it is not a diploma or professional accreditation.')));
 
   pintarNome();
   if (st.certificado?.codigo) mostrarCodigo(st.certificado);
-  // carga horária: a mesma tabela de todos os jogos, no ajudante do hub (só aparece se ele responder)
+  // carga horária: a mesma tabela de todos os jogos, no ajudante do hub (só aparece se ele responder);
+  // enquanto a tabela do hub não tiver o 'ai', vale a carga do curso (36 missões + projeto final, cerca de 16 h)
   carregarAjudanteCert().then(CF => {
-    const hrs = CF?.cargaHoraria?.('ai');
+    const hrs = CF ? (CF.cargaHoraria?.('ai') || CARGA_HORAS) : null;
     if (hrs) { carga.textContent = L(`Carga horária: ${hrs} h`, `Workload: ${hrs} h`); carga.hidden = false; }
   }).catch(() => {});
 

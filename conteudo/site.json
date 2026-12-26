@@ -20,8 +20,8 @@
    "en": "Free AI at work course · Lynx.ai"
   },
   "desc": {
-   "pt": "Curso grátis de uso crítico de inteligência artificial no trabalho, jogando: 12 mundos de prompts, contexto, pesquisa com fontes, checagem de números, alucinações, privacidade, ferramentas e agentes. Em breve, em português e inglês.",
-   "en": "Free course on critical use of AI at work, played as a game: 12 worlds of prompts, context, research with sources, number checking, hallucinations, privacy, tools and agents. Coming soon, in Portuguese and English."
+   "pt": "Curso grátis de uso crítico de inteligência artificial no trabalho, jogando: 12 mundos e 36 missões de prompts, contexto, pesquisa com fontes, checagem de números, alucinações, privacidade, ferramentas e agentes, com projeto final e certificado. Em português e inglês.",
+   "en": "Free course on critical use of AI at work, played as a game: 12 worlds and 36 missions on prompts, context, research with sources, number checking, hallucinations, privacy, tools and agents, with a final project and certificate. In Portuguese and English."
   },
   "ensina": [
    "inteligência artificial",
@@ -522,8 +522,8 @@
    "en": "An AI workflow that defends itself"
   },
   "texto": {
-   "pt": "Entregar um fluxo de trabalho assistido por IA, com tarefa, critérios, fontes, proteção de dados e revisão humana.",
-   "en": "Deliver an AI-assisted workflow, with task, criteria, sources, data protection and human review."
+   "pt": "Um caso inédito na Redação Boreal, em nove decisões, com a mesa de pedido, a revisão contra a fonte e uma reviravolta no meio: tarefa, critérios, contexto, dados, aprovação, transparência e avaliação contínua. Aprova com 80 de 100, explicando uma limitação do próprio fluxo.",
+   "en": "A brand-new case at the Boreal Newsroom, in nine decisions, with the request desk, review against the source and a plot twist halfway: task, criteria, context, data, approval, transparency and continuous evaluation. Passes with 80 out of 100, explaining a limitation of your own workflow."
   }
  },
  "rubrica": [
@@ -574,8 +574,8 @@
  },
  "mvp": {
   "texto": {
-   "pt": "O jogo abre com o primeiro mundo inteiro (três missões, com laboratórios de pedido, revisão, rubrica, incidente e contrafactual), diagnóstico inicial, revisão espaçada e retorno em português. Os outros mundos entram aos poucos.",
-   "en": "The game opens with the whole first world (three missions, with prompt, review, rubric, incident and counterfactual labs), an initial diagnostic, spaced review and feedback in Portuguese. The other worlds arrive bit by bit."
+   "pt": "O jogo está completo: 12 mundos, 36 missões com laboratórios de pedido, revisão, rubrica, incidente e contrafactual, diagnóstico inicial, revisão espaçada, projeto final avaliado por rubrica e certificado verificável, em português e inglês.",
+   "en": "The game is complete: 12 worlds, 36 missions with prompt, review, rubric, incident and counterfactual labs, an initial diagnostic, spaced review, a rubric-graded final project and a verifiable certificate, in Portuguese and English."
   },
   "mundos": [
    "Literacy"
@@ -631,8 +631,8 @@
   "slug": "lynx-ai",
   "nome": "Lynx.ai",
   "texto": {
-   "pt": "O Lynx.ai já está no ar, de graça e sem instalar nada: o primeiro mundo está aberto e os outros chegam aos poucos.",
-   "en": "Lynx.ai is already live, free and with nothing to install: the first world is open and the others are on their way."
+   "pt": "O Lynx.ai já está no ar, de graça e sem instalar nada: os 12 mundos, as 36 missões e o projeto final, em português e inglês.",
+   "en": "Lynx.ai is live, free and with nothing to install: all 12 worlds, the 36 missions and the final project, in Portuguese and English."
   }
  },
  "nivel": "Iniciante",

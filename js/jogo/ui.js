@@ -45,7 +45,7 @@ export function rico(o, tag = 'p', attrs = {}) {
     }
     colar = null;
     if (/^\*\*[^*]+\*\*$/.test(p)) el.append(h('strong', {}, p.slice(2, -2)));
-    else if (/^==[^=]+==$/.test(p)) el.append(h('mark', { class: 'circulo' }, h('span', { class: 'visualmente-oculto' }, 'afirmação a conferir: '), p.slice(2, -2)));
+    else if (/^==[^=]+==$/.test(p)) el.append(h('mark', { class: 'circulo' }, h('span', { class: 'visualmente-oculto' }, L('afirmação a conferir: ', 'claim to check: ')), p.slice(2, -2)));
     else if (/^`[^`]+`$/.test(p)) { colar = h('span', { class: 'sem-quebra' }, h('code', {}, p.slice(1, -1))); el.append(colar); }
     else if (p) el.append(p);
   });

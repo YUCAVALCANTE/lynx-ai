@@ -1,13 +1,14 @@
-"""Lynx.ai: peças para escrever o conteúdo das missões em Python (só português).
+"""Lynx.ai: peças para escrever o conteúdo das missões em Python, em português e inglês (L(pt, en)).
 Os arquivos ato1.py … ato4.py usam estas funções; gerar_conteudo.py junta tudo em conteudo/jogo.json.
 A documentação de cada função, com exemplos, está em ferramentas/LEIAME-CONTEUDO.md."""
 
 QUEM = ("lynx", "caio", "marta")
 
 
-def L(pt, en=None):
-    """Texto da interface. O jogo é só em português: o segundo argumento é ignorado (fica para uma tradução futura)."""
-    return pt
+def L(pt, en):
+    """Texto bilíngue: {"pt": ..., "en": ...}. O jogo mostra o idioma escolhido (tx() em js/jogo/i18n.js)."""
+    assert isinstance(pt, str) and isinstance(en, str) and pt.strip() and en.strip(), (pt, en)
+    return {"pt": pt, "en": en}
 
 
 # ---------- contextos (aparecem antes das opções) ----------
@@ -23,9 +24,9 @@ def ficha(titulo, *linhas):
     return {"tipo": "ficha", "titulo": titulo, "linhas": [list(x) for x in linhas]}
 
 
-def trecho(texto, titulo="Resposta da IA · trecho"):
+def trecho(texto, titulo=None):
     """Tira de galé com o texto de uma resposta de IA. ==assim== circula a afirmação a conferir."""
-    return {"tipo": "trecho", "titulo": titulo, "texto": texto}
+    return {"tipo": "trecho", "titulo": titulo or L("Resposta da IA · trecho", "AI answer · excerpt"), "texto": texto}
 
 
 def conversa(*falas, titulo=None):
@@ -298,19 +299,20 @@ def missao(id, mundo, titulo, quem, abertura, ideia, termos, etapas, transf, reg
 
 
 # ---------- mundos e atos (a ordem e os atos vêm do GDD e de conteudo/site.json) ----------
-ATOS = [{"nome": "Descobrir"}, {"nome": "Fundamentar"}, {"nome": "Investigar"}, {"nome": "Entregar"}]
+ATOS = [{"nome": L("Descobrir", "Discover")}, {"nome": L("Fundamentar", "Lay foundations")},
+        {"nome": L("Investigar", "Investigate")}, {"nome": L("Entregar", "Deliver")}]
 MUNDOS = [
-    (1, "Literacy", "O que a IA faz: capacidades e limites"),
-    (2, "Brief", "Briefing: objetivo e critérios"),
-    (3, "Prompt", "Instruções, exemplos e restrições"),
-    (4, "Context", "Contexto e documentação"),
-    (5, "Research", "Pesquisa e fontes"),
-    (6, "Documents", "Síntese e análise documental"),
-    (7, "Data", "Interpretação e checagem de números"),
-    (8, "Verify", "Alucinações e evidências"),
-    (9, "Privacy", "Dados pessoais e confidenciais"),
-    (10, "Tools", "Escolha de ferramentas e custos"),
-    (11, "Agents", "Automação e supervisão"),
-    (12, "Workflow", "Fluxo profissional verificável"),
+    (1, "Literacy", L("O que a IA faz: capacidades e limites", "What AI does: capabilities and limits")),
+    (2, "Brief", L("Briefing: objetivo e critérios", "Briefing: goal and criteria")),
+    (3, "Prompt", L("Instruções, exemplos e restrições", "Instructions, examples and constraints")),
+    (4, "Context", L("Contexto e documentação", "Context and documentation")),
+    (5, "Research", L("Pesquisa e fontes", "Research and sources")),
+    (6, "Documents", L("Síntese e análise documental", "Document synthesis and analysis")),
+    (7, "Data", L("Interpretação e checagem de números", "Reading and checking numbers")),
+    (8, "Verify", L("Alucinações e evidências", "Hallucinations and evidence")),
+    (9, "Privacy", L("Dados pessoais e confidenciais", "Personal and confidential data")),
+    (10, "Tools", L("Escolha de ferramentas e custos", "Choosing tools and costs")),
+    (11, "Agents", L("Automação e supervisão", "Automation and oversight")),
+    (12, "Workflow", L("Fluxo profissional verificável", "A verifiable professional workflow")),
 ]
 MISSOES_POR_MUNDO = 3

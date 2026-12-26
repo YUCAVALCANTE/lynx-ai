@@ -1,23 +1,229 @@
-// Lynx.ai: projeto final. Ainda não escrito: entra quando os 12 mundos estiverem no espelho (o conteúdo vai trazer
-// C.projeto). Até lá, esta tela diz o que vem e devolve para o espelho; o certificado não depende dele enquanto não existir.
-import { t, tx } from './i18n.js';
-import { h, rico, fala, limpar, rodape } from './ui.js';
-import { totalFeitas } from './progresso.js';
+// Lynx.ai: projeto final. "Um fluxo de trabalho com IA que se defende": o Boletim da Água do Consórcio Atlântico de
+// Águas (fictício), decisão por decisão, diante da Dra. Marta. Nove decisões (escolhas e dois laboratórios), uma
+// reviravolta depois da decisão 5 (um anexo com instrução escondida, testado no laboratório de incidente), as decisões 3
+// e 5 revistas com o anexo na mesa e, no fim, a assinatura: uma limitação do fluxo, escolhida e explicada com as
+// próprias palavras. A nota (0 a 100) se divide em Reconhecer, Aplicar, Transferir e Avaliar.
+// Aprova com P.minimo, sem escolha crítica e com as decisões essenciais em pontos cheios (inclui a limitação explicada).
+// Aprovado, entra em missoes['projeto-final'] = { concluida, nota, limitacao } (o banco confere no certificado).
+import { t, tx, L } from './i18n.js';
+import { h, rico, fala, anunciar, limpar, rodape } from './ui.js';
+import * as E from './estado.js';
+import { abrirFoco } from './foco.js';
+import { contexto, montarExercicio } from './exercicios.js';
 import { bichoVivo } from './mascote.js';
+import { som } from './sons.js';
+import { ev } from './metricas.js';
+import { totalFeitas, proximaMissao } from './progresso.js';
+import { idsGanhas, novasDesde, avisoNovas } from './conquistas.js';
+
+const ehLab = d => !!d.lab;
+export const maximoDe = d => (ehLab(d) ? d.pontos : Math.max(...d.opcoes.map(o => o.pontos)));
+const pontosDe = (d, r) => (r == null ? 0 : ehLab(d) ? (r.ok ? d.pontos : 0) : d.opcoes[r.op].pontos);
+
+// Avaliação pura (também usada pelos testes). escolhas[k] = { op } numa escolha (com { texto } na limitação) ou { ok } num laboratório
+export function avaliarProjeto(P, escolhas) {
+  const pts = P.decisoes.map((d, k) => pontosDe(d, escolhas[k]));
+  const nota = pts.reduce((s, p) => s + p, 0);
+  const dims = (P.dimensoes || []).map(dm => ({ ...dm, pontos: P.decisoes.reduce((s, d, k) => s + (d.dimensao === dm.id ? pts[k] : 0), 0) }));
+  const criticas = P.decisoes.filter((d, k) => !ehLab(d) && escolhas[k] && d.opcoes[escolhas[k].op].critica);
+  const essFalhas = P.decisoes.filter((d, k) => d.essencial && pts[k] < maximoDe(d));
+  const semTexto = P.decisoes.filter((d, k) => d.texto_min && String(escolhas[k]?.texto || '').trim().length < d.texto_min);
+  return { nota, pts, dims, criticas, essFalhas, semTexto, aprovado: nota >= P.minimo && !criticas.length && !essFalhas.length && !semTexto.length };
+}
+
+// o rótulo de cada passo: "decisão N/9" nas nove de verdade; a reviravolta, as revistas e a assinatura têm nome próprio
+export function rotulos(P) {
+  const reais = P.decisoes.filter(d => !d.revisa && !(d.lab && d.antes) && !d.texto_min);
+  return P.decisoes.map(d => {
+    if (d.revisa) { const n = reais.findIndex(x => x.id === d.revisa) + 1; return L(`decisão ${n} · revista`, `decision ${n} · revisited`); }
+    if (d.lab && d.antes) return L('reviravolta', 'plot twist');
+    if (d.texto_min) return L('assinatura', 'sign-off');
+    return `${L('decisão', 'decision')} ${reais.indexOf(d) + 1}/${reais.length}`;
+  });
+}
+
+const textoDaEscolha = (d, r) => (r && !ehLab(d) ? d.opcoes[r.op].texto : null);
 
 export function telaProjeto(C, raiz) {
   const P = C.projeto;
-  const total = Math.max(C.ordem.length, C.total_previsto || 0);
-  const vivo = bichoVivo({ quem: 'marta', classe: 'no-chao' });
+  if (!P) { location.hash = '#/'; return; }
+  if (totalFeitas(C) < C.ordem.length) { dossieFechado(C, raiz); return; }
+  const F = abrirFoco(raiz, { rotuloFechar: L('Fechar o projeto', 'Close the project') });
+  raiz.querySelector('.palco')?.classList.add('palco-projeto');
+  const vivo = bichoVivo({ quem: 'marta', classe: 'no-palco' });
+  const balao = h('div', { class: 'balao', role: 'status' });
+  F.lado.append(h('div', { class: 'lado-base' }, balao, vivo.el));
+  const dizer = (...k) => limpar(balao).append(...k.map(x => (x instanceof Node ? x : rico(x))));
+  const ROT = rotulos(P);
+  const N = P.decisoes.length;
+  const escolhas = [];
+  const antesGanhas = idsGanhas(C, E.estado());
+  const focar = () => { F.corpo.querySelector('h1')?.focus({ preventScroll: true }); scrollTo({ top: 0 }); };
+  const botao = (rot, cls, fn) => h('button', { type: 'button', class: `btn ${cls}`, onclick: fn }, rot);
+  let i = -1;
+  F.corpo.addEventListener('lab-rodou', () => { vivo.reagir('pensa'); dizer(L('Leia o resultado. Pode mudar e rodar de novo antes de registrar.', 'Read the result. You can change things and run it again before recording.')); });
+
+  function abertura() {
+    F.progresso(0); F.pedirConfirmacao(false);
+    vivo.reagir(null);
+    const melhor = E.estado().missoes[P.id]?.nota;
+    limpar(F.corpo).append(h('p', { class: 'kicker' }, t('projeto')), h('h1', { tabindex: '-1' }, tx(P.titulo)),
+      fala('marta', rico(P.cenario)),
+      h('section', { class: 'materiais' }, h('h2', {}, L('Na mesa', 'On the desk')),
+        h('ul', { class: 'mat-lista' }, P.materiais.map(m => h('li', { class: 'mat' }, h('b', {}, tx(m.rot)), h('span', {}, tx(m.pag)))))),
+      h('section', { class: 'ideia' }, h('h2', {}, L('Como funciona', 'How it works')), rico(P.como)),
+      h('section', { class: 'rubrica-proj', 'aria-labelledby': 'rub-t' }, h('h2', { id: 'rub-t' }, L('Como eu vou avaliar', 'How I will grade it')),
+        h('ul', { class: 'dims' }, P.dimensoes.map(d => h('li', { class: 'dim' }, h('span', { class: 'dim-nome' }, tx(d.nome)), h('span', { class: 'dim-peso' }, L(`${d.peso} pontos`, `${d.peso} points`)), rico(d.ev, 'span', { class: 'dim-ev' }))))),
+      melhor ? h('p', { class: 'small' }, L(`Sua melhor nota aprovada até agora: ${melhor}.`, `Your best passing score so far: ${melhor}.`)) : null);
+    dizer(L('Aqui eu não dou dica: você decide, testa e defende. No fim, quero ouvir de você o que esse fluxo não cobre.', 'No hints here: you decide, test and defend. At the end, I want to hear from you what this workflow doesn\'t cover.'));
+    limpar(F.botoes).append(botao(L('Começar o projeto', 'Start the project'), 'ouro', () => { i = 0; passo(); }));
+    focar();
+  }
+
+  function passo() {
+    const d = P.decisoes[i];
+    if (d.antes && !d._visto) return reviravolta(d);
+    decisao(d);
+  }
+
+  // a reviravolta chega antes do laboratório de incidente: o Caio traz o anexo, a Marta segura a mão dele
+  function reviravolta(d) {
+    F.progresso((i + 0.5) / (N + 1)); F.pedirConfirmacao(true);
+    const A = d.antes;
+    vivo.reagir('pensa');
+    limpar(F.corpo).append(h('p', { class: 'kicker kicker-alerta' }, ROT[i]), h('h1', { tabindex: '-1' }, tx(A.titulo)),
+      fala(A.quem || 'caio', rico(A.fala)), (A.contexto || []).map(contexto));
+    dizer(A.marta);
+    limpar(F.botoes).append(botao(L('Testar o fluxo contra o anexo', 'Test the workflow against the attachment'), 'ouro', () => { d._visto = true; decisao(d); }));
+    focar();
+    anunciar(tx(A.titulo));
+  }
+
+  function decisao(d) {
+    F.progresso((i + 1) / (N + 1)); F.pedirConfirmacao(true);
+    vivo.reagir(null);
+    const lab = ehLab(d);
+    const x = lab ? montarExercicio(d.lab) : montarExercicio({ tipo: 'escolha', enunciado: d.enunciado, opcoes: d.opcoes });
+    const aviso = h('p', { class: 'retorno aviso', hidden: true, role: 'status' });
+    // a revista lembra o que foi escolhido antes: a pessoa decide se mantém ou muda, com o anexo na mesa
+    const kOrig = d.revisa ? P.decisoes.findIndex(o => o.id === d.revisa) : -1;
+    const antes = kOrig >= 0 ? textoDaEscolha(P.decisoes[kOrig], escolhas[kOrig]) : null;
+    const id = `lim-${i}`;
+    const campo = d.texto_min ? h('textarea', { id, class: 'lim-texto', rows: '4', maxlength: '600', 'aria-describedby': `${id}-d` }) : null;
+    if (campo && escolhas[i]?.texto) campo.value = escolhas[i].texto;
+    const contador = campo ? h('p', { id: `${id}-d`, class: 'small lim-conta' }) : null;
+    const contar = () => { const n = campo.value.trim().length; contador.textContent = n >= d.texto_min ? L(`${n} caracteres · pronto`, `${n} characters · ready`) : L(`${n} de pelo menos ${d.texto_min} caracteres`, `${n} of at least ${d.texto_min} characters`); };
+    if (campo) { campo.addEventListener('input', contar); contar(); }
+    limpar(F.corpo).append(h('p', { class: `kicker${d.revisa ? ' kicker-alerta' : ''}` }, `${t('projeto')} · ${ROT[i]} · ${tx(d.tema)}`),
+      rico(d.enunciado, 'h1', { tabindex: '-1', class: lab ? 'h1-lab' : null }),
+      antes ? h('div', { class: 'nota-papel antes-escolha' }, h('p', { class: 'nota-tit' }, L('Antes do anexo, você escolheu:', 'Before the attachment, you chose:')), rico(antes)) : null,
+      (d.contexto || []).map(contexto), x.el,
+      campo ? h('div', { class: 'lim-caixa' }, h('label', { for: id }, rico(d.pede_texto, 'span')), campo, contador) : null,
+      aviso);
+    if (!lab && escolhas[i]) { const r = F.corpo.querySelectorAll('input[type=radio]')[escolhas[i].op]; if (r) r.checked = true; }
+    dizer(lab ? (d.lab.tipo === 'pedido' ? L('Monte, rode a bateria de casos e avalie. Quando estiver satisfeito, registre: eu não aviso o que falta.', 'Build it, run the test battery and grade. When you\'re satisfied, record it: I won\'t tell you what\'s missing.')
+      : d.lab.tipo === 'revisar' ? L('O rascunho sai amanhã. Abra as fontes que pagam, marque cada trecho e registre.', 'The draft goes out tomorrow. Open the sources that pay off, mark every passage and record it.')
+        : L('Escolha as defesas, rode e veja o que passa. Regra demais trava o fechamento.', 'Pick the defences, run it and see what gets through. Too many rules jam the deadline.'))
+      : d.revisa ? L('Mantenha ou mude. O que importa é por quê.', 'Keep it or change it. What matters is why.')
+        : d.texto_min ? L('Uma limitação concreta e o que você faria. Não quero garantia, quero honestidade.', 'A concrete limitation and what you would do. I don\'t want guarantees, I want honesty.')
+          : L('Pense no que o consórcio vai perguntar quando der errado.', 'Think about what the consortium will ask when it goes wrong.'));
+    const avisar = msg => { aviso.hidden = false; aviso.textContent = msg; anunciar(msg); };
+    const ultima = i === N - 1;
+    const bOk = botao(ultima ? L('Assinar e entregar', 'Sign and hand in') : lab ? L('Registrar a prova', 'Record the proof') : L('Registrar a decisão', 'Record the decision'), 'ouro b-registrar', () => {
+      if (lab) {
+        const r = x.conferir();
+        if (r.vazio) { avisar(r.vazio); if (r.fase2) aviso.classList.add('fase2'); return; }
+        escolhas[i] = { ok: !!r.ok };
+      } else {
+        const marcada = [...F.corpo.querySelectorAll('input[type=radio]')].findIndex(r => r.checked);
+        if (marcada < 0) { avisar(t('escolhaUma')); return; }
+        if (campo && campo.value.trim().length < d.texto_min) { avisar(L(`Explique com as suas palavras (pelo menos ${d.texto_min} caracteres).`, `Explain in your own words (at least ${d.texto_min} characters).`)); campo.focus(); return; }
+        escolhas[i] = campo ? { op: marcada, texto: campo.value.trim() } : { op: marcada };
+      }
+      i++; i < N ? passo() : parecer();
+    });
+    // dá para voltar nas escolhas; um laboratório registrado não volta (o resultado dele já foi para a banca)
+    const anterior = i > 0 && !ehLab(P.decisoes[i - 1]) && !lab;
+    limpar(F.botoes).append(anterior ? botao(L('Voltar', 'Back'), 'couro', () => { i--; passo(); }) : null, bOk);
+    focar();
+  }
+
+  function parecer() {
+    F.progresso(1); F.pedirConfirmacao(false);
+    const A = avaliarProjeto(P, escolhas);
+    const lim = P.decisoes.findIndex(d => d.texto_min);
+    ev('resposta', { licao: 'projeto-final', acertou: A.aprovado, detalhe: `nota ${A.nota}${A.criticas.length ? ' critica' : ''}${A.essFalhas.length ? ' essencial' : ''}` });
+    if (A.aprovado) {
+      const m = E.missao(P.id);
+      m.nota = Math.max(m.nota || 0, A.nota);
+      if (lim >= 0) m.limitacao = escolhas[lim].texto;
+      E.concluirMissao(P.id);
+      E.registrarAtividade(); E.salvar();
+      som.fim(); vivo.reagir('feliz');
+    } else { E.registrarAtividade(); E.salvar(); vivo.reagir('pensa'); }
+    const novas = novasDesde(C, E.estado(), antesGanhas);
+    const motivos = [];
+    if (A.nota < P.minimo) motivos.push(L(`A nota ficou abaixo de ${P.minimo}.`, `The score is below ${P.minimo}.`));
+    A.criticas.forEach(d => motivos.push(L(`Escolha crítica em “${tx(d.tema)}”: ela põe leitores ou pessoas em risco e reprova sozinha.`, `Critical choice in “${tx(d.tema)}”: it puts readers or people at risk and fails on its own.`)));
+    A.essFalhas.forEach(d => motivos.push(L(`“${tx(d.tema)}” é essencial e não ficou com os pontos cheios.`, `“${tx(d.tema)}” is essential and didn't get full points.`)));
+    const porque = (d, k) => (ehLab(d) ? (escolhas[k].ok ? d.porque_ok : d.porque_nao) : d.opcoes[escolhas[k].op].porque);
+    limpar(F.corpo).append(h('p', { class: 'kicker' }, t('projeto')),
+      h('h1', { tabindex: '-1' }, A.aprovado ? L('A Dra. Marta assinou o fluxo', 'Dr. Marta signed off the workflow') : L('A Dra. Marta pediu ajustes', 'Dr. Marta asked for changes')),
+      h('section', { class: `nota-placa ${A.aprovado ? 'ok' : 'nao'}` },
+        h('p', { class: 'nota-num' }, h('b', {}, String(A.nota)), h('span', {}, L(` de 100 · aprovação a partir de ${P.minimo}`, ` out of 100 · pass from ${P.minimo}`))),
+        h('p', { class: 'nota-est' }, h('span', { 'aria-hidden': 'true' }, A.aprovado ? '✓ ' : '× '), A.aprovado ? L('Aprovado', 'Passed') : L('Ainda não aprovado', 'Not passed yet')),
+        h('ul', { class: 'dims dims-nota' }, A.dims.map(d => {
+          const barra = h('i'); barra.style.setProperty('width', `${Math.round(d.pontos / d.peso * 100)}%`);
+          return h('li', { class: `dim${d.pontos === d.peso ? ' cheio' : ''}` }, h('span', { class: 'dim-nome' }, tx(d.nome)), h('span', { class: 'dim-peso' }, `${d.pontos}/${d.peso}`),
+            h('span', { class: 'dim-barra', 'aria-hidden': 'true' }, barra));
+        }))),
+      motivos.length ? h('div', { class: 'retorno nao' }, h('p', { class: 'retorno-tit' }, L('Ainda não assino, por isto:', 'I won\'t sign yet, because:')), h('ul', {}, motivos.map(m => h('li', {}, m)))) : null,
+      avisoNovas(novas),
+      h('h2', {}, L('O porquê de cada passo', 'The reason behind each step')),
+      h('ol', { class: 'parecer' }, P.decisoes.map((d, k) => {
+        const p = A.pts[k], m = maximoDe(d);
+        const crit = !ehLab(d) && d.opcoes[escolhas[k].op].critica;
+        return h('li', { class: crit ? 'critica' : p === m ? 'cheio' : 'parcial' },
+          h('p', { class: 'par-tit' }, h('span', { class: 'par-est', 'aria-hidden': 'true' }, crit ? '× ' : p === m ? '✓ ' : '! '), `${ROT[k]} · ${tx(d.tema)} · ${p}/${m}`,
+            d.essencial ? h('span', { class: 'tag' }, L('essencial', 'essential')) : null, crit ? h('span', { class: 'tag alerta' }, L('crítica', 'critical')) : null),
+          !ehLab(d) ? rico(d.opcoes[escolhas[k].op].texto, 'p', { class: 'par-esc' }) : null,
+          rico(porque(d, k)));
+      })),
+      lim >= 0 ? h('div', { class: 'nota-papel lim-sua' }, h('p', { class: 'nota-tit' }, L('A limitação, com as suas palavras', 'The limitation, in your words')), h('p', {}, escolhas[lim].texto)) : null);
+    dizer(A.aprovado ? L('Critério, contexto com origem, pedido testado, revisão contra a fonte, dados protegidos, quem assina, o que se declara ao leitor e um limite honesto. Assino.', 'Criteria, sourced context, a tested request, review against the source, protected data, who signs, what is declared to readers and an honest limit. I sign.')
+      : L('Leia o porquê de cada passo e refaça. Vale a melhor nota.', 'Read the reason behind each step and redo it. Your best score counts.'));
+    limpar(F.botoes).append(botao(L('Refazer o projeto', 'Redo the project'), A.aprovado ? 'couro' : 'ouro', () => { escolhas.length = 0; P.decisoes.forEach(d => { delete d._visto; }); abertura(); }),
+      E.estado().missoes[P.id]?.concluida ? h('a', { class: `btn ${A.aprovado ? 'ouro' : 'couro'}`, href: '#/certificado' }, t('certificado')) : null);
+    focar();
+    anunciar(`${F.corpo.querySelector('h1').textContent}. ${A.nota}/100`);
+  }
+  abertura();
+}
+
+// Projeto ainda fechado: o caso, os materiais e os passos, sem abrir as decisões; quanto falta e a próxima missão
+function dossieFechado(C, raiz) {
+  const P = C.projeto;
+  const feitas = totalFeitas(C), total = C.ordem.length, faltam = total - feitas;
+  const proxima = proximaMissao(C);
+  const ROT = rotulos(P);
+  const regua = h('i');
+  regua.style.setProperty('width', `${Math.max(3, (feitas / total) * 100).toFixed(1)}%`);
   limpar(raiz).append(h('div', { class: 'volume' },
     h('a', { class: 'voltar', href: '#/' }, '‹ ', t('voltarEstante')),
-    h('article', { class: 'prova-pagina pagina-simples' },
-      h('p', { class: 'kicker' }, t('projeto')),
-      h('h1', { tabindex: '-1' }, P ? tx(P.titulo) : 'Um fluxo que se defende'),
-      fala('marta', rico(P ? P.cenario : 'No fim do curso, você monta um fluxo de trabalho com IA para um caso da Redação Boreal: o pedido, o contexto, as fontes, a conferência, os dados que não podem sair e quem assina. Eu faço a banca.')),
-      h('p', {}, `Ele abre quando as ${total} missões estiverem concluídas. Você já concluiu ${totalFeitas(C)}.`),
-      h('p', { class: 'small' }, 'Os mundos marcados “Em breve” no espelho ainda estão sendo escritos.')),
-    h('div', { class: 'chao-bicho' }, vivo.el),
+    h('article', { class: 'prova-pagina pagina-simples dossie' },
+      h('p', { class: 'kicker' }, t('projeto'), h('span', { class: 'tag' }, L('Fechado', 'Closed'))),
+      h('h1', { tabindex: '-1' }, tx(P.titulo)),
+      h('p', { class: 'dossie-falta' }, faltam === 1 ? L('Falta 1 missão para abrir.', '1 mission to go before it opens.') : L(`Faltam ${faltam} de ${total} missões para abrir.`, `${faltam} of ${total} missions to go before it opens.`)),
+      h('div', { class: 'regua-nivel', role: 'img', 'aria-label': L(`${feitas} de ${total} missões feitas`, `${feitas} of ${total} missions done`) }, regua),
+      fala('marta', rico(P.cenario)),
+      h('section', { class: 'materiais' }, h('h2', {}, L('Na mesa', 'On the desk')),
+        h('ul', { class: 'mat-lista' }, P.materiais.map(m => h('li', { class: 'mat' }, h('b', {}, tx(m.rot)), h('span', {}, tx(m.pag)))))),
+      h('section', {}, h('h2', {}, L('O que você vai entregar', 'What you will deliver')),
+        h('ol', { class: 'dossie-passos' }, P.decisoes.filter(d => !d.antes && !d.revisa).map(d => h('li', {}, h('span', { class: 'dp-rot' }, ROT[P.decisoes.indexOf(d)]), ' ', tx(d.tema))))),
+      rico(P.como, 'p', { class: 'small' }),
+      h('p', { class: 'dossie-acoes' },
+        proxima ? h('a', { class: 'btn ouro', href: `#/missao/${proxima}` }, L('Ir para a próxima missão', 'Go to the next mission')) : null,
+        h('a', { class: `btn ${proxima ? 'couro' : 'ouro'}`, href: '#/' }, t('voltarEstante')))),
     rodape()));
   raiz.querySelector('h1').focus();
 }

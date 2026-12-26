@@ -30,8 +30,8 @@ for n, nome, tema in MUNDOS:
     assert ms == sorted(ms) and all(x.startswith(f"m{n:02d}") for x in ms), (n, ms)
     s = SITE["mundos"][n - 1]
     assert s["nome"] == nome, (n, s["nome"], nome)
-    d = {"numero": n, "nome": nome, "nomePt": s.get("nome_pt", nome), "tema": tema, "ato": int(s["ato"]),
-         "missao": s["missao"]["pt"], "sabe": s["sabe"]["pt"], "missoes": ms}
+    d = {"numero": n, "nome": nome, "tema": tema, "ato": int(s["ato"]),
+         "missao": s["missao"], "sabe": s["sabe"], "missoes": ms}
     if not ms:
         d["emBreve"] = True
     mundos.append(d)

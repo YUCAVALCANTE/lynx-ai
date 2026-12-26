@@ -2,7 +2,7 @@
 
 Vale para as perguntas de escolha única (etapas, transferência e revisão), para as escolhas
 dentro do laboratório (correções da prova de revisão, pergunta final da rubrica, decisão do contrafactual) e para
-as decisões do projeto final. Roda no CI: se alguém escrever perguntas novas com a certa
+as decisões do projeto final, em português e em inglês. Roda no CI: se alguém escrever perguntas novas com a certa
 sempre em A ou sempre a mais longa, o teste falha.
 """
 import json, sys
@@ -38,8 +38,11 @@ def perguntas(c):
 def medir(c):
     lista = list(perguntas(c))
     pos = Counter(i for _, _, i in lista)
-    longa = {"pt": sum(1 for _, ops, i in lista
-                       if len(ops[i]) == max(len(o) for o in ops) and sum(len(o) == len(ops[i]) for o in ops) == 1)}
+    longa = {}
+    for lg in ("pt", "en"):
+        tam = lambda o: len(o[lg] if isinstance(o, dict) else o)
+        longa[lg] = sum(1 for _, ops, i in lista
+                        if tam(ops[i]) == max(tam(o) for o in ops) and sum(tam(o) == tam(ops[i]) for o in ops) == 1)
     return len(lista), pos, longa
 
 

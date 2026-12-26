@@ -1,10 +1,10 @@
 // Auditoria de acessibilidade do jogo: axe-core (WCAG 2.0, 2.1 e 2.2, A e AA, mais boas práticas) em todas as telas,
-// no computador (1280 × 900), no iPhone 13 e em 320 px (o jogo é só em português; uma rodada com e outra sem movimento); também confere rolagem lateral,
+// no computador (1280 × 900), no iPhone 13 e em 320 px, em português e em inglês (com e sem movimento), com as telas do projeto final; também confere rolagem lateral,
 // alvos de toque de pelo menos 24 px, foco visível e o modo sem movimento. O jogo só entra com zero problemas.
 // Uso: node testes/acessibilidade.mjs http://localhost:8765/
 import fs from 'fs';
 import { createRequire } from 'module';
-import { C, responder, botao, LAB } from './ajudante.mjs';
+import { C, responder, responderLab, botao, LAB, usarIdioma } from './ajudante.mjs';
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -45,36 +45,61 @@ async function auditar(p, nome) {
   if (!r.violations.length && !extra.length) console.log(`✓ ${nome}`);
 }
 
+// páginas estáticas: a ementa, o índice das aulas, um mundo e uma aula de missão (com o resumo em inglês) e a 404
+const PAGINAS = [['ementa/', 'ementa'], ['aulas/', 'índice das aulas'], ['aulas/01/', 'aula do mundo 1'], [`aulas/${C.missoes[C.ordem[0]].slug || ''}/`, 'aula de uma missão'], ['404.html', 'página 404']].filter(([c]) => !c.endsWith('aulas//'));
 const b = await chromium.launch();
 const telas = [['computador', { viewport: { width: 1280, height: 900 } }], ['iPhone 13', devices['iPhone 13']], ['320 px', { viewport: { width: 320, height: 640 } }]];
 for (const [rot, disp] of telas) {
-  for (const mov of ['reduce', 'no-preference']) {
-    const lang = 'pt';
-    const ctx = await b.newContext({ ...disp, bypassCSP: true, locale: 'pt-BR', reducedMotion: mov });
+  for (const [mov, lang] of [['reduce', 'pt'], ['reduce', 'en'], ['no-preference', 'pt']]) {
+    const B = lang === 'en' ? { ajustes: 'Settings', verificar: 'Check', seguir: 'Continue', dica: 'Get a hint', comecar: 'Start the project', testar: 'Test the workflow', registrarLab: 'Record the proof' }
+      : { ajustes: 'Ajustes', verificar: 'Verificar', seguir: 'Seguir', dica: 'Pedir dica', comecar: 'Começar o projeto', testar: 'Testar o fluxo', registrarLab: 'Registrar a prova' };
+    usarIdioma(lang);
+    const ctx = await b.newContext({ ...disp, bypassCSP: true, locale: lang === 'en' ? 'en-US' : 'pt-BR', reducedMotion: mov });
     // a 404 usa caminhos absolutos (/lynx-ai/...), como no GitHub Pages; aqui o servidor serve o repositório na raiz
     await ctx.route(/\/lynx-ai\//, r => r.continue({ url: r.request().url().replace('/lynx-ai/', '/') }));
     const p = await ctx.newPage();
     await p.addInitScript(s => { if (!localStorage.getItem('lynx-ai:v1')) localStorage.setItem('lynx-ai:v1', s); }, JSON.stringify(SEMENTE));
-    const n = t => `${rot}${mov === 'reduce' ? ' (sem movimento)' : ''} · ${t}`;
+    const n = t => `${rot}${mov === 'reduce' ? ' (sem movimento)' : ''} · ${lang.toUpperCase()} · ${t}`;
     let vez = 0;
     const ir = async hash => { const m = hash.match(/missao\/(\w+)/); if (m) await p.evaluate(id => { const e = JSON.parse(localStorage.getItem('lynx-ai:v1')); if (e?.missoes?.[id]) { e.missoes[id].passo = 0; localStorage.setItem('lynx-ai:v1', JSON.stringify(e)); } }, m[1]).catch(() => {}); await p.goto(`${BASE}?a=${++vez}${hash}`); await p.locator('main h1, .foco-corpo h1').first().waitFor(); };
     await ir('#/'); await auditar(p, n('início'));
-    await p.locator('.topo-acoes button[aria-label="Ajustes"]').click(); await p.locator('dialog.ajustes').waitFor(); await auditar(p, n('ajustes')); await p.keyboard.press('Escape');
+    await p.locator(`.topo-acoes button[aria-label="${B.ajustes}"]`).click(); await p.locator('dialog.ajustes').waitFor(); await auditar(p, n('ajustes')); await p.keyboard.press('Escape');
     await ir('#/mundo/1'); await auditar(p, n('mundo aberto'));
     await ir('#/diario'); await auditar(p, n('diário'));
     await ir('#/conquistas'); await auditar(p, n('selos'));
     await ir('#/certificado'); await auditar(p, n('certificado'));
     await ir('#/revisao'); await auditar(p, n('revisão'));
     await ir('#/diagnostico'); await auditar(p, n('já sei um pouco'));
-    await ir('#/projeto'); await auditar(p, n('projeto final'));
+    await ir('#/projeto'); await auditar(p, n('projeto final: abertura'));
+    if (mov === 'reduce') {
+      // o projeto inteiro: escolha, aviso, laboratórios, reviravolta, revista, limitação com texto e parecer
+      const P = C.projeto;
+      await botao(p, B.comecar).click();
+      for (const [k, d] of P.decisoes.entries()) {
+        if (d.antes) { await p.locator('.foco-corpo h1').waitFor(); await auditar(p, n('projeto: reviravolta')); await botao(p, B.testar).click(); }
+        await p.locator('.foco-corpo h1').waitFor();
+        if (k === 0) { await p.locator('.piso-botoes .b-registrar').click(); await auditar(p, n('projeto: decisão (aviso)')); }
+        if (d.lab) { await auditar(p, n(`projeto: laboratório (${d.lab.tipo})`)); await responderLab(p, d.lab, true, { verificar: B.registrarLab }); }
+        else {
+          const pts = d.opcoes.map(o => o.pontos);
+          await p.locator('.foco-corpo .fichas label').nth(pts.indexOf(Math.max(...pts))).click();
+          if (d.texto_min) { await p.locator('textarea.lim-texto').fill(lang === 'en' ? 'The test set misses brand-new crises; then the editor checks everything against the source.' : 'O conjunto de teste não cobre crises novas; então a editora confere tudo contra a fonte.'); await auditar(p, n('projeto: limitação')); }
+          else if (d.revisa) await auditar(p, n('projeto: decisão revista'));
+        }
+        await p.locator('.piso-botoes .b-registrar').click();
+      }
+      await p.locator('.nota-placa').waitFor(); await auditar(p, n('projeto: parecer aprovado'));
+      await ir('#/certificado'); await auditar(p, n('certificado emitido no aparelho'));
+    }
     // começo do jogo (nada feito): o espelho com a primeira prova "em revisão"
     await p.evaluate(() => { const e = JSON.parse(localStorage.getItem('lynx-ai:v1')); e.missoes = {}; localStorage.setItem('lynx-ai:v1', JSON.stringify(e)); });
     await ir('#/'); await auditar(p, n('início, sem progresso'));
+    await ir('#/projeto'); await auditar(p, n('projeto final fechado'));
     await p.evaluate(s => localStorage.setItem('lynx-ai:v1', s), JSON.stringify(SEMENTE));
     if (mov === 'reduce' || rot === 'computador') {
       // páginas estáticas: ementa, aulas e 404 (leitura sem JavaScript, SEO)
       // (só na rodada sem movimento: a ementa revela as seções com animação, e o teste dela, testes/ementa.mjs, cobre as duas)
-      if (mov === 'reduce') for (const [cam, nome] of [['ementa/', 'ementa'], ['aulas/', 'índice das aulas'], ['aulas/01/', 'aula do mundo 1'], ['404.html', 'página 404']]) {
+      if (mov === 'reduce' && lang === 'pt') for (const [cam, nome] of PAGINAS) {
         await p.goto(BASE + cam); await p.locator('h1').first().waitFor(); await auditar(p, n(nome));
       }
       await ir(`#/missao/${C.ordem[0]}`); await auditar(p, n('abertura da missão'));
@@ -82,18 +107,18 @@ for (const [rot, disp] of telas) {
         const mi = C.missoes[a.id];
         await ir(`#/missao/${a.id}`);
         await p.locator('.piso-botoes .btn').last().click();
-        for (let k = 0; k < a.k; k++) { await responder(p, mi.etapas[k]); await botao(p, 'Verificar').click(); await p.locator('.retorno.ok').waitFor({ timeout: 4000 }).catch(() => { throw new Error(`${a.id} etapa ${k + 1}`); }); await botao(p, 'Seguir').click(); }
+        for (let k = 0; k < a.k; k++) { await responder(p, mi.etapas[k]); await botao(p, B.verificar).click(); await p.locator('.retorno.ok').waitFor({ timeout: 4000 }).catch(() => { throw new Error(`${a.id} etapa ${k + 1}`); }); await botao(p, B.seguir).click(); }
         await auditar(p, n(`pergunta (${a.tipo})`));
         // o "aviso": no laboratório, o estado inicial do conteúdo (que não passa); nas outras, verificar sem responder
         if (LAB.includes(a.tipo)) await responder(p, mi.etapas[a.k], false);
-        await botao(p, 'Verificar').click(); await auditar(p, n(`${LAB.includes(a.tipo) ? 'erro' : 'aviso'} (${a.tipo})`));
-        await botao(p, 'Pedir dica').click();
-        await responder(p, mi.etapas[a.k]); await botao(p, 'Verificar').click(); await p.locator('.retorno.ok').waitFor();
+        await botao(p, B.verificar).click(); await auditar(p, n(`${LAB.includes(a.tipo) ? 'erro' : 'aviso'} (${a.tipo})`));
+        await botao(p, B.dica).click();
+        await responder(p, mi.etapas[a.k]); await botao(p, B.verificar).click(); await p.locator('.retorno.ok').waitFor();
         await auditar(p, n(`acerto (${a.tipo})`));
       }
       // erro, regra para o diário e fim
       await ir(`#/missao/${C.ordem[0]}`); await p.locator('.piso-botoes .btn').last().click();
-      await responder(p, C.missoes[C.ordem[0]].etapas[0], false); await botao(p, 'Verificar').click(); await auditar(p, n('erro'));
+      await responder(p, C.missoes[C.ordem[0]].etapas[0], false); await botao(p, B.verificar).click(); await auditar(p, n('erro'));
     }
     await ctx.close();
   }

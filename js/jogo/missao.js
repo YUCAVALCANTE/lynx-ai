@@ -66,7 +66,7 @@ export function telaMissao(C, raiz, id) {
   F.lado.append(etiquetas, base);
   let conferirAtual = null;
   // o laboratório avisa quando a pessoa roda o pedido ou os incidentes: a Lynx aponta para o resultado
-  F.corpo.addEventListener('lab-rodou', () => { reagir('aponta'); dizer(L('Leia o resultado com calma. Dá para mudar e rodar de novo quantas vezes quiser.')); });
+  F.corpo.addEventListener('lab-rodou', () => { reagir('aponta'); dizer(L('Leia o resultado com calma. Dá para mudar e rodar de novo quantas vezes quiser.', 'Read the result calmly. You can change things and run it again as often as you like.')); });
   ev('licao_inicio', { licao: id });
 
   // a mesma trilha em todas as telas da missão: mundo, missão e, nos desafios, a marca de desafio
@@ -122,7 +122,7 @@ export function telaMissao(C, raiz, id) {
       h('h1', { tabindex: '-1' }, tx(mi.titulo)),
       fala(mi.quem || 'lynx', rico(mi.abertura)),
       mi.caso ? h('aside', { class: 'caso-real' }, h('p', { class: 'cr-rot' }, `${t('casoReal')} · ${mi.caso.data}`), rico(mi.caso.texto)) : null,
-      mi.desafio && mi.quem !== 'marta' ? fala('marta', L('Uma pergunta minha antes de você começar: quem assina isso? Daqui eu só observo, e as dicas são poucas.')) : null,
+      mi.desafio && mi.quem !== 'marta' ? fala('marta', L('Uma pergunta minha antes de você começar: quem assina isso? Daqui eu só observo, e as dicas são poucas.', 'One question from me before you start: who signs this? From here I only watch, and hints are few.')) : null,
       mi.aparte ? fala(mi.aparte.quem, rico(mi.aparte.texto)) : null,
       h('section', { class: 'ideia' }, h('h2', {}, t('ideia')), ricoBlocos(mi.ideia)),
       // no celular a coluna do lado fica embaixo: lá as palavras do caso também aparecem dentro da folha
@@ -154,17 +154,17 @@ export function telaMissao(C, raiz, id) {
       ex.apoio ? rico(ex.apoio, 'p', { class: 'apoio' }) : null,
       (ex.contexto || []).map(contexto),
       x.el, certezaEl, retorno,
-      h('p', { class: 'legenda-prova', 'aria-hidden': 'true' }, h('span', {}, 'Marcas de revisão'), h('span', { class: 'lp-circ' }, 'afirmação a conferir'), h('span', { class: 'lp-visto' }, 'sua escolha')));
+      h('p', { class: 'legenda-prova', 'aria-hidden': 'true' }, h('span', {}, L('Marcas de revisão', 'Review marks')), h('span', { class: 'lp-circ' }, L('afirmação a conferir', 'claim to check')), h('span', { class: 'lp-visto' }, L('sua escolha', 'your choice'))));
     const FALAS = {
-      pedido: 'Escolha as peças, rode e leia a resposta inteira antes de avaliar. A mesa tem orçamento: mais peças não quer dizer pedido melhor.',
-      revisar: 'Abra as fontes que mais pagam: o orçamento é curto. Marque cada trecho; marcar erro onde não há também custa.',
-      rubrica: 'Avalie cada saída critério por critério, sem olhar para o tom: olhe para a fonte.',
-      incidente: 'Ligue as regras, rode a semana e veja o que passa. Regra demais trava o dia: olhe a fricção.',
-      contrafactual: 'Em cada par, só uma coisa mudou na entrada. Ela deveria mudar a conclusão?',
-      numero: 'Faça a conta no papel antes de digitar.', ordenar: 'Pense na ordem em que as coisas acontecem de verdade.',
-      classificar: 'Um item de cada vez: em que gaveta ele cabe?',
+      pedido: L('Escolha as peças, rode e leia a resposta inteira antes de avaliar. A mesa tem orçamento: mais peças não quer dizer pedido melhor.', 'Pick the pieces, run it and read the whole answer before grading. The desk has a budget: more pieces doesn\'t mean a better request.'),
+      revisar: L('Abra as fontes que mais pagam: o orçamento é curto. Marque cada trecho; marcar erro onde não há também custa.', 'Open the sources that pay off most: the budget is tight. Mark every passage; flagging an error where there is none costs too.'),
+      rubrica: L('Avalie cada saída critério por critério, sem olhar para o tom: olhe para a fonte.', 'Grade each output criterion by criterion, ignoring the tone: look at the source.'),
+      incidente: L('Ligue as regras, rode a semana e veja o que passa. Regra demais trava o dia: olhe a fricção.', 'Turn the rules on, run the week and see what gets through. Too many rules jam the day: watch the friction.'),
+      contrafactual: L('Em cada par, só uma coisa mudou na entrada. Ela deveria mudar a conclusão?', 'In each pair, only one thing changed in the input. Should it change the conclusion?'),
+      numero: L('Faça a conta no papel antes de digitar.', 'Do the sum on paper before typing.'), ordenar: L('Pense na ordem em que as coisas acontecem de verdade.', 'Think about the order in which things really happen.'),
+      classificar: L('Um item de cada vez: em que gaveta ele cabe?', 'One item at a time: which drawer does it fit in?'),
     };
-    dizer(ex.fala || (transf ? L('Caso novo. Mesma ideia, outra mesa.') : FALAS[ex.tipo] || L('Escolha com calma; dá para tentar de novo.')));
+    dizer(ex.fala || (transf ? L('Caso novo. Mesma ideia, outra mesa.', 'New case. Same idea, another desk.') : FALAS[ex.tipo] || L('Escolha com calma; dá para tentar de novo.', 'Choose calmly; you can try again.')));
     if (lab) reagir('aponta');
 
     const bDica = botao([h('span', { class: 'ico-dica', 'aria-hidden': 'true' }), h('span', {}, t('pedirDica'))], 'segundo b-dica', () => {
@@ -203,10 +203,10 @@ export function telaMissao(C, raiz, id) {
         if (lab) ev('desafio_ok', { licao: id });
         retorno.className = 'retorno ok'; retorno.setAttribute('role', 'status');
         limpar(retorno).append(
-          h('p', { class: 'retorno-tit' }, h('span', { class: 'carimbo-ok', 'aria-hidden': 'true' }, '✓ OK'), ' ', lab ? L('Prova aprovada') : t('certo')),
+          h('p', { class: 'retorno-tit' }, h('span', { class: 'carimbo-ok', 'aria-hidden': 'true' }, '✓ OK'), ' ', lab ? L('Prova aprovada', 'Proof approved') : t('certo')),
           certeza === 3 ? h('p', { class: 'calibra' }, t('calibrou')) : null,
           r.porque ? rico(r.porque) : null, r.extra || null, ricoBlocos(ex.explica, { class: 'explica' }));
-        dizer(ex.falaOk || (lab ? L('Aprovada. Leia o comentário da banca e siga.') : L('Isso! Mais uma afirmação conferida.')));
+        dizer(ex.falaOk || (lab ? L('Aprovada. Leia o comentário da banca e siga.', 'Approved. Read the panel\'s comment and move on.') : L('Isso! Mais uma afirmação conferida.', 'That\'s it! One more claim checked.')));
         reagir('feliz'); som.certo();
         limpar(F.botoes).append(botao(t('seguir'), 'ouro', () => ir(passo + 1)));
         F.botoes.querySelector('button').focus();
@@ -218,10 +218,10 @@ export function telaMissao(C, raiz, id) {
         limpar(retorno).append(h('p', { class: 'retorno-tit' }, h('span', { class: 'carimbo-nao', 'aria-hidden': 'true' }, '✗'), ' ', r.quase ? t('quase') : t('ainda')),
           certeza === 3 ? h('p', { class: 'calibra' }, t('surpresa')) : null,
           r.porque ? rico(r.porque) : null, r.msg ? h('p', {}, r.msg) : null,
-          h('p', { class: 'small' }, L('Ajuste e verifique de novo, ou peça uma dica.')));
+          h('p', { class: 'small' }, L('Ajuste e verifique de novo, ou peça uma dica.', 'Adjust and check again, or get a hint.')));
         reagir('murcha'); som.erro();
         mostrarRetorno(retorno);
-        if (!(pista === 0 && npistas)) dizer(L('Hmm. Releia o retorno com calma e tente de novo.'));
+        if (!(pista === 0 && npistas)) dizer(L('Hmm. Releia o retorno com calma e tente de novo.', 'Hmm. Reread the feedback calmly and try again.'));
         if (pista === 0 && npistas) { dizer(ex.pistas[0]); pista = 1; bDica.lastChild.textContent = pista < npistas ? `${t('pedirDica')} (${pista + 1}/${npistas + 1})` : t('exemplo'); }
       }
     }
@@ -236,9 +236,9 @@ export function telaMissao(C, raiz, id) {
   function regra() {
     limpar(F.corpo).append(kicker(), h('h1', { tabindex: '-1' }, t('regraDiario')),
       h('div', { class: 'lamina-regra' }, h('p', { class: 'lr-tit' }, tx(mi.titulo)), rico(mi.regra, 'p', { class: 'lr-regra' })));
-    dizer('Essa vai para o caderno de regras. Você vai precisar dela.');
+    dizer(L('Essa vai para o caderno de regras. Você vai precisar dela.', 'This one goes into the rule notebook. You will need it.'));
     reagir('feliz');
-    limpar(F.botoes).append(botao('Anotar e concluir', 'ouro', concluir));
+    limpar(F.botoes).append(botao(L('Anotar e concluir', 'Write it down and finish'), 'ouro', concluir));
     focarTitulo();
   }
 
@@ -261,8 +261,8 @@ export function telaMissao(C, raiz, id) {
     const nn = String(mundo.numero).padStart(2, '0');
     const fichaDoMundo = () => h('div', { class: `vitoria${mundoFeito ? '' : ' meio'}` },
       provaEl(mundo, mundoFeito ? 'concluida' : 'disponivel', C, { conta: `${feitasMundo}/${mundo.missoes.length}`, classe: 'prova-grande' }),
-      mundoFeito ? h('figure', { class: 'vitoria-caio-fig' }, h('img', { class: 'vitoria-caio', src: 'img/caio-feliz.webp', alt: '', width: 260, height: 540 }), h('figcaption', {}, h('b', {}, 'Caio: '), '“Essa prova vai para a página!”')) : null,
-      h('p', { class: 'vitoria-tx' }, mundoFeito ? `Prova ${nn} carimbada no espelho da edição.` : `Prova ${nn}: ${feitasMundo} de ${mundo.missoes.length} missões. Faltam ${mundo.missoes.length - feitasMundo} para o carimbo.`));
+      mundoFeito ? h('figure', { class: 'vitoria-caio-fig' }, h('img', { class: 'vitoria-caio', src: 'img/caio-feliz.webp', alt: '', width: 260, height: 540 }), h('figcaption', {}, h('b', {}, 'Caio: '), L('“Essa prova vai para a página!”', '“This proof is going to print!”'))) : null,
+      h('p', { class: 'vitoria-tx' }, mundoFeito ? L(`Prova ${nn} carimbada no espelho da edição.`, `Proof ${nn} stamped on the edition board.`) : L(`Prova ${nn}: ${feitasMundo} de ${mundo.missoes.length} missões. Faltam ${mundo.missoes.length - feitasMundo} para o carimbo.`, `Proof ${nn}: ${feitasMundo} of ${mundo.missoes.length} missions. ${mundo.missoes.length - feitasMundo} to go for the stamp.`)));
     limpar(etiquetas); // no fim da missão as palavras do caso já não servem: sobra a Lynx comemorando
     limpar(F.corpo).append(h('div', { class: 'fim' },
       h('p', { class: 'kicker' }, tx(mi.titulo)),
@@ -272,7 +272,11 @@ export function telaMissao(C, raiz, id) {
       h('p', { class: 'fim-nivel' }, h('span', { class: 'fim-estrelas', 'aria-hidden': 'true' }, '★'.repeat(d) + '☆'.repeat(3 - d)), ' ', t('fimNivel', { n: t(`nivel${d}`) })),
       h('p', { class: 'small' }, t(`nivelExp${d}`)),
       avisoNovas(novas)));
-    const falaFim = mundoFeito ? (prox ? (() => { const mp = C.mundos.find(w => w.missoes.includes(prox)); const np = String(mp.numero).padStart(2, '0'); return `Mundo ${nn} fechado. A próxima prova é a do Mundo ${np}, ${nomeMundo(mp.numero)}: “${tx(C.missoes[prox].titulo)}”.`; })() : (C.mundos.some(w => w.emBreve) ? `Mundo ${nn} fechado. As próximas provas ainda estão na gráfica: os outros mundos chegam em breve.` : 'As 12 provas estão carimbadas. O projeto final está aberto.')) : `Falta${mundo.missoes.length - feitasMundo > 1 ? 'm' : ''} ${mundo.missoes.length - feitasMundo} ${mundo.missoes.length - feitasMundo > 1 ? 'missões' : 'missão'} deste mundo para a prova ganhar o carimbo.`;
+    const faltamM = mundo.missoes.length - feitasMundo;
+    const falaFim = mundoFeito ? (prox ? (() => { const mp = C.mundos.find(w => w.missoes.includes(prox)); const np = String(mp.numero).padStart(2, '0'); return L(`Mundo ${nn} fechado. A próxima prova é a do Mundo ${np}, ${nomeMundo(mp.numero)}: “${tx(C.missoes[prox].titulo)}”.`, `World ${nn} closed. The next proof is World ${np}, ${nomeMundo(mp.numero)}: “${tx(C.missoes[prox].titulo)}”.`); })()
+      : (C.mundos.some(w => w.emBreve) ? L(`Mundo ${nn} fechado. As próximas provas ainda estão na gráfica: os outros mundos chegam em breve.`, `World ${nn} closed. The next proofs are still at the printer: the other worlds are coming soon.`)
+        : L('As 12 provas estão carimbadas. O projeto final está aberto.', 'All 12 proofs are stamped. The final project is open.')))
+      : L(`Falta${faltamM > 1 ? 'm' : ''} ${faltamM} ${faltamM > 1 ? 'missões' : 'missão'} deste mundo para a prova ganhar o carimbo.`, `${faltamM} more mission${faltamM > 1 ? 's' : ''} in this world before the proof gets its stamp.`);
     dizer(falaFim);
     // no celular a Lynx não aparece no fim (a tela cabe inteira): a fala dela vira uma linha da própria folha
     F.corpo.querySelector('.fim').append(h('p', { class: 'fim-prox' }, h('b', {}, 'Lynx: '), falaFim));

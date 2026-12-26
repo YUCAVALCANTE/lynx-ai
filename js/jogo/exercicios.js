@@ -23,7 +23,7 @@ export function contexto(c) {
   if (c.tipo === 'fluxo') return fluxo(c);
   if (c.tipo === 'trecho') return h('figure', { class: 'tira-gale' }, h('figcaption', {}, tx(c.titulo)), rico(c.texto, 'p', { class: 'gale-tx' }));
   if (c.tipo === 'conversa') return h('figure', { class: 'conversa' }, c.titulo ? h('figcaption', {}, tx(c.titulo)) : null,
-    h('ol', {}, c.falas.map(f => h('li', { class: `cv-${f.quem === 'ia' ? 'ia' : 'pessoa'}` }, h('b', {}, f.quem === 'ia' ? 'IA' : f.quem === 'pessoa' ? 'Pessoa' : tx(f.quem)), rico(f.texto, 'span')))));
+    h('ol', {}, c.falas.map(f => h('li', { class: `cv-${f.quem === 'ia' ? 'ia' : 'pessoa'}` }, h('b', {}, f.quem === 'ia' ? L('IA', 'AI') : f.quem === 'pessoa' ? L('Pessoa', 'Person') : tx(f.quem)), rico(f.texto, 'span')))));
   return null;
 }
 

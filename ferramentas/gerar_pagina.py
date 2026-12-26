@@ -1,28 +1,35 @@
-"""Gera o index.html do jogo: a casca que o JavaScript preenche, com texto estático para busca (a lista dos 12 mundos
-e das missões já escritas), JSON-LD de curso e CSP sem script inline. Uso: python3 ferramentas/gerar_pagina.py [--conferir]"""
+"""Gera o index.html do jogo: a casca que o JavaScript preenche, com texto estático para busca (os 12 mundos, as 36
+missões com link para a aula de cada uma e o projeto final), JSON-LD de curso bilíngue, hreflang e CSP sem script inline. Uso: python3 ferramentas/gerar_pagina.py [--conferir]"""
 import html, json, sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from gerar_aulas import arquivos as _aulas, SLUGS, plano
 RAIZ = Path(__file__).resolve().parent.parent
 C = json.loads((RAIZ / "conteudo" / "jogo.json").read_text(encoding="utf-8"))
 e = lambda s: html.escape(str(s), quote=False)
 URL = "https://yucavalcante.com/lynx-ai/"
 TOTAL = C.get("total_previsto") or len(C["ordem"])
+_aulas()  # preenche SLUGS (o endereço da aula de cada missão)
+pt = lambda x: x["pt"] if isinstance(x, dict) else x
+P = C.get("projeto")
 DESC = ("Jogue o Lynx.ai: um curso grátis de uso crítico de IA no trabalho. Aprenda a pedir com objetivo e critérios, dar o contexto certo, "
         "pesquisar com fontes, conferir números e afirmações, proteger dados, usar ferramentas e agentes com controle e montar um fluxo que se defende. "
-        "Sem instalar nada e sem conta.")
+        "Grátis, em português e inglês, sem instalar nada e sem conta.")
 ld = {"@context": "https://schema.org", "@type": "Course", "name": "Lynx.ai · Curso grátis de uso crítico de IA no trabalho",
       "description": "Uso crítico de inteligência artificial no trabalho, jogando: o que a IA é e onde erra, briefing, prompt, contexto, pesquisa com fontes, "
-                     "documentos, dados e números, verificação de afirmações, privacidade, ferramentas, agentes e um fluxo de trabalho revisável. Gratuito, em português.",
-      "inLanguage": "pt-BR", "isAccessibleForFree": True, "url": URL, "image": URL + "img/og.jpg",
+                     "documentos, dados e números, verificação de afirmações, privacidade, ferramentas, agentes e um fluxo de trabalho revisável, "
+                     "com projeto final avaliado por rubrica e certificado verificável. Gratuito, em português e inglês.",
+      "inLanguage": ["pt-BR", "en"], "isAccessibleForFree": True, "url": URL, "image": URL + "img/og.jpg",
       "provider": {"@type": "Organization", "name": "Code Fauna", "url": "https://yucavalcante.com/code-fauna/"},
-      "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online", "courseWorkload": "PT12H"},
+      "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online", "courseWorkload": "PT16H"},
       "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BRL", "category": "Free"},
-      "syllabusSections": [{"@type": "Syllabus", "name": f"Mundo {m['numero']} · {m['nome']}", "description": m["tema"]} for m in C["mundos"]]}
+      "educationalCredentialAwarded": "Certificado de conclusão Code Fauna (código LNX, verificável)",
+      "teaches": [pt(m["missao"]) for m in C["mundos"]],
+      "syllabusSections": [{"@type": "Syllabus", "name": f"Mundo {m['numero']} · {m['nome']}", "description": pt(m["tema"])} for m in C["mundos"]]}
 def item(m):
-    if m.get("emBreve") or not m["missoes"]:
-        return f'      <li>Mundo {m["numero"]} · <span lang="en">{e(m["nome"])}</span> · {e(m["tema"])} (em breve)</li>'
-    return (f'      <li><a href="aulas/{m["numero"]:02d}/">Mundo {m["numero"]} · <span lang="en">{e(m["nome"])}</span> · {e(m["tema"])}</a>: '
-            + "; ".join(e(C["missoes"][i]["titulo"]) for i in m["missoes"]) + "</li>")
+    aulas = "; ".join(f'<a href="aulas/{SLUGS[i]}/">{e(plano(pt(C["missoes"][i]["titulo"])))}</a>' for i in m["missoes"])
+    return (f'      <li><a href="aulas/{m["numero"]:02d}/">Mundo {m["numero"]} · <span lang="en">{e(m["nome"])}</span> · {e(pt(m["tema"]))}</a>: '
+            + aulas + "</li>")
 lista = "\n".join(item(m) for m in C["mundos"])
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; "
        "connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'")
@@ -38,6 +45,9 @@ pagina = f'''<!doctype html>
 <meta name="theme-color" content="#18204a">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="{URL}">
+<link rel="alternate" hreflang="pt-BR" href="{URL}">
+<link rel="alternate" hreflang="en" href="{URL}?lang=en">
+<link rel="alternate" hreflang="x-default" href="{URL}">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website">
@@ -49,6 +59,7 @@ pagina = f'''<!doctype html>
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 <link rel="preload" href="fontes/newsreader-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -63,10 +74,12 @@ pagina = f'''<!doctype html>
 <main id="app" tabindex="-1">
   <div class="carregando">
     <h1>Lynx.ai: curso grátis de uso crítico de IA no trabalho, jogando</h1>
-    <p>Na Redação Boreal, nada vai para a página sem passar pela prova. Com a lince Lynx, editora-chefe, o pica-pau Caio e a alce Dra. Marta, você aprende a pedir à IA com objetivo e critérios, dar o contexto certo, conferir números e fontes e decidir o que publicar. Doze mundos, {TOTAL} missões e laboratórios em que você monta pedidos, revisa respostas trecho por trecho e desenha regras contra incidentes. Prendendo as provas no espelho da edição…</p>
+    <p>Na Redação Boreal, nada vai para a página sem passar pela prova. Com a lince Lynx, editora-chefe, o pica-pau Caio e a alce Dra. Marta, você aprende a pedir à IA com objetivo e critérios, dar o contexto certo, conferir números e fontes e decidir o que publicar. Doze mundos, {TOTAL} missões e laboratórios em que você monta pedidos, revisa respostas trecho por trecho e desenha regras contra incidentes. No fim, o projeto final: {e(pt(P["titulo"]).lower()) if P else ""}, avaliado pela Dra. Marta numa rubrica de quatro dimensões, e o certificado verificável. Prendendo as provas no espelho da edição…</p>
+    <h2>Os 12 mundos e as aulas</h2>
     <ol>
 {lista}
     </ol>
+    <p lang="en">Lynx.ai is a free game about using AI critically at work, in English and Portuguese: briefs, context, sources, numbers, privacy, tools, agents and a workflow that defends itself. <a href="?lang=en">Play in English</a>.</p>
     <noscript><p>O jogo precisa de JavaScript ligado. <a href="ementa/">Ver a ementa</a> · <a href="aulas/">Ler as aulas</a></p></noscript>
   </div>
 </main>

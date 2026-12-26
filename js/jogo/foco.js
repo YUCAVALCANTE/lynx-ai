@@ -11,7 +11,7 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
   const trilho = h('span', { class: 'fb-trilho' }, barra);
   const caixa = h('div', { class: 'foco-barra', role: 'progressbar', 'aria-label': L('Progresso da missão', 'Mission progress'), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0' }, rotulo, trilho);
   const corpo = h('div', { class: 'foco-corpo' });
-  const lado = h('aside', { class: 'foco-lado', 'aria-label': 'A Lynx e as palavras do caso' });
+  const lado = h('aside', { class: 'foco-lado', 'aria-label': L('A Lynx e as palavras do caso', 'Lynx and the words in this case') });
   const botoes = h('div', { class: 'piso-botoes' });
   const piso = h('div', { class: 'piso-dentro' }, botoes);
   // sair no meio da missão pede confirmação num diálogo próprio (nada de window.confirm); o progresso fica salvo
@@ -33,16 +33,16 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
     ficar.focus();
   };
   const cf = h('a', { class: 'voltar-cf', href: '/code-fauna/', 'aria-label': L('Voltar para a Code Fauna', 'Back to Code Fauna') }, h('span', { 'aria-hidden': 'true' }, '‹'), h('span', { class: 'vt', 'aria-hidden': 'true' }, ' Code Fauna'));
-  const x = h('a', { class: 'foco-fechar', href: fechar, 'aria-label': rotuloFechar || 'Fechar e voltar ao espelho da edição' }, h('span', { 'aria-hidden': 'true' }, '✕'));
+  const x = h('a', { class: 'foco-fechar', href: fechar, 'aria-label': rotuloFechar || L('Fechar e voltar ao espelho da edição', 'Close and go back to the edition board') }, h('span', { 'aria-hidden': 'true' }, '✕'));
   cf.addEventListener('click', confirmar(L('Sair para a Code Fauna', 'Go to Code Fauna')));
-  x.addEventListener('click', confirmar('Sair para o espelho'));
+  x.addEventListener('click', confirmar(L('Sair para o espelho', 'Go to the board')));
   limpar(raiz).append(h('div', { class: 'foco' },
     h('header', { class: 'foco-topo' },
       cf,
       h('span', { class: 'marca' }, 'Lynx', h('i', {}, '.ai')),
       caixa,
       x),
-    h('div', { class: 'palco' }, h('div', { class: 'prova-pagina' }, h('span', { class: 'corte ce', 'aria-hidden': 'true' }), h('span', { class: 'corte cd', 'aria-hidden': 'true' }), corpo, h('p', { class: 'prova-pe', 'aria-hidden': 'true' }, 'Prova · Redação Boreal')), lado),
+    h('div', { class: 'palco' }, h('div', { class: 'prova-pagina' }, h('span', { class: 'corte ce', 'aria-hidden': 'true' }), h('span', { class: 'corte cd', 'aria-hidden': 'true' }), corpo, h('p', { class: 'prova-pe', 'aria-hidden': 'true' }, L('Prova · Redação Boreal', 'Proof · Boreal Newsroom'))), lado),
     h('div', { class: 'piso' }, piso), dialogo));
   return {
     corpo, lado, botoes, piso,
