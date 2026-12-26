@@ -50,4 +50,5 @@ jobs:
           node testes/jogo.mjs http://localhost:8765/
           node testes/conta.mjs http://localhost:8765/
           node testes/acessibilidade.mjs http://localhost:8765/
+          node testes/sobreposicao.mjs http://localhost:8765/
           node testes/ementa.mjs http://localhost:8765/ementa/

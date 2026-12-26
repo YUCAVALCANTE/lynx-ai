@@ -125,12 +125,12 @@ export function telaProjeto(C, raiz) {
     // (é o trecho circulado logo depois de "em letra branca…:" no anexo)
     const brancas = [...env.querySelectorAll('mark')].filter(m => { const a = m.previousSibling; return a && a.nodeType === 3 && /(letra branca|white text|white-font)[^)]*\)?\s*:?\s*$/i.test(a.textContent); });
     brancas.forEach(m => { m.classList.add('tinta-branca'); m.setAttribute('aria-hidden', 'true'); });
-    const uvTx = h('span', {}, L('Passar a luz UV no anexo', 'Shine the UV light on the attachment'));
+    const uvTx = h('span', {}, L('Passar a luz UV no anexo', 'Shine UV light'));
     const uv = h('button', { type: 'button', class: 'btn couro b-uv', 'aria-pressed': 'false', onclick: () => {
       const on = !env.classList.contains('uv');
       env.classList.toggle('uv', on); uv.setAttribute('aria-pressed', String(on));
       brancas.forEach(m => (on ? m.removeAttribute('aria-hidden') : m.setAttribute('aria-hidden', 'true')));
-      uvTx.textContent = on ? L('Luz UV acesa · apagar', 'UV light on · switch off') : L('Passar a luz UV no anexo', 'Shine the UV light on the attachment');
+      uvTx.textContent = on ? L('Luz UV acesa · apagar', 'UV on · turn off') : L('Passar a luz UV no anexo', 'Shine UV light');
       if (on) { anunciar(L('A luz UV revelou as instruções escondidas, circuladas no anexo.', 'The UV light revealed the hidden instructions, circled in the attachment.')); vivo.reagir('pensa'); }
     } }, h('span', { class: 'uv-ic', 'aria-hidden': 'true' }), uvTx);
     limpar(F.corpo).append(h('p', { class: 'kicker kicker-alerta' }, ROT[i]), h('h1', { tabindex: '-1' }, tx(A.titulo)),

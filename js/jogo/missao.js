@@ -147,13 +147,13 @@ export function telaMissao(C, raiz, id) {
     const certezaEl = !x.semCerteza ? h('fieldset', { class: 'certeza' }, h('legend', {}, t('certeza')),
       ...[1, 2, 3].map(n => { const idc = `cz-${n}`; const r = h('input', { type: 'radio', name: 'certeza', id: idc, value: String(n), class: 'visualmente-oculto', onchange: () => { certeza = n; } }); return h('label', { for: idc, class: `cz cz-${n}` }, r, h('span', {}, t(`certeza${n}`))); })) : null;
     // depois de verificar, no celular, as opções não escolhidas e os outros carimbos de certeza se recolhem (a folha
-    // não rola à toa); "Trocar a resposta" (no erro) ou "Ver as outras opções" (no acerto) abre tudo de novo
+    // não rola à toa); "Trocar a resposta" (no erro) ou "Outras opções" (no acerto) abre tudo de novo
     const fichasEl = lab ? null : x.el.classList?.contains('fichas') ? x.el : x.el.querySelector?.('.fichas');
     const outras = fichasEl ? h('button', { type: 'button', class: 'ver-outras', hidden: true, onclick: () => abrirOpcoes() }, '') : null;
     function recolher(ok) {
       if (!fichasEl) return;
       fichasEl.classList.add('recolhida'); certezaEl?.classList.add('recolhida');
-      outras.textContent = ok ? L('Ver as outras opções', 'See the other options') : L('Trocar a resposta', 'Change the answer');
+      outras.textContent = ok ? L('Outras opções', 'Other options') : L('Trocar a resposta', 'Change the answer');
       outras.hidden = false;
     }
     function abrirOpcoes() {
@@ -313,7 +313,7 @@ export function telaMissao(C, raiz, id) {
           h('span', { class: 'cer-faiscas' }, Array.from({ length: 9 }, (_, k) => h('i', { class: `f${k}` })))),
         proxMundo ? h('span', { class: 'cer-luz' }) : null,
         proxMundo ? h('div', { class: 'cer-prova prox' }, provaEl(proxMundo, 'disponivel', C, { classe: 'prova-grande' }),
-          h('span', { class: 'cer-prox-tag' }, L(`Acende: ${String(proxMundo.numero).padStart(2, '0')} · ${nomeMundo(proxMundo.numero)}`, `Lit: ${String(proxMundo.numero).padStart(2, '0')} · ${nomeMundo(proxMundo.numero)}`))) : null,
+          h('span', { class: 'cer-prox-tag' }, L(`Acende: ${String(proxMundo.numero).padStart(2, '0')}`, `Lit: ${String(proxMundo.numero).padStart(2, '0')}`), h('span', { class: 'cpt-nome' }, ` · ${nomeMundo(proxMundo.numero)}`))) : null,
         h('span', { class: 'cer-montante' }, h('img', { class: 'cer-caio', src: 'img/cena-caio-feliz.webp', alt: '', width: 128, height: 214 }))))
       : h('div', { class: 'vitoria meio' }, provaEl(mundo, 'disponivel', C, { conta: `${feitasMundo}/${mundo.missoes.length}`, classe: 'prova-grande' }));
     const txtProva = mundoFeito ? L(`Prova ${nn} carimbada no espelho da edição.`, `Proof ${nn} stamped on the edition board.`)

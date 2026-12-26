@@ -2089,3 +2089,66 @@ html:has(body.em-foco) { scroll-padding-bottom: calc(var(--piso-real, var(--piso
   .piso-botoes .b-dica .dica-n::first-letter { text-transform: uppercase; }
   .piso-botoes .btn { padding-left: .5em; padding-right: .5em; }
 }
+/* ==================== rodada 6: resposta à crítica r4 ==================== */
+/* N1: no retorno do celular, o carimbo de certeza numa linha só, com espaço fixo até "Ver as outras opções";
+   se não couber, o link desce para a linha de baixo (a fieldset é um bloco que não entra sob o float) */
+@media (max-width: 760px) {
+  .certeza.recolhida { display: flow-root; }
+  .certeza.recolhida .cz { white-space: nowrap; font-size: .8rem; padding: .25em .6em; }
+  .certeza.batida.recolhida .cz:has(input:checked) { rotate: -3deg; scale: 1; margin: 4px 0 4px 4px; }
+  .ver-outras { margin-left: 14px; font-size: .9rem; }
+}
+/* N2: no celular a fonte abre como folha de baixo (~55% da tela), por cima do piso; a galé fica visível acima.
+   O leitor herda o papel da fonte; o "Fechar" fica no cabeçalho, sem vazio no pé */
+.fonte-cab { display: flex; align-items: flex-start; justify-content: space-between; gap: .4rem 1rem; }
+.fonte-cab .fonte-tit { margin: 0; }
+.fonte-cab .lab-voltar { flex: none; margin: -8px -4px 0 0; }
+.fonte-leitor > :last-child { margin-bottom: 0; }
+.fonte-cab .fv-x { display: none; }
+@media (max-width: 760px) { .fonte-cab .fv-x { display: inline; margin-left: .35em; text-decoration: none; } }
+.fonte-leitor.fl-timbrado { padding-top: 18px; background: linear-gradient(var(--revisor), var(--revisor)) 0 0 / 100% 6px no-repeat, linear-gradient(rgba(90, 63, 184, .3), rgba(90, 63, 184, .3)) 14px 12px / 60px 2px no-repeat, #f8f3e6; }
+.fonte-leitor.fl-recorte { background: #ebe5d6; }
+.fonte-leitor.fl-fita { padding-left: 22px; background: linear-gradient(90deg, #3a3f5c 0 7px, transparent 7px), repeating-linear-gradient(180deg, transparent 0 5px, rgba(24, 32, 74, .05) 5px 6px), #efe9f7; }
+.fonte-leitor.fl-ata { padding-left: 42px; background: linear-gradient(90deg, transparent 30px, rgba(166, 56, 40, .5) 30px 31.5px, transparent 31.5px), repeating-linear-gradient(180deg, transparent 0 calc(1.6em - 1px), rgba(24, 32, 74, .14) calc(1.6em - 1px) 1.6em), #fbf7ec; }
+@media (max-width: 760px) {
+  .fonte-leitor:not([hidden]) { position: fixed; z-index: 20; left: 0; right: 0; top: auto; bottom: 0; height: 55vh; height: 55dvh; max-height: none; margin: 0; padding: 16px 16px 20px; overflow: auto; overscroll-behavior: contain;
+    border: 0; border-top: 2px solid var(--noite); box-shadow: 0 -10px 24px rgba(8, 10, 31, .45); }
+  .fonte-leitor.fl-timbrado:not([hidden]) { padding-top: 20px; }
+  .fonte-leitor.fl-fita:not([hidden]) { padding-left: 24px; }
+  .fonte-leitor.fl-ata:not([hidden]) { padding-left: 44px; }
+  /* o recorte de jornal: borda de cima rasgada */
+  .fonte-leitor.fl-recorte:not([hidden]) { border-top: 0; padding-top: 22px; clip-path: polygon(0 8px, 4% 2px, 9% 7px, 15% 1px, 21% 6px, 27% 0, 33% 7px, 39% 2px, 45% 8px, 51% 1px, 57% 6px, 63% 0, 69% 7px, 75% 2px, 81% 8px, 87% 1px, 93% 6px, 100% 2px, 100% 100%, 0 100%); }
+  /* a fita da entrevista: um pedaço de fita adesiva prende a folha */
+  .fonte-leitor.fl-fita:not([hidden])::before { content: ''; position: sticky; float: right; top: -16px; width: 52px; height: 14px; margin: -22px 18px 0 0; rotate: 4deg; background: rgba(211, 216, 226, .95); }
+  .fonte-cab { position: sticky; top: -16px; z-index: 1; margin: -16px -16px 6px; padding: 12px 16px 6px; background: inherit; }
+  .fonte-leitor.fl-fita .fonte-cab { margin-left: -24px; padding-left: 24px; }
+  .fonte-leitor.fl-ata .fonte-cab { margin-left: -44px; padding-left: 44px; }
+  .fonte-cab .lab-voltar { margin: -6px -6px 0 0; padding: 0 .4rem; font-size: .95rem; }
+  .fonte-cab .fv-resto { display: none; }
+  .fonte-leitor .fonte-tit { font-size: 1rem; }
+  .fonte-leitor .fonte-ref { font-size: .82rem; }
+  .fonte-leitor .fonte-corpo, .fonte-leitor .nao-achou { font-size: .95rem; line-height: 1.5; }
+}
+/* N3: fim de mundo no celular, a fita da próxima prova curta ("Acende: 02"), longe da pata do pica-pau */
+@media (max-width: 760px) { .cer-prox-tag .cpt-nome { display: none; } }
+/* N5: certificado no celular, o cabeçalho quebra antes da orelha da Lynx; a assinatura tem folga do selo */
+@media (max-width: 760px) {
+  .cert-cab-tx { min-width: 0; }
+  .cert-marca { white-space: normal; overflow-wrap: break-word; }
+  .certificado .cert-pe { margin-top: .75rem; }
+  .certificado .cert-cab { column-gap: 8px; }
+  .certificado .cert-marca { line-height: 1.3; margin-bottom: .2rem; }
+}
+/* N6: parecer, o placar e o ✓ juntos numa linha */
+.dim-peso { white-space: nowrap; }
+@media (max-width: 760px) {
+  .dims-nota { column-gap: 12px; }
+  .dims-nota .dim { column-gap: .4rem; }
+  .dims-nota .dim-nome { font-size: .92rem; overflow-wrap: normal; word-break: normal; }
+  .dims-nota .dim-peso { font-size: .8rem; letter-spacing: 0; }
+}
+/* N7: botão da luz UV numa linha */
+.b-uv { white-space: nowrap; }
+/* N8: incidente, o carimbo PASSOU/BARRADO numa linha própria, acima do título (o título usa a largura toda) */
+.inc-carimbo { position: relative; top: auto; right: auto; display: table; margin: 0 0 .35rem auto; }
+.inc-cab { margin-right: 0; }

@@ -44,6 +44,7 @@ python3 -m http.server 8765 &
 node testes/jogo.mjs http://localhost:8765/            # as 36 missões, o projeto final (reprovado e aprovado), o certificado e o inglês
 node testes/conta.mjs http://localhost:8765/
 node testes/acessibilidade.mjs http://localhost:8765/
+node testes/sobreposicao.mjs http://localhost:8765/    # texto sobre figuras e carimbos (computador e celular, PT e EN)
 node testes/ementa.mjs http://localhost:8765/ementa/
 ```
 

@@ -165,7 +165,8 @@ function posicao(i) {
 }
 function pontosLuz(tipo) {
   if (tipo === 'pc') {
-    const blocos = [[656, 108], [1192, 108], [656, 392], [1192, 392]];
+    // a coluna da direita começa um pouco depois da borda das provas: o bico do Caio, no montante, não toca no “Ato IV”
+  const blocos = [[656, 108], [1240, 108], [656, 392], [1240, 392]];
     const provas = blocos.flatMap(([bx, by]) => [0, 1, 2].map(i => [bx + i * 122 + 54, by + 44 + 71]));
     const vias = { 0: [[600, 220]], 6: [[1524, 223], [1534, 233], [1534, 344], [1522, 356], [1058, 356], [1046, 368], [1046, 406], [1034, 418], [722, 418], [710, 430]] };
     return { pts: [[500, 230], ...provas], vias };
@@ -232,7 +233,8 @@ function espelho() {
   const escritos = C.mundos.filter(m => !m.emBreve).length;
 
   // rótulos impressos no quadro (folha prata e lilás), em HTML para trocar de idioma
-  const blocos = [[656, 108], [1192, 108], [656, 392], [1192, 392]];
+  // a coluna da direita começa um pouco depois da borda das provas: o bico do Caio, no montante, não toca no “Ato IV”
+  const blocos = [[656, 108], [1240, 108], [656, 392], [1240, 392]];
   const rotulos = h('div', { class: 'mapa-rotulos', 'aria-hidden': 'true' },
     naCena(h('span', { class: 'mr-tit' }, L('Espelho da edição · Nº 12', 'Edition board · No. 12')), { x: 41.25, y: 6.6, xc: 5.78, yc: 23.95 }),
     naCena(h('span', { class: 'mr-fech' }, h('span', { class: 'so-pc' }, L('Redação Boreal · ', 'Boreal Newsroom · ')), L('Fechamento 04:12', 'Closing 04:12')), { x: 59, y: 6.75, xc: 52, yc: 24.05 }),

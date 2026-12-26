@@ -364,15 +364,26 @@ function revisar(ex) {
   const abas = [];
   const estreito = () => matchMedia('(max-width: 760px)').matches;
   leitor.addEventListener('keydown', e => { if (e.key === 'Escape') leitor.querySelector('.lab-voltar')?.click(); });
+  const fecharFonte = (i) => {
+    leitor.hidden = true; leitor.className = 'fonte-leitor';
+    abas.forEach(a => a.b.setAttribute('aria-pressed', 'false')); if (estreito() && i != null) abas[i].b.focus();
+  };
   const mostrarFonte = (f, i) => {
     abas.forEach(a => a.b.setAttribute('aria-pressed', String(a.f === f)));
     leitor.hidden = false;
+    // o leitor herda o papel da fonte: timbrado, recorte, fita de entrevista ou ata pautada
+    leitor.className = `fonte-leitor fl-${formaDaFonte(f, i)}`;
     // replaceChildren não pula null (escreveria "null" na tela): só entra o que existe
-    leitor.replaceChildren(...[h('p', { class: 'fonte-tit' }, h('span', { class: 'fonte-n' }, `F${i + 1}`), ' ', tx(f.titulo)), tx(f.ref) ? h('p', { class: 'fonte-ref' }, tx(f.ref)) : null,
-      f.inexistente ? h('p', { class: 'nao-achou' }, h('b', {}, L('Não encontrada. ', 'Not found. ')), tx(f.texto)) : ricoBlocos(f.texto, { class: 'fonte-corpo' }),
-      h('button', { type: 'button', class: 'lab-voltar', onclick: () => { leitor.hidden = true; abas.forEach(a => a.b.setAttribute('aria-pressed', 'false')); if (estreito()) abas[i].b.focus(); } }, L('Fechar a fonte', 'Close the source'))].filter(Boolean));
-    // no celular a fonte vira uma folha por cima: o foco vai para ela
-    if (estreito()) leitor.focus({ preventScroll: true });
+    leitor.replaceChildren(...[h('div', { class: 'fonte-cab' }, h('p', { class: 'fonte-tit' }, h('span', { class: 'fonte-n' }, `F${i + 1}`), ' ', tx(f.titulo)),
+      h('button', { type: 'button', class: 'lab-voltar', 'aria-label': L('Fechar a fonte', 'Close the source'), onclick: () => fecharFonte(i) }, L('Fechar', 'Close'), h('span', { class: 'fv-resto' }, L(' a fonte', ' the source')), h('span', { class: 'fv-x', 'aria-hidden': 'true' }, ' ✕'))),
+    tx(f.ref) ? h('p', { class: 'fonte-ref' }, tx(f.ref)) : null,
+    f.inexistente ? h('p', { class: 'nao-achou' }, h('b', {}, L('Não encontrada. ', 'Not found. ')), tx(f.texto)) : ricoBlocos(f.texto, { class: 'fonte-corpo' })].filter(Boolean));
+    // no celular a fonte vira uma folha de baixo (~55% da tela): a galé sobe e o trecho fica visível acima dela
+    if (estreito()) {
+      const alvo = (selecionado && !selecionado.li.hidden ? selecionado.li : null) || leitor.closest('.prova-revisao')?.querySelector('.gale-folhas, .trechos');
+      if (alvo) requestAnimationFrame(() => scrollTo({ top: Math.max(0, scrollY + alvo.getBoundingClientRect().top - 10), behavior: 'instant' }));
+      leitor.focus({ preventScroll: true });
+    }
   };
   const pintarConta = () => {
     contador.textContent = L(`Fontes abertas: ${resp.abertas.length} de ${K}${resp.abertas.length >= K && K < ex.fontes.length ? ' · orçamento de verificação usado' : ''}`, `Sources opened: ${resp.abertas.length} of ${K}${resp.abertas.length >= K && K < ex.fontes.length ? ' · checking budget used up' : ''}`);
