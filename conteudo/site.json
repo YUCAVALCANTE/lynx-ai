@@ -12,7 +12,7 @@
   "fundo": "#11132e"
  },
  "fontes": {
-  "google": "family=Instrument+Serif&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600"
+  "locais": "Newsreader, Atkinson Hyperlegible e IBM Plex Mono (fontes/)"
  },
  "seo": {
   "titulo": {
@@ -40,8 +40,8 @@
    "en": "Critical use of AI at work"
   },
   "lead": {
-   "pt": "O Instituto Prisma recebe pedidos de gente de todas as áreas, e a IA ajuda, mas também inventa com toda a confiança. Com o lince Lynx, de olhar afiado, você aprende a pedir bem, conferir cada afirmação e decidir por conta própria.",
-   "en": "The Prisma Institute gets requests from people in every field, and AI helps, but it also makes things up with total confidence. With Lynx the lynx, sharp-eyed as ever, you learn to ask well, check every claim and decide for yourself."
+   "pt": "Na Redação Boreal, nada vai para a página sem passar pela prova, e a IA ajuda, mas também inventa com toda a confiança. Com a lince Lynx, editora-chefe de olhar afiado, você aprende a pedir bem, conferir cada afirmação e decidir por conta própria.",
+   "en": "At the Boreal newsroom, nothing goes to print without a proof check, and AI helps, but it also makes things up with total confidence. With Lynx the lynx, a sharp-eyed editor-in-chief, you learn to ask well, check every claim and decide for yourself."
   }
  },
  "widget": {
@@ -472,8 +472,8 @@
   }
  },
  "personagens_titulo": {
-  "pt": "Quem está com você no Instituto",
-  "en": "Who is with you at the Institute"
+  "pt": "Quem está com você na Redação Boreal",
+  "en": "Who is with you at the Boreal newsroom"
  },
  "personagens": [
   {
@@ -498,8 +498,8 @@
     "en": "Apprentice · woodpecker, new assistant"
    },
    "desc": {
-    "pt": "Copia e cola a resposta da IA sem ler até o fim. Os textos dele são o ponto de partida das missões.",
-    "en": "Copies and pastes the AI's answer without reading to the end. His texts are where missions start."
+    "pt": "Copia e cola a resposta da IA sem ler até o fim. Os textos dele são o ponto de partida de muitas missões.",
+    "en": "Copies and pastes the AI's answer without reading to the end. His texts are where many missions start."
    }
   },
   {
@@ -511,8 +511,8 @@
     "en": "Field mentor · moose, legal director"
    },
    "desc": {
-    "pt": "Responde pelo que sai do Instituto. Questiona cada resultado: você conferiu? Tem dado de cliente aí? Quem assina isso?",
-    "en": "Answers for whatever leaves the Institute. She questions every result: did you check it? Is there client data in there? Who signs this?"
+    "pt": "Responde pelo que a Redação Boreal publica. Questiona cada resultado: você conferiu? Tem dado de leitor aí? Quem assina isso?",
+    "en": "Answers for everything the Boreal newsroom publishes. She questions every result: did you check it? Is there reader data in there? Who signs this?"
    }
   }
  ],
@@ -574,14 +574,11 @@
  },
  "mvp": {
   "texto": {
-   "pt": "O primeiro recorte traz quatro mundos com respostas pré-gravadas e avaliação por rubrica, com diagnóstico inicial, revisão espaçada e feedback em português e inglês.",
-   "en": "The first slice brings four worlds with pre-recorded answers and rubric-based assessment, with an initial diagnostic, spaced review and feedback in Portuguese and English."
+   "pt": "O jogo abre com o primeiro mundo inteiro (três missões, com laboratórios de pedido, revisão, rubrica, incidente e contrafactual), diagnóstico inicial, revisão espaçada e retorno em português. Os outros mundos entram aos poucos.",
+   "en": "The game opens with the whole first world (three missions, with prompt, review, rubric, incident and counterfactual labs), an initial diagnostic, spaced review and feedback in Portuguese. The other worlds arrive bit by bit."
   },
   "mundos": [
-   "Literacy",
-   "Prompt",
-   "Verify",
-   "Privacy"
+   "Literacy"
   ]
  },
  "principios_titulo": {
@@ -631,11 +628,11 @@
   }
  ],
  "enquanto": {
-  "slug": "sepia-lab",
-  "nome": "Sepia.lab",
+  "slug": "lynx-ai",
+  "nome": "Lynx.ai",
   "texto": {
-   "pt": "O Sepia.lab já está no ar e é gratuito: lógica, ciência de dados e inteligência artificial.",
-   "en": "Sepia.lab is already live and free: logic, data science and artificial intelligence."
+   "pt": "O Lynx.ai já está no ar, de graça e sem instalar nada: o primeiro mundo está aberto e os outros chegam aos poucos.",
+   "en": "Lynx.ai is already live, free and with nothing to install: the first world is open and the others are on their way."
   }
  },
  "nivel": "Iniciante",

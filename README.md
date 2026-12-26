@@ -1,20 +1,48 @@
 # Lynx.ai
 
-**Think with AI. Decide for yourself.**
+**Pense com a IA. Decida por você.**
 
-O Instituto Prisma recebe pedidos de gente de todas as áreas, e a IA ajuda, mas também inventa com toda a confiança. Com o lince Lynx, de olhar afiado, você aprende a pedir bem, conferir cada afirmação e decidir por conta própria.
+Na Redação Boreal, nada vai para a página sem passar pela prova, e a IA ajuda, mas também inventa com toda a confiança. Com a lince Lynx, editora-chefe, o pica-pau Caio (aprendiz) e a alce Dra. Marta (diretora jurídica), você aprende a pedir à IA com objetivo e critérios, dar o contexto certo, conferir números e fontes, proteger dados e decidir o que publicar.
 
-Site da ementa: https://yucavalcante.com/lynx-ai/
+- Jogo: https://yucavalcante.com/lynx-ai/
+- Ementa: https://yucavalcante.com/lynx-ai/ementa/
+- Aulas abertas (leitura sem JavaScript): https://yucavalcante.com/lynx-ai/aulas/
+- Documento de design: [GDD do Lynx.ai](https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/lynx-ai.md), no repositório da [Code Fauna](https://yucavalcante.com/code-fauna/).
 
-O jogo ainda está em desenho. Este repositório guarda, por enquanto, o site com a ementa do curso (12 mundos, em português e inglês), montado a partir do [GDD do Lynx.ai](https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/lynx-ai.md) no repositório da [Code Fauna](https://yucavalcante.com/code-fauna/).
+O jogo tem 12 mundos (as provas do **espelho da edição**) em 4 atos (Descobrir, Fundamentar, Investigar, Entregar), com 3 missões cada. O primeiro mundo está escrito; os outros aparecem no espelho como “Em breve” e entram aos poucos, junto com o projeto final e o certificado.
 
-## Como mexer no site
+## Como o jogo é feito
 
-- Textos (PT e EN), mundos, atos e personagens: `conteudo/site.json`.
-- Arte (mascote, fundo, personagens): `conteudo/arte/*.svg`; ícones dos mundos: `conteudo/icones.json`.
-- Cores, fontes e animações do jogo: `css/tema.css`. Estrutura comum: `css/estilo.css`.
-- Depois de mudar o conteúdo: `python3 scripts/gerar.py` (escreve o `index.html`; não edite o HTML à mão).
-- Acessibilidade: `python3 -m http.server 8000` e `node testes/acessibilidade.mjs` (precisa de `playwright` e `axe-core`). O CI roda as duas conferências em todo PR.
+- Sem build: HTML, CSS e módulos JavaScript (`js/jogo/`), servidos como estão. CSP sem script nem estilo inline.
+- Conteúdo escrito em Python (`ferramentas/ato*.py`, com as funções de `ferramentas/conteudo.py`) e gerado em `conteudo/jogo.json`. A referência das funções está em [`ferramentas/LEIAME-CONTEUDO.md`](ferramentas/LEIAME-CONTEUDO.md).
+- Laboratórios (mesa de pedido, prova de revisão, rubrica, incidente e contrafactual): a interface em `js/jogo/laboratorio.js` e as regras, puras e testadas, em `js/jogo/lab-regras.js`.
+- Arte: `img/` (cena, bichos, retratos, papel, ícones dos mundos) e `fontes/` (Newsreader, IBM Plex Mono e Atkinson Hyperlegible, licença em `fontes/LICENCA-FONTES.txt`). As provas do espelho são HTML e CSS (`js/jogo/provas.js`).
+- Progresso no navegador (`lynx-ai:v1`) e, com a conta Code Fauna opcional, na tabela `progresso_ai` do Supabase (`supabase/esquema.sql`).
+
+## Gerar e testar
+
+```sh
+python3 ferramentas/gerar_conteudo.py      # conteudo/jogo.json
+python3 ferramentas/conferir_respostas.py  # posição e tamanho da alternativa certa
+python3 ferramentas/gerar_pagina.py        # index.html do jogo
+python3 ferramentas/gerar_aulas.py         # aulas/
+python3 scripts/gerar.py                   # ementa/
+python3 ferramentas/gerar_selos.py         # img/selos/
+node testes/laboratorio.mjs                # regras dos laboratórios
+```
+
+Cada gerador aceita `--conferir` (falha se o arquivo estiver desatualizado). Para os testes no navegador (precisam de `playwright` e `axe-core`):
+
+```sh
+mkdir -p code-fauna/js && printf '' > code-fauna/js/medicao.js
+python3 -m http.server 8765 &
+node testes/jogo.mjs http://localhost:8765/
+node testes/conta.mjs http://localhost:8765/
+node testes/acessibilidade.mjs http://localhost:8765/
+node testes/ementa.mjs http://localhost:8765/ementa/
+```
+
+O CI (`.github/workflows/testes.yml`) roda tudo isso em todo PR e em todo envio para a `main`.
 
 ## Licenças
 

@@ -1,0 +1,48 @@
+/* Lynx.ai · páginas estáticas (aulas e 404): o mesmo papel azul-noite do jogo, cada missão numa prova creme. */
+body.aula { display: flow-root; }
+.aula-in { max-width: 900px; margin: 0 auto; padding: 8px 24px 0; }
+.trilha { font: .9rem var(--rotulo); color: var(--prata); margin: 6px 0 18px; }
+.trilha a { display: inline-flex; align-items: center; min-height: 44px; color: var(--prata); }
+.aula-topo { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 4px 22px; align-items: start; margin-bottom: 34px; }
+.aula-topo > :not(.aula-icone) { grid-column: 2; }
+.aula-topo:not(:has(.aula-icone)) > * { grid-column: 1 / -1; }
+.aula-icone { grid-row: 1 / span 4; width: 96px; height: 96px; padding: 10px; background: var(--noite); }
+.aula-topo h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); }
+.aula-topo .btn { margin: 6px 8px 0 0; }
+.capitulo { margin: 0 0 34px; }
+.capitulo h2 { font-size: 1.45rem; }
+.capitulo h3 { font: 600 .82rem var(--rotulo); letter-spacing: .12em; text-transform: uppercase; color: var(--revisor); margin: 22px 0 8px; }
+.capitulo p, .capitulo li, .capitulo dd { font-size: 1.07rem; line-height: 1.65; }
+.caso-fala { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 14px; align-items: start; margin: 6px 0 10px; }
+.caso-retrato { width: 88px; height: 88px; border-radius: 50%; background: var(--noite); }
+.caso { margin: 0; padding: 12px 16px; background: var(--creme-2); border-left: 3px solid var(--noite); }
+.caso-quem { display: block; font: 600 .74rem var(--rotulo); letter-spacing: .12em; text-transform: uppercase; color: var(--revisor); margin-bottom: 4px; }
+.fontes-aula { font: .85rem var(--rotulo); padding-left: 1.2rem; margin: .4rem 0 .6rem; }
+.termos { margin: 0; }
+.termos div { margin: 0 0 8px; }
+.termos dt { font: 600 1.05rem var(--titulo); }
+.termos dd { margin: 0; }
+.regra-aula { margin-top: 20px; padding: 14px 18px; border: 3px double var(--noite); background: var(--creme-3); }
+.regra-aula span { font: 600 .8rem var(--rotulo); letter-spacing: .1em; text-transform: uppercase; color: var(--revisor); }
+.indice { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.indice a, .em-breve-aula { display: flex; gap: 14px; align-items: flex-start; padding: 12px 6px; text-decoration: none; color: var(--noite); border-bottom: 1px dashed rgba(24, 32, 74, .35); }
+.prova-pagina .indice a { color: var(--noite); }
+.indice a:hover strong { text-decoration: underline; }
+.indice .num { flex: none; width: 44px; height: 44px; padding: 4px; background: var(--noite); }
+.ind-nome { font: 600 .76rem var(--rotulo); letter-spacing: .08em; text-transform: uppercase; color: var(--revisor); }
+.em-breve-aula { opacity: .85; }
+.vizinhos { display: flex; justify-content: space-between; gap: 12px; margin: 10px 0 0; font-family: var(--rotulo); }
+.vizinhos a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--lilas-2); }
+.nao-achou { min-height: 80vh; display: grid; align-content: center; justify-items: start; gap: 8px; max-width: 760px; margin: 0 auto; padding: 0 24px; }
+.nao-achou .bicho-404 { width: 180px; height: auto; }
+.nao-achou .kicker { color: var(--lilas); }
+.nao-achou h1 { font-size: clamp(2rem, 6vw, 3rem); color: var(--prata); }
+.nao-achou .acoes { margin-top: .6rem; }
+@media (max-width: 760px) {
+  .aula-in { padding: 6px 12px 0; }
+  .aula-topo { grid-template-columns: 64px minmax(0, 1fr); }
+  .aula-icone { width: 64px; height: 64px; grid-row: auto; }
+  .aula-topo > :not(.aula-icone) { grid-column: 1 / -1; }
+  .caso-fala { grid-template-columns: 56px minmax(0, 1fr); gap: 10px; }
+  .caso-retrato { width: 56px; height: 56px; }
+}

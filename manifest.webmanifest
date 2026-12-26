@@ -1,11 +1,13 @@
 {
   "name": "Lynx.ai · Code Fauna",
   "short_name": "Lynx.ai",
+  "description": "Curso grátis de uso crítico de IA no trabalho, jogando.",
+  "lang": "pt-BR",
   "start_url": "/lynx-ai/",
   "scope": "/lynx-ai/",
   "display": "standalone",
-  "background_color": "#11132e",
-  "theme_color": "#11132e",
+  "background_color": "#18204a",
+  "theme_color": "#18204a",
   "icons": [
     {
       "src": "img/favicon.svg",

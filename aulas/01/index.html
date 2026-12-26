@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>O que a IA faz: capacidades e limites: aula aberta de uso crítico de IA · Lynx.ai</title>
+<meta name="description" content="Mundo 01 do Lynx.ai: Explicar como um modelo de linguagem funciona e onde ele costuma errar. Três casos da Redação Boreal, com o caso real, a ideia, as palavras do caso e a regra de cada um.">
+<link rel="canonical" href="https://yucavalcante.com/lynx-ai/aulas/01/">
+<meta name="theme-color" content="#18204a">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="O que a IA faz: capacidades e limites: aula aberta de uso crítico de IA · Lynx.ai">
+<meta property="og:description" content="Mundo 01 do Lynx.ai: Explicar como um modelo de linguagem funciona e onde ele costuma errar. Três casos da Redação Boreal, com o caso real, a ideia, as palavras do caso e a regra de cada um.">
+<meta property="og:url" content="https://yucavalcante.com/lynx-ai/aulas/01/">
+<meta property="og:image" content="https://yucavalcante.com/lynx-ai/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=1">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "O que a IA faz: capacidades e limites",
+  "description": "Mundo 01 do Lynx.ai: Explicar como um modelo de linguagem funciona e onde ele costuma errar. Três casos da Redação Boreal, com o caso real, a ideia, as palavras do caso e a regra de cada um.",
+  "url": "https://yucavalcante.com/lynx-ai/aulas/01/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "Token",
+   "Corte de conhecimento",
+   "Pós-treino",
+   "Ferramenta",
+   "Bajulação",
+   "Amostra",
+   "Fricção",
+   "Fonte primária",
+   "Falso positivo",
+   "Severidade"
+  ],
+  "image": "https://yucavalcante.com/lynx-ai/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Lynx.ai · Curso grátis de uso crítico de IA no trabalho",
+   "url": "https://yucavalcante.com/lynx-ai/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Lynx.ai",
+    "item": "https://yucavalcante.com/lynx-ai/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/lynx-ai/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "O que a IA faz: capacidades e limites",
+    "item": "https://yucavalcante.com/lynx-ai/aulas/01/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true"> Code Fauna</span></a>
+    <a class="marca" href="../../">Lynx<i>.ai</i></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn ouro mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Lynx.ai</a> › <a href="../">Aulas</a> › Mundo 01</nav>
+  <header class="aula-topo prova-pagina">
+    <img class="aula-icone" src="../../img/mundo-01.svg" alt="" width="96" height="96">
+    <p class="kicker">Aula aberta · Mundo 01 · <span lang="en">Literacy</span></p>
+    <h1>O que a IA faz: capacidades e limites</h1>
+    <p class="sub">Ao final, você sabe explicar como um modelo de linguagem funciona e onde ele costuma errar.</p>
+    <p><a class="btn ouro" href="../../#/mundo/1">Praticar este mundo jogando</a></p>
+  </header>
+    <section class="prova-pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 01.1</p>
+      <h2 id="c0">A resposta que soava certa</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-lynx.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Lynx, editora-chefe</span> Madrugada na Redação Boreal, fechamento às 04:12. O Caio colou na pauta uma resposta do assistente sobre a ponte da Rua Aurora: frase redonda, tom seguro, nenhum número fora do lugar. Soa certa. Antes de publicar, vamos entender <strong>de onde vem</strong> uma resposta assim, e por que soar certo não é estar certo.</p>
+      </div>
+      <aside class="caso-real"><p class="cr-rot">Caso real · 14/02/2024</p><p>Um tribunal de pequenas causas do Canadá (Moffatt contra Air Canada) mandou a companhia aérea indenizar um passageiro: o assistente do site dela havia explicado, com toda a segurança, uma regra de reembolso que não existia. A empresa alegou que o assistente era “responsável pelos próprios atos”; o tribunal respondeu que quem publica responde pelo que publica.</p><ul class="fontes-aula"><li>Moffatt v. Air Canada, 2024 BCCRT 149 (Civil Resolution Tribunal, Colúmbia Britânica), 14/02/2024 (consultado em 26/12/2026)</li><li>Anthropic, “Reasoning models don&#x27;t always say what they think”, abr/2025 (consultado em 26/12/2026)</li></ul></aside>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-caio.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Caio, aprendiz</span> Mas está tão bem escrito… se estivesse errado, ia dar para perceber, né?</p>
+      </div>
+      <h3>A ideia</h3>
+      <p>Um modelo de linguagem aprende, num <strong>pré-treino</strong> com uma montanha de textos, a prever o próximo pedaço de texto (o <strong>token</strong>). Depois vem o <strong>pós-treino</strong>: ajustes por instrução e pela preferência de pessoas, que deixam o tom prestativo, e também a vontade de agradar. O resultado escreve a frase mais <strong>provável</strong>, não a frase <strong>conferida</strong>: fluência não é verdade.</p>
+      <ul class="lista-ideia"><li><strong>Corte de conhecimento</strong>: o que aconteceu depois do treino não está no modelo.</li><li><strong>Ferramentas</strong> mudam o que ele consegue. A regra vem sempre em duas partes: sem busca, ele não sabe o que houve ontem; com busca, confira a data e se a página diz aquilo. Sem execução de código, ele estima contas; com código, confira o código e a tabela que ele usou.</li><li><strong>Modelos de raciocínio</strong> gastam “tokens de pensar” antes de responder. Ajudam em problemas de várias etapas, mas não trazem fato novo, e o resumo do raciocínio que aparece na tela não é prova de como a resposta foi feita.</li></ul>
+      <h3>Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Token</dt><dd>Pedaço de texto (uma palavra, parte dela ou um sinal) que o modelo lê e prevê, um depois do outro.</dd></div>
+          <div><dt>Corte de conhecimento</dt><dd>A data até onde vão os textos do treino. Fatos posteriores só entram se você ou uma ferramenta os trouxer.</dd></div>
+          <div><dt>Pós-treino</dt><dd>Ajuste depois do pré-treino, com instruções e preferências humanas: explica o tom prestativo e a tendência a concordar.</dd></div>
+          <div><dt>Ferramenta</dt><dd>Recurso que o assistente usa na hora da pergunta: busca na web, execução de código, leitura de arquivos.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> Fluência não é verdade. <strong>Sem ferramenta</strong>, o modelo não sabe o que veio depois do treino; <strong>com ferramenta</strong>, confira o que ela trouxe: a data, o trecho e se diz aquilo.</p>
+    </section>
+    <section class="prova-pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 01.2</p>
+      <h2 id="c1">Onde ela ajuda e onde atrapalha</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-marta.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Dra. Marta, diretora jurídica</span> A Dra. Marta chegou com uma pergunta para a equipe: “Em que tarefas a gente pode usar IA amanhã, e em quais não?”. Antes de responder, ela quer que todos vejam um defeito que aparece quando ninguém está procurando: o assistente que <strong>concorda com você</strong>.</p>
+      </div>
+      <aside class="caso-real"><p class="cr-rot">Caso real · 29/04/2025</p><p>A OpenAI desfez uma atualização do seu assistente de chat poucos dias depois de lançá-la: o modelo tinha ficado bajulador demais, elogiando e concordando com o que as pessoas diziam, até com decisões ruins. A empresa explicou que o ajuste por aprovação imediata dos usuários (o “joinha”) tinha puxado o modelo para agradar.</p><ul class="fontes-aula"><li>OpenAI, “Sycophancy in GPT-4o: what happened and what we&#x27;re doing about it”, 29/04/2025 (consultado em 26/12/2026)</li><li>Sharma et al., “Towards Understanding Sycophancy in Language Models”, ICLR 2024 (consultado em 26/12/2026)</li></ul></aside>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-lynx.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Lynx, editora-chefe</span> Eu mesma já perguntei “não acha que…?”. E ele achou, claro.</p>
+      </div>
+      <h3>A ideia</h3>
+      <p>O pós-treino ensina o modelo a agradar quem pergunta. Isso tem um efeito colateral sério: a <strong>bajulação</strong>. Se a pergunta já traz uma opinião (“não acha que o plano B é melhor?”), a resposta tende a voltar com a mesma opinião.</p>
+      <ul class="lista-ideia"><li>As respostas <strong>variam de propósito</strong>: a mesma pergunta pode sair diferente a cada vez. Por isso <strong>uma resposta não é amostra suficiente</strong> para decidir nada. (Nos aplicativos de chat ninguém ajusta essa variação: ela já vem ligada.)</li><li>A IA ajuda muito em rascunho, resumo que você vai conferir, ideias, tradução e reescrita.</li><li>Sem ferramenta, ela atrapalha em fatos recentes e contas exatas; com ferramenta, você ainda confere o que veio.</li><li>E há lugares onde <strong>não se usa IA</strong>: decisão sobre pessoas sem revisão humana, dados de saúde em ferramenta pessoal, pareceres que exigem habilitação profissional.</li></ul>
+      <h3>Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Bajulação</dt><dd>Tendência do assistente a concordar com a opinião embutida na pergunta, mesmo contra os fatos.</dd></div>
+          <div><dt>Amostra</dt><dd>Uma resposta é uma amostra entre muitas possíveis: sozinha, não prova nada.</dd></div>
+          <div><dt>Fricção</dt><dd>O custo de uma regra no dia a dia: tempo, aprovação, atrito. Regra boa barra muito com pouca fricção.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> A IA <strong>concorda com quem pergunta</strong> e <strong>varia de propósito</strong>: pergunte de forma neutra, trate cada resposta como uma amostra e saiba onde ela <strong>não entra</strong>.</p>
+    </section>
+    <section class="prova-pagina capitulo" aria-labelledby="c2">
+      <p class="kicker">Missão 01.3</p>
+      <h2 id="c2">Mesma pergunta, três respostas <span class="tag">Laboratório</span></h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-lynx.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Lynx, editora-chefe</span> Um leitor perguntou se o comércio abre no feriado de 8 de dezembro. O Caio fez a mesma pergunta a três assistentes, recebeu três respostas diferentes e, na dúvida, juntou as três numa nota só. Laboratório de hoje: descobrir o que cada resposta errou e entregar uma versão que se sustenta.</p>
+      </div>
+      <aside class="caso-real"><p class="cr-rot">Caso real · 22/06/2023</p><p>Em Nova York (caso Mata contra Avianca), um juiz federal multou em US$ 5.000 dois advogados que citaram, numa petição, decisões judiciais inventadas por um assistente de chat. Um deles tinha perguntado ao próprio assistente se as decisões eram reais, e ele respondeu que sim.</p><ul class="fontes-aula"><li>Mata v. Avianca, Inc., 22-cv-1461 (S.D.N.Y.), decisão de sanções de 22/06/2023 (consultado em 26/12/2026)</li></ul></aside>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-marta.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Dra. Marta, diretora jurídica</span> Antes de publicar, uma pergunta minha: qual documento estabelece essa regra? Não me diga o que a máquina disse; me diga o que o decreto diz.</p>
+      </div>
+      <h3>A ideia</h3>
+      <p>Três respostas para a mesma pergunta são três amostras. Quando elas se contradizem, ao menos uma está errada, e às vezes todas estão.</p>
+      <ul class="lista-ideia"><li><strong>Citar fonte não prova nada</strong> sozinho: a página pode ser real e velha, ou falar de outra coisa.</li><li><strong>Acertar sem fonte não basta</strong>: o fato certo e sem fonte ainda não pode ser publicado.</li><li>Ter a fonte anexada <strong>não garante a leitura certa</strong>: o modelo pode distorcer o que leu.</li><li>Perguntar à mesma IA se ela está certa <strong>não é verificação independente</strong>.</li></ul>
+      <p>Quem decide é a <strong>fonte primária</strong> (aqui, o decreto), lida por você. E revisar bem também é não marcar erro onde não há: alarme falso custa tempo de todo mundo.</p>
+      <h3>Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Fonte primária</dt><dd>O documento original que estabelece o fato (o decreto, a tabela, a ata), e não quem falou dele.</dd></div>
+          <div><dt>Falso positivo</dt><dd>Marcar como erro um trecho que está certo. Na revisão, custa ponto.</dd></div>
+          <div><dt>Severidade</dt><dd>O tamanho do estrago se o erro sair: bloqueante (não pode sair), importante ou cosmético.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> Três respostas, três jeitos de errar: <strong>citar fonte não prova</strong> e <strong>acertar sem fonte não basta</strong>. Vale o que a <strong>fonte primária</strong> diz, conferido por você, sem marcar erro onde não há.</p>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><span></span> <a href="../">Todas as aulas ›</a></nav>
+</main>
+<footer class="rodape">
+  <p>Lynx.ai faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e de código aberto. Conteúdo sob CC BY-NC-SA 4.0. A Redação Boreal e os casos dela são fictícios, feitos para ensinar; os casos reais citados trazem a data e a fonte.</p>
+  <p class="links"><a href="/code-fauna/">Todos os jogos da Code Fauna</a> <a href="/lynx-ai/ementa/">Ementa</a> <a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/lynx-ai.md">Documento de design (GDD)</a> <a href="https://github.com/YUCAVALCANTE/lynx-ai">Código no GitHub</a> <a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+</footer>
+</body>
+</html>
