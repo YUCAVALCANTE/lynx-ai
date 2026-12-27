@@ -578,7 +578,18 @@
    "en": "The game is complete: 12 worlds, 36 missions with prompt, review, rubric, incident and counterfactual labs, an initial diagnostic, spaced review, a rubric-graded final project and a verifiable certificate, in Portuguese and English."
   },
   "mundos": [
-   "Literacy"
+   "Literacy",
+   "Brief",
+   "Prompt",
+   "Context",
+   "Research",
+   "Documents",
+   "Data",
+   "Verify",
+   "Privacy",
+   "Tools",
+   "Agents",
+   "Workflow"
   ]
  },
  "principios_titulo": {
