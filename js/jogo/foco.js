@@ -1,5 +1,6 @@
 // Lynx.ai: tela focada das missões, da revisão e do teste "Já sei um pouco" (o mesmo jeito do Coral.py e do Silk.web):
 // topo com "‹ Code Fauna", a marca, a barra de progresso e o ✕; conteúdo no centro; botões fixos no piso azul, embaixo.
+import { oiDaTela } from './espera.js';
 import { L } from './i18n.js';
 import { h, limpar, rico } from './ui.js';
 import { bichoVivo } from './mascote.js';
@@ -76,7 +77,10 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
     }
     balaoCel.addEventListener('click', () => balaoCel.classList.add('recolhido'));
     const conteudo = x => (x instanceof Node ? x : typeof x === 'string' ? h('p', {}, x) : rico(x));
-    return {
+    // com a pessoa parada, o bicho à vista dá um oi (o gesto é a classe `acena`, que não mexe na expressão dele)
+  const tela = raiz.querySelector('.foco');
+  oiDaTela(tela, () => [...tela.querySelectorAll('.no-palco'), ...tela.querySelectorAll('.piso-bichos .no-piso, .fala img, .fala-rosto, .retrato')], () => {});
+  return {
       base, balao,
       reagir(tipo) { grandes[0].reagir(tipo); minis[0].reagir(tipo); },
       reagirCom(tipo) { grandes[1]?.reagir(tipo); minis[1]?.reagir(tipo); },
