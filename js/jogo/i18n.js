@@ -45,7 +45,7 @@ const T = {
     quemLynx: 'Lynx, editora-chefe', quemCaio: 'Caio, aprendiz', quemMarta: 'Dra. Marta, diretora jurídica',
     rodape: 'Lynx.ai faz parte da Code Fauna. Gratuito e de código aberto.', privacidade: 'Privacidade', termosUso: 'Termos de uso', ementa: 'Ementa', codigo: 'Código no GitHub',
     erroCarregar: 'Não deu para abrir o jogo. Tente atualizar a página.', semArmazenamento: 'Este navegador não deixa guardar o progresso. Dá para jogar, mas ele some ao fechar.',
-    nivelNome1: 'Estágio de revisão', nivelNome2: 'Plantão de revisão', nivelNome3: 'Revisão da noite', nivelNome4: 'Checagem', nivelNome5: 'Subedição', nivelNome6: 'Fechamento', nivelNome7: 'Editoria-chefe da Boreal',
+    nivelNome1: 'Estágio de revisão', nivelNome2: 'Plantão de revisão', nivelNome3: 'Revisão da noite', nivelNome4: 'Checagem', nivelNome5: 'Subedição', nivelNome6: 'Fechamento', nivelNome7: 'Editoria-chefe da Boreal', nivelNome8: 'Edição especial', nivelNome9: 'Conselho de redação', nivelNome10: 'Voz da Aurora',
   },
   en: {
     titulo: 'Free course on critical use of AI at work, as a game · Lynx.ai',
@@ -74,7 +74,7 @@ const T = {
     quemLynx: 'Lynx, editor-in-chief', quemCaio: 'Caio, apprentice', quemMarta: 'Dr. Marta, head of legal',
     rodape: 'Lynx.ai is part of Code Fauna. Free and open source.', privacidade: 'Privacy', termosUso: 'Terms of use', ementa: 'Syllabus', codigo: 'Code on GitHub',
     erroCarregar: 'Could not open the game. Try reloading the page.', semArmazenamento: 'This browser won\'t let us save progress. You can play, but it is lost when you close it.',
-    nivelNome1: 'Proofreading intern', nivelNome2: 'Proofreading shift', nivelNome3: 'Night proofreading', nivelNome4: 'Fact-checking', nivelNome5: 'Sub-editing', nivelNome6: 'Closing the edition', nivelNome7: 'Boreal editor-in-chief',
+    nivelNome1: 'Proofreading intern', nivelNome2: 'Proofreading shift', nivelNome3: 'Night proofreading', nivelNome4: 'Fact-checking', nivelNome5: 'Sub-editing', nivelNome6: 'Closing the edition', nivelNome7: 'Boreal editor-in-chief', nivelNome8: 'Special edition', nivelNome9: 'Editorial board', nivelNome10: 'Voice of the Aurora',
   },
 };
 
@@ -86,4 +86,6 @@ export function t(chave, vars) {
 
 // os mundos levam o nome do GDD (em inglês, como nas provas do espelho) e um nome em português
 export const NOME_MUNDO = ['Literacy', 'Brief', 'Prompt', 'Context', 'Research', 'Documents', 'Data', 'Verify', 'Privacy', 'Tools', 'Agents', 'Workflow'];
-export const nomeMundo = n => NOME_MUNDO[n - 1];
+const NOME_PT = ['Letramento', 'Briefing', 'Prompt', 'Contexto', 'Pesquisa', 'Documentos', 'Dados', 'Checagem', 'Privacidade', 'Ferramentas', 'Agentes', 'Fluxo'];
+export const nomeMundo = n => L(NOME_PT[n - 1], NOME_MUNDO[n - 1]);
+export const nomeIngles = n => L(NOME_MUNDO[n - 1], ''); // pequeno, ao lado do nome em português

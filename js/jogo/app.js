@@ -1,6 +1,6 @@
 // Lynx.ai: abertura do jogo, rotas e telas da Redação Boreal (capa, espelho da edição, mundo, caderno, selos).
 // Rotas: #/  #/mundo/N  #/missao/ID  #/revisao  #/diagnostico[/N]  #/projeto  #/diario  #/conquistas  #/certificado
-import { t, tx, L, getLang, setLang, idiomaInicial, nomeMundo } from './i18n.js';
+import { t, tx, L, getLang, setLang, idiomaInicial, nomeMundo, nomeIngles } from './i18n.js';
 import { h, s, rico, fala, anunciar, limpar, rodape } from './ui.js';
 import * as E from './estado.js';
 import { bichoVivo } from './mascote.js';
@@ -304,7 +304,7 @@ function telaMundo(n) {
           h('img', { class: 'mundo-icone', src: `img/mundo-${nn(m.numero)}.svg`, alt: '', width: 64, height: 64 }),
           h('div', { class: 'mundo-tit' },
             h('p', { class: 'kicker' }, `${t('ato', { n: ROMANO[m.ato - 1] })} · ${tx(ato.nome)} · ${t('mundo', { n: nn(m.numero) })}`),
-            h('h1', { tabindex: '-1' }, nomeMundo(m.numero), h('small', {}, tx(m.tema))))),
+            h('h1', { tabindex: '-1' }, nomeMundo(m.numero), nomeIngles(m.numero) && nomeIngles(m.numero) !== nomeMundo(m.numero) ? h('span', { class: 'nome-en', lang: 'en' }, ` ${nomeIngles(m.numero)}`) : null, h('small', {}, tx(m.tema))))),
         (() => { const ld = rico(m.missao, 'p', { class: 'lead' }); ld.prepend(h('b', {}, L('Objetivo: ', 'Goal: '))); return ld; })(),
         h('h2', { id: 'sum-t', class: 'visualmente-oculto' }, t('sumario')),
         h('ol', { class: 'sumario', 'aria-labelledby': 'sum-t' }, m.missoes.map((id, i) => {
@@ -340,7 +340,7 @@ function telaDiario() {
     h('article', { class: 'prova-pagina diario' }, h('h1', { tabindex: '-1' }, t('diario')),
       h('p', { class: 'sub' }, L('Cada missão concluída deixa a sua regra no caderno.', 'Each completed mission leaves its rule in the notebook.')),
       feitas.length ? h('div', { class: 'placas' }, C.mundos.filter(m => m.missoes.some(id => feitas.includes(id))).map(m => h('section', { class: 'placa' },
-        h('h2', {}, h('span', { class: 'placa-n' }, nn(m.numero)), ' ', nomeMundo(m.numero), h('small', {}, tx(m.tema))),
+        h('h2', {}, h('span', { class: 'placa-n' }, nn(m.numero)), ' ', nomeMundo(m.numero), nomeIngles(m.numero) && nomeIngles(m.numero) !== nomeMundo(m.numero) ? h('span', { class: 'nome-en', lang: 'en' }, ` ${nomeIngles(m.numero)}`) : null, h('small', {}, tx(m.tema))),
         h('ul', {}, m.missoes.filter(id => feitas.includes(id)).map(id => h('li', {}, h('b', {}, tx(C.missoes[id].titulo)), rico(C.missoes[id].regra, 'span')))))))
         : h('div', { class: 'vazio' }, fala('caio', h('p', {}, L('O caderno ainda está vazio. Cada missão concluída deixa aqui a sua regra; eu copio todas!', 'The notebook is still empty. Each completed mission leaves its rule here; I copy them all!'))))),
     h('div', { class: 'chao-bicho' }, vivo.el),
