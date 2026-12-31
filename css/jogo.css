@@ -2195,3 +2195,7 @@ p, li, legend, label, figcaption, blockquote { text-wrap: pretty; }
 @media (max-width: 359px) {
   .canetas .marcas-lista { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* janela de entrar: ícone do tamanho do texto */
+.marca-prov { width: 22px; height: 22px; flex: none; }
+.provedores .btn { display: flex; align-items: center; justify-content: center; gap: .7rem; width: 100%; }

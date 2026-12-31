@@ -170,7 +170,7 @@ def pagina_missao(C, EN, m, k, mid):
     <img class="aula-icone" src="../../img/mundo-{n:02d}.svg" alt="" width="96" height="96">
     <p class="kicker">Aula grátis · Mundo {n:02d} · <span lang="en">{e(m["nome"])}</span> · Missão {k + 1}{lab}</p>
     <h1>{e(plano(mi["titulo"]))}</h1>
-    <p class="sub">{e(m["tema"])}. Leia a aula e pratique com os exercícios do jogo: dicas, laboratório e revisão, sem conta e sem instalar nada.</p>
+    <p class="sub">{e(m["tema"])}. Leia a aula e pratique com os exercícios do jogo: dicas, laboratório e revisão, sem instalar nada e com a primeira missão sem conta.</p>
     <p>{jogar}</p>
   </header>
   <article class="prova-pagina capitulo" aria-labelledby="ca">
