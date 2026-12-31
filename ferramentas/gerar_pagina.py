@@ -14,7 +14,7 @@ pt = lambda x: x["pt"] if isinstance(x, dict) else x
 P = C.get("projeto")
 DESC = ("Jogue o Lynx.ai: um curso grátis de uso crítico de IA no trabalho. Aprenda a pedir com objetivo e critérios, dar o contexto certo, "
         "pesquisar com fontes, conferir números e afirmações, proteger dados, usar ferramentas e agentes com controle e montar um fluxo que se defende. "
-        "Grátis, em português e inglês, sem instalar nada e sem conta.")
+        "Grátis, em português e inglês, sem instalar nada e com a primeira missão sem conta.")
 ld = {"@context": "https://schema.org", "@type": "Course", "name": "Lynx.ai · Curso grátis de uso crítico de IA no trabalho",
       "description": "Uso crítico de inteligência artificial no trabalho, jogando: o que a IA é e onde erra, briefing, prompt, contexto, pesquisa com fontes, "
                      "documentos, dados e números, verificação de afirmações, privacidade, ferramentas, agentes e um fluxo de trabalho revisável, "
