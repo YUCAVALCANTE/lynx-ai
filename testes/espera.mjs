@@ -41,6 +41,25 @@ for (const viewport of [{ width: 1366, height: 768 }, { width: 390, height: 844 
   const botao = p.locator('main a.btn').first(); await botao.waitFor(); const c = await botao.boundingBox();
   ok(c.y + c.height <= viewport.height, `botão de começar na primeira tela em ${viewport.width}x${viewport.height} (termina em ${Math.round(c.y + c.height)})`);
 }
+// os sons do jogo e a voz do bicho têm controles separados
+{
+  const abre = async (opcoes = {}, preparar) => {
+    const p = await (await b.newContext({ locale: 'pt-BR', viewport: { width: 1280, height: 800 }, ...opcoes })).newPage();
+    p.erros = []; p.on('pageerror', e => p.erros.push(e.message));
+    await p.addInitScript(() => { window.TOQUES = 0; for (const c of [OscillatorNode, AudioBufferSourceNode]) { const o = c.prototype.start; c.prototype.start = function (...x) { window.TOQUES++; return o.apply(this, x); }; } });
+    await p.goto(BASE); await p.locator('[data-mundo]').first().waitFor(); if (preparar) await preparar(p); return p;
+  };
+  const p = await abre(); const toques = () => p.evaluate(() => window.TOQUES);
+  ok(await toques() === 0, 'nada toca antes do primeiro toque');
+  const fala = async () => { await p.waitForTimeout(950); await p.evaluate(() => { window.TOQUES = 0; }); await p.locator('.bicho-lynx:visible').first().click({ force: true }); return toques(); };
+  const acerta = () => p.evaluate(async () => { window.TOQUES = 0; (await import('./js/jogo/sons.js')).som.certo(); return window.TOQUES; });
+  const ajusta = async (nome, v) => { await p.getByRole('button', { name: 'Ajustes' }).first().click(); await p.getByLabel(nome).setChecked(v); await p.keyboard.press('Escape'); };
+  ok(await fala() > 0 && await acerta() > 0, 'clicar no bicho faz ele falar, e o acerto toca');
+  await ajusta('Sons do jogo', false); ok(await fala() > 0 && await acerta() === 0, 'só o som do bicho ligado');
+  await ajusta('Som do bicho', false); ok(await fala() === 0, 'os dois desligados: silêncio');
+  await p.reload(); await p.locator('.bicho-lynx:visible').first().waitFor(); ok(await fala() === 0 && await acerta() === 0, 'a escolha fica guardada');
+  ok(!p.erros.length, `sem erro na página ${p.erros}`);
+}
 await b.close();
 console.log(`${oks} conferências ok, ${falhas} falharam`);
 process.exit(falhas ? 1 : 0);
