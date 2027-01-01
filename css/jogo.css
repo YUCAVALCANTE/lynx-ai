@@ -2211,3 +2211,11 @@ p, li, legend, label, figcaption, blockquote { text-wrap: pretty; }
 
 /* clicar no bicho faz ele falar */
 .bicho-lynx { cursor: pointer; }
+
+/* conquista nova: o carimbo em folha de prata vira na luz, como quem confere a marca dos dois lados; uma vez só */
+.novas li > :first-child { animation: prata-vira 1.05s ease-out 0.35s both; }
+.novas li:nth-child(2) > :first-child { animation-delay: 0.8s; }
+.novas li:nth-child(3) > :first-child { animation-delay: 1.25s; }
+@keyframes prata-vira { 0% { opacity: 0; transform: perspective(420px) rotateY(-110deg); } 45% { opacity: 1; transform: perspective(420px) rotateY(28deg); } 72% { transform: perspective(420px) rotateY(-12deg); } 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .novas li > :first-child { animation: none; } }
+.sem-movimento .novas li > :first-child { animation: none; }
