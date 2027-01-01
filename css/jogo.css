@@ -2208,3 +2208,6 @@ p, li, legend, label, figcaption, blockquote { text-wrap: pretty; }
 .foco.acena .no-palco { animation: acena 1.2s ease-in-out 2; transform-origin: 50% 100%; }
 @keyframes acena { 0%, 100% { rotate: none; } 30% { rotate: -5deg; } 70% { rotate: 4deg; } }
 .nome-en { font-size: max(.68em, .75rem); font-weight: 500; margin-left: .3em; letter-spacing: 0; text-transform: none; display: inline; }
+
+/* clicar no bicho faz ele falar */
+.bicho-lynx { cursor: pointer; }
