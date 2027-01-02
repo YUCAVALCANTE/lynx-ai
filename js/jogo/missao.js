@@ -1,6 +1,7 @@
 // Lynx.ai: uma missão inteira em tela focada, um passo por vez.
 // Abertura em duas folhas (o caso; a ideia) → etapas → caso novo (transferência) → regra para o caderno → fim.
 // No fim de um mundo, a cerimônia: a prova voa para a cortiça e leva o carimbo OK em folha prata, a luz acende a próxima.
+import { aindaFechada } from './cuidados.js';
 import { t, tx, L, nomeMundo } from './i18n.js';
 import { h, rico, ricoBlocos, fala, anunciar, limpar } from './ui.js';
 import * as E from './estado.js';
@@ -39,9 +40,12 @@ export function gavetaPalavras(lista, { aberta = false, noPe = false } = {}) {
   return caixa;
 }
 
+// Nas perguntas de resposta pronta, chutar até acertar não dá a marca máxima. Onde se monta, roda ou escreve, tentar faz parte e não conta.
+const RESPOSTA = ['escolha', 'multipla', 'classificar', 'ordenar', 'numero'];
+
 export function telaMissao(C, raiz, id) {
   const mi = C.missoes[id];
-  if (!mi || !liberada(C, id)) { location.hash = '#/'; return; }
+  if (!mi || !liberada(C, id)) { if (mi) aindaFechada(); location.replace('#/'); return; }
   const mundo = C.mundos[mi.mundo - 1];
   const posNoMundo = mundo.missoes.indexOf(id) + 1;
   const reg = E.missao(id);
@@ -140,7 +144,7 @@ export function telaMissao(C, raiz, id) {
     F.corpo.classList.remove('resolvida');
     const x = montarExercicio(ex);
     const retorno = h('div', { class: 'retorno bilhete', hidden: true });
-    let pista = 0, demo = false, resolvido = false, certeza = null;
+    let chutes = 0, pista = 0, demo = false, resolvido = false, certeza = null;
     const npistas = (ex.pistas || []).length;
     const lab = TIPOS_LAB.includes(ex.tipo);
     // três batidas de carimbo de borracha; a escolhida fica batida (forte, inclinada) também depois de verificar
@@ -235,7 +239,7 @@ export function telaMissao(C, raiz, id) {
         F.corpo.classList.add('resolvida');
         if (certezaEl) { if (certeza) { certezaEl.classList.add('batida'); certezaEl.querySelectorAll('input').forEach(i => { i.disabled = true; }); } else certezaEl.hidden = true; }
         const primeira = transf ? !reg.transf : !reg.etapas[indice];
-        E.registrarEtapa(id, indice, { pista, demo, transf });
+        E.registrarEtapa(id, indice, { pista, demo, transf, erro: chutes });
         if (primeira) { const g = (transf ? XP_TRANSF : lab ? XP_LAB : XP_ETAPA) / (demo ? 2 : 1); xpGanho += g; E.ganharXp(g); }
         if (lab) ev('desafio_ok', { licao: id });
         retorno.className = 'retorno bilhete ok'; retorno.setAttribute('role', 'status');
@@ -253,6 +257,7 @@ export function telaMissao(C, raiz, id) {
         mostrarRetorno(retorno);
         anunciar(`${lab ? L('Prova aprovada', 'Proof approved') : t('certo')}. ${retorno.textContent}`);
       } else {
+        if (RESPOSTA.includes(ex.tipo)) chutes++;
         if (r.porque || r.msg) E.registrarErro(id, r.detalhe || '');
         retorno.className = 'retorno bilhete nao'; retorno.setAttribute('role', 'alert');
         limpar(retorno).append(bilhete('nao', L('Volta', 'Back'), r.quase ? t('quase') : t('ainda'),
