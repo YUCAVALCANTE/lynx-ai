@@ -1,5 +1,6 @@
 // Lynx.ai: abertura do jogo, rotas e telas da Redação Boreal (capa, espelho da edição, mundo, caderno, selos).
 // Rotas: #/  #/mundo/N  #/missao/ID  #/revisao  #/diagnostico[/N]  #/projeto  #/diario  #/conquistas  #/certificado
+import { aindaFechada } from './cuidados.js';
 import { t, tx, L, getLang, setLang, idiomaInicial, nomeMundo, nomeIngles } from './i18n.js';
 import { h, s, rico, fala, anunciar, limpar, rodape, cliqueSeparado } from './ui.js';
 import * as E from './estado.js';
@@ -302,7 +303,7 @@ function espelho() {
 // ---------- um mundo: a prova aberta na mesa, com as três missões como tiras de prova ----------
 function telaMundo(n) {
   const m = C.mundos[n - 1];
-  if (!m || !mundoLiberado(C, m)) { location.hash = '#/'; return; }
+  if (!m || !mundoLiberado(C, m)) { if (m) aindaFechada(); location.replace('#/'); return; }
   const ato = C.atos[m.ato - 1];
   const quem = C.missoes[m.missoes.find(id => situacao(C, id) !== 'concluida') || m.missoes[0]].quem || 'lynx';
   const vivo = bichoVivo({ quem, classe: 'no-mundo' });
