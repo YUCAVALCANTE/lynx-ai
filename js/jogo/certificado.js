@@ -88,7 +88,7 @@ export function telaCertificado(C, raiz) {
       limpar(status).append(h('p', { class: 'ok' }, ok));
       anunciar(`${ok} ${cert.codigo}`);
     } catch (e) {
-      limpar(status).append(h('p', { class: 'erro' }, (MOTIVOS[e.motivo] || MOTIVOS.rede)(e)),
+      limpar(status).append(h('p', { class: 'erro' }, e.texto || (MOTIVOS[e.motivo] || MOTIVOS.rede)(e)),
         e.motivo === 'precisa_entrar' ? h('button', { class: 'btn couro mini', type: 'button', onclick: () => abrirConta() }, L('Entrar', 'Sign in')) : null);
     } finally { emitir.disabled = false; }
   } }, st.certificado?.codigo ? L('Emitir de novo (o código continua o mesmo)', 'Issue again (same code)') : L('Emitir com código', 'Issue with code'));
@@ -98,7 +98,7 @@ export function telaCertificado(C, raiz) {
   const blocoEmitir = h('section', { class: 'cert-faixa cert-emitir ficha-balcao', 'aria-label': L('Nome e código de validação', 'Name and verification code') },
     h('p', { class: 'fbc-rot', 'aria-hidden': 'true' }, h('span', {}, L('Ficha de balcão', 'Counter slip')), h('span', {}, L('Certificado · Lynx.ai', 'Certificate · Lynx.ai'))),
     h('p', { class: 'cert-campo' }, h('label', { for: 'cert-nome' }, L('Nome no certificado', 'Name on the certificate')), campo,
-      h('small', {}, usuario() ? L('Pode ser diferente do nome da conta. Emitir de novo corrige o nome e mantém o código.', 'It can differ from the account name. Issuing again fixes the name and keeps the code.')
+      h('small', {}, usuario() ? L('Pode ser diferente do nome da conta. Emitir de novo corrige o nome até 2 vezes, nos 7 dias depois da emissão, e mantém o código.', 'It can differ from the account name. Issuing again fixes the name up to 2 times, within 7 days of issue, and keeps the code.')
         : L('Aparece no certificado na hora. Para imprimir, não precisa de conta.', 'It shows on the certificate right away. No account needed to print.'))),
     h('div', { class: 'cert-conta' },
       usuario()
